@@ -53,7 +53,7 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 
 /* 목록 */
 @property --fa{syntax:'<number>';inherits:false;initial-value:1}
-#sc{--fa:1;position:relative;overflow-anchor:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 12px var(--pb,180px);scrollbar-width:none;--mk:linear-gradient(to bottom,rgba(0,0,0,var(--fa)) 0,#000 22px,#000 calc(100% - var(--fb,0px) - 30px),transparent calc(100% - var(--fb,0px) + 4px));-webkit-mask-image:var(--mk);mask-image:var(--mk);transition:--fa .25s}
+#sc{--fa:1;position:relative;overflow-x:hidden;overflow-anchor:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 12px var(--pb,180px);scrollbar-width:none;--mk:linear-gradient(to bottom,rgba(0,0,0,var(--fa)) 0,#000 22px,#000 calc(100% - var(--fb,0px) - 30px),transparent calc(100% - var(--fb,0px) + 4px));-webkit-mask-image:var(--mk);mask-image:var(--mk);transition:--fa .25s}
 #in{min-height:calc(100% + 1px)}
 html.kb #sc{--fb:0px!important}
 #sc.scd{--fa:0}
@@ -70,7 +70,8 @@ html.kb #sc{--fb:0px!important}
 .rc{position:relative;z-index:1;display:flex;align-items:center;gap:10px;height:56px;padding:0 16px 0 12px;background:var(--cd);will-change:transform;transition:background-color .2s,scale .25s var(--e)}
 .row:not(.drg) .rc{transition:background-color .25s,scale .6s var(--eb)}
 .row:not(.drg) .rc:active{background:color-mix(in srgb,var(--in) 70%,var(--cd));scale:.975;transition-duration:.12s}
-.rx{position:absolute;left:0;right:0;top:0;height:56px;background:var(--dg);display:flex;justify-content:flex-end}
+.rx{position:absolute;left:0;right:0;top:0;height:56px;background:var(--dg);display:flex;justify-content:flex-end;visibility:hidden}
+.row.swp .rx{visibility:visible}
 .rxb{width:84px;height:100%;color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;transition:transform .25s var(--e)}
 .rx.full .rxb{transform:translateX(calc(-1 * var(--rw,0px) + 84px))}
 .row.lp .rc{scale:.97}
@@ -198,12 +199,12 @@ html.kb #sc{--fb:0px!important}
 .bp{position:relative;padding:14px 16px 0 18px}
 .bp{cursor:pointer;transition:transform .55s var(--eb)}
 .b1{display:flex;align-items:center;justify-content:space-between;height:30px}
-#vt{font-size:18px;font-weight:800;color:var(--ac);letter-spacing:-.3px}
+#vt{font-size:18px;font-weight:800;color:var(--tx);letter-spacing:-.3px}
 #bal{font-size:24px;font-weight:800;letter-spacing:-.5px;transition:color .25s}
 #bal.neg{color:var(--or)}
 .pbw{display:flex;align-items:center;margin-top:10px}
 .pb{position:relative;flex:1;height:8px;--r:3px;border-radius:var(--r);background:var(--in);overflow:hidden}
-.pb i{position:absolute;left:0;top:0;bottom:0;width:0;--r:3px;border-radius:var(--r);display:flex;gap:2px;transition:width .7s var(--e)}
+.pb i{position:absolute;left:0;top:0;bottom:0;width:0;--r:3px;border-radius:var(--r);display:flex;gap:1.5px;transition:width .7s var(--e)}
 .pb i b{flex:1 1 0;min-width:2px;background:var(--c);transition:flex-grow .7s var(--e),background-color .25s}
 .bf{position:relative;display:flex;align-items:center;gap:8px;padding:10px 10px 10px 18px;border-top:1px solid var(--ln);margin-top:14px}
 .bf .bt{flex:1;min-width:0}
@@ -226,7 +227,14 @@ html.kb #bar{opacity:0;pointer-events:none;transform:translateY(16px)}
 .sh{width:100%;max-width:420px;max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--cd);--r:24px;border-radius:var(--r);padding:22px 16px 16px;transform:translateY(14px) scale(.94);transition:transform .46s var(--e);scrollbar-width:none}
 .sh::-webkit-scrollbar{display:none}
 #dg.on .sh{transform:none}
-#dg.kbd{align-items:flex-start;padding-top:calc(120px + var(--sat) + 108px)}
+#dg.kbd{align-items:flex-start;padding-top:calc(120px + var(--sat) + 64px)}
+.sh.fx{display:flex;flex-direction:column;overflow:hidden;padding-top:16px}
+.sh.fx .scr{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+.sh.fx .scr::-webkit-scrollbar{display:none}
+.sh.fx .db{flex:none}
+.cadd{display:flex;justify-content:flex-end}
+.cadd button{width:40px;height:44px;color:var(--ac);display:flex;align-items:center;justify-content:center;transition:transform .55s var(--eb)}
+.cadd button:active{transform:scale(.86);transition-duration:.12s}
 #dg.kbd .sh{transform:none;transition:none}
 #kbf{position:fixed;left:0;top:calc(var(--sat) + 60px);width:1px;height:1px;opacity:0;font-size:16px;padding:0;border:0;pointer-events:none}
 .sh h3{margin:0 4px 16px;font-size:18px;font-weight:700;line-height:1.4}
@@ -435,14 +443,29 @@ function start(){
 }
 function pick(ym,quiet){
   if(cur===ym&&unE)return;
+  const IN=$('#in');
+  if(!quiet&&cur&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    /* 달 이동: 목록 전체가 옆으로 밀려 나가고 새 달이 반대쪽에서 들어옴 */
+    if(IN._busy){IN._next=ym;return}
+    const dir=ym<cur?-1:1;IN._busy=1;
+    const out=IN.animate([{transform:'none',opacity:1},{transform:`translateX(${-dir*100}%)`,opacity:.4}],{duration:190,easing:'cubic-bezier(.4,0,.9,.6)',fill:'forwards'});
+    out.onfinish=()=>{
+      doPick(ym);SC.scrollTop=0;
+      const inn=IN.animate([{transform:`translateX(${dir*100}%)`,opacity:.4},{transform:'none',opacity:1}],{duration:460,easing:EZ});
+      out.cancel();
+      inn.onfinish=()=>{IN._busy=0;if(IN._next){const n=IN._next;IN._next=null;pick(n)}};
+    };
+    return;
+  }
+  doPick(ym);
+}
+function doPick(ym){
   closeEditor(true);hidePop();
-  const dir=cur&&ym<cur?-1:1;
   cur=ym;localStorage.setItem('gb-cur',ym);
   if(unE)unE();entries=[];first=true;openRow=null;
   LS.innerHTML='';
   unE=S.watchEntries(ym,es=>{entries=es;renderList();renderSum();first=false});
   renderTabs();renderSum();
-  if(!quiet){SC.scrollTop=0;LS.animate([{opacity:0,transform:`translateX(${dir*24}px)`},{opacity:1,transform:'none'}],{duration:320,easing:EZ})}
 }
 
 /* ───────── 그리기 ───────── */
@@ -659,7 +682,7 @@ function scrollToY(y,dur=520){
 }
 SC.addEventListener('touchstart',()=>cancelAnimationFrame(scA),{passive:true});
 /* 펼친 항목을 화면 위쪽으로: 아래 여백(#sp)을 잠시 늘려 끝 항목도 위로 올릴 수 있게 */
-function growSpacer(row,edH,minus=0){const sp=$('#sp');sp.style.height='0px';const after=SC.scrollHeight+edH-minus;const need=rowTop(row,minus)+SC.clientHeight-after;sp.style.height=Math.max(0,Math.ceil(need))+'px'}
+function growSpacer(row,edH,minus=0){const sp=$('#sp');sp.style.height='0px';const after=sp.offsetTop+edH-minus+(parseFloat(getComputedStyle(SC).paddingBottom)||0);const need=rowTop(row,minus)+SC.clientHeight-after;sp.style.height=Math.max(0,Math.ceil(need))+'px'}
 function rowTop(row,minus=0){return Math.max(0,LS.offsetTop+row.offsetTop-48-minus)}
 /* 입력칸을 누르면 키보드 바로 위에 보이게(카테고리 줄은 위로 넘기지 않음) */
 function keepVisible(el){
@@ -702,7 +725,7 @@ function sheet(html,setup){
   return new Promise(res=>{
     const g=$('#dg'),sh=$('#dsh');
     if(dgClose)dgClose(null);
-    sh.innerHTML=html;sqobs(sh);sh.scrollTop=0;g.classList.toggle('kbd',!!sh.querySelector('input'));sh.style.maxHeight='';
+    sh.innerHTML=html;sqobs(sh);sh.scrollTop=0;g.classList.toggle('kbd',!!sh.querySelector('input'));sh.classList.toggle('fx',!!sh.querySelector('.scr'));sh.style.maxHeight='';
     let done=false;
     const end=v=>{if(done)return;done=true;dgClose=null;g.classList.remove('on');const a=document.activeElement;if(a&&sh.contains(a))a.blur();res(v)};
     dgClose=end;
@@ -723,8 +746,8 @@ function editCats(){
   let list=cats.map(k=>({...k}));
   const rowH=k=>`<div class="ci" data-id="${k.id}"><div class="cir"><button class="dot" data-p style="--c:${k.c}">${T(esc(k.n)||'—')}</button><label class="fr"><input data-i value="${esc(k.n)}" maxlength="3" placeholder="이름"></label><button class="x" data-d aria-label="삭제">${ICO.x}</button></div>
     <div class="cpk"><div><div class="pal">${PAL.map(c=>`<button style="--c:${c}" class="${c===k.c?'on':''}" data-pc="${c}" aria-label="색"></button>`).join('')}</div></div></div></div>`;
-  return sheet(`<h3>카테고리 편집</h3><div class="cl">${list.map(rowH).join('')}</div>
-    <div class="mn"><button class="add" data-add>${T('+ 카테고리 추가')}</button></div>
+  return sheet(`<div class="scr"><div class="cl">${list.map(rowH).join('')}</div>
+    <div class="cadd"><button data-add aria-label="카테고리 추가">${ICO.plus}</button></div></div>
     <div class="db"><button data-x>${T('취소')}</button><button class="ok" data-o>${T('저장')}</button></div>`,
   (sh,end)=>{
     const cl=sh.querySelector('.cl');
@@ -743,6 +766,7 @@ function editCats(){
       const used=new Set(list.map(k=>k.c)),k={id:uid(),n:'',c:PAL.find(c=>!used.has(c))||PAL[list.length%PAL.length]};list.push(k);
       cl.insertAdjacentHTML('beforeend',rowH(k));const ci=cl.lastElementChild;sqobs(ci);
       const h=ci.offsetHeight;ci.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:DUR,easing:EZ});
+      requestAnimationFrame(()=>{const sc=sh.querySelector('.scr');sc.scrollTo({top:sc.scrollHeight,behavior:'smooth'})});
       safeFocus(ci.querySelector('[data-i]'));
     };
     sh.querySelector('[data-x]').onclick=()=>end(null);
@@ -843,6 +867,7 @@ function setX(row,x,anim){
   const rc=rcOf(row),rx=row.querySelector('.rx');if(!rc)return;
   rc.style.transition=anim?'transform .34s '+EZ+',background-color .2s':'background-color .2s';
   rc.style.transform=x?`translate3d(${x}px,0,0)`:'';
+  clearTimeout(row._sw);if(x)row.classList.add('swp');else row._sw=setTimeout(()=>{if(!rc.style.transform)row.classList.remove('swp')},anim?380:0);
   row.style.setProperty('--rw',row.offsetWidth+'px');
   rx.classList.toggle('full',-x>row.offsetWidth*.55);
 }
@@ -1050,7 +1075,7 @@ const kbOn=()=>document.documentElement.classList.contains('kb');
 function fitSheet(){const g=$('#dg'),sh=$('#dsh');if(!g.classList.contains('on')){sh.style.maxHeight='';return}
   if(!kbOn()){sh.style.maxHeight='';return}
   const t=sh.getBoundingClientRect().top,vb=vv?vv.offsetTop+vv.height:innerHeight;sh.style.maxHeight=Math.max(160,vb-t-12)+'px'}
-function showInSheet(el){const sh=$('#dsh'),r=(el.closest('.fr')||el).getBoundingClientRect(),b=sh.getBoundingClientRect();
+function showInSheet(el){const sh=$('#dsh').querySelector('.scr')||$('#dsh'),r=(el.closest('.fr')||el).getBoundingClientRect(),b=sh.getBoundingClientRect();
   if(r.bottom>b.bottom-10)sh.scrollBy({top:r.bottom-b.bottom+18,behavior:'smooth'});else if(r.top<b.top+10)sh.scrollBy({top:r.top-b.top-18,behavior:'smooth'})}
 /* 키보드가 없을 때는 화면 위쪽의 보이지 않는 칸으로 키보드를 먼저 올리고(iOS가 앱 전체를 밀지 않게), 다이얼로그를 맞춘 뒤 실제 칸으로 커서를 옮김 */
 function safeFocus(el,after){
