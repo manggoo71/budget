@@ -70,11 +70,11 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .row:not(.drg) .rc{transition:background-color .25s,scale .6s var(--eb)}
 .rc .chip{transition:transform .55s var(--eb),opacity .2s}
 .rc .chip:active{transform:scale(.88);transition-duration:.12s}
-.row:not(.drg) .rc:active:not(:has(.chip:active)){background:color-mix(in srgb,var(--in) 70%,var(--cd));scale:.975;transition-duration:.12s}
-.rx{position:absolute;left:0;right:0;top:0;height:56px;background:var(--dg);display:flex;justify-content:flex-end;visibility:hidden}
+.row:not(.drg):not(.swp) .rc:active:not(:has(.chip:active)){scale:.975;transition-duration:.12s}
+.row.swp .rc{scale:1}
+.rx{position:absolute;left:0;right:0;top:0;height:56px;background:var(--dg);display:flex;justify-content:flex-start;transform:translate3d(100%,0,0);will-change:transform;visibility:hidden;overflow:hidden}
 .row.swp .rx{visibility:visible}
 .rxb{width:84px;height:100%;color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;transition:transform .25s var(--e)}
-.rx.full .rxb{transform:translateX(calc(-1 * var(--rw,0px) + 84px))}
 .row.drg,.row.drp{z-index:5}
 .row.drg{box-shadow:0 14px 34px var(--sh);transition:box-shadow .35s var(--e)}
 .row.drg .rc{scale:1.03;transition:scale .5s var(--eb),background-color .2s}
@@ -90,8 +90,17 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .row.new .rc,.row.new .rx{display:none}
 .row.o .rc{background:var(--cd)}
 /* 펼침: 운동일지 종목 카드와 같은 곡선·속도 */
-.ed{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--d) var(--e)}
+.ed{display:grid;grid-template-rows:0fr}
 .row{contain:layout style}
+/* 접히는 동안 편집 칸은 그대로 보이고, 아래 줄·덮개가 그 위로 덮으며 올라감 */
+.row.cls{overflow:visible}
+.row.cls .edi{overflow:visible;background:var(--cd);transition:opacity .36s var(--e)}
+#ls.anim{overflow:visible;--h:calc(100% + 4000px)!important}
+#in{position:relative}
+#lcov{position:absolute;display:none;z-index:6;background:var(--bg);pointer-events:none;will-change:transform}
+#lcov::before,#lcov::after{content:"";position:absolute;bottom:100%;width:28px;height:28px}
+#lcov::before{left:0;background:radial-gradient(circle at 100% 0,transparent 27.4px,var(--bg) 28px)}
+#lcov::after{right:0;background:radial-gradient(circle at 0 0,transparent 27.4px,var(--bg) 28px)}
 .row.o .ed{grid-template-rows:1fr}
 .edi{overflow:hidden;min-height:0;opacity:0;transition:opacity .22s var(--e)}
 .edi>.ef{transform:translateY(-10px) scale(.985);transform-origin:50% 0;transition:transform .3s var(--e)}
@@ -214,7 +223,7 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .bf{position:relative;display:flex;align-items:center;gap:8px;padding:10px 10px 10px 18px;border-top:1px solid var(--ln);margin-top:14px}
 .bf .bt{flex:1;min-width:0}
 .bf small{font-size:12px;font-weight:700;color:var(--mu);margin-bottom:11px}
-#rm{display:block;font-size:20px;font-weight:800;letter-spacing:-.3px;text-box:trim-both cap alphabetic;white-space:nowrap;transition:color .2s}
+#rm{display:block;font-size:20px;font-weight:800;letter-spacing:-.3px;color:var(--ac);text-box:trim-both cap alphabetic;white-space:nowrap;transition:color .2s}
 #rm.z{color:var(--mu)}
 .ib{width:48px;height:48px;flex:none;--r:15px;border-radius:var(--r);background:var(--ac2);color:var(--ac);display:flex;align-items:center;justify-content:center;transition:opacity .2s,transform .55s var(--eb)}
 .ib:active{transform:scale(.93);transition-duration:.12s}
@@ -226,12 +235,11 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 #ud button{height:34px;padding:0 12px;--r:10px;border-radius:var(--r);background:color-mix(in srgb,var(--bg) 16%,transparent);color:var(--ac);display:flex;align-items:center;filter:brightness(1.3)}
 
 /* 팝업(확인창·카테고리 편집 등) */
-#dg{position:fixed;left:0;right:0;top:-120px;bottom:-120px;z-index:9;display:flex;align-items:center;justify-content:center;padding:136px 16px;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .22s var(--e)}
-#dg.on{opacity:1;pointer-events:auto;transition:opacity .3s var(--e)}
-.sh{width:100%;max-width:420px;max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--cd);--r:24px;border-radius:var(--r);padding:22px 16px 16px;transform:translateY(8px) scale(.94);transition:transform .2s cubic-bezier(.4,0,1,1),max-height .32s var(--e);scrollbar-width:none}
+#dg{position:fixed;left:0;right:0;top:-120px;bottom:-120px;z-index:9;display:flex;align-items:center;justify-content:center;padding:calc(136px + var(--kbt,0px)) 16px calc(136px + var(--kbo,0px));background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .22s var(--e),padding .36s var(--e)}
+#dg.on{opacity:1;pointer-events:auto;transition:opacity .3s var(--e),padding .36s var(--e)}
+.sh{width:100%;max-width:420px;max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--cd);--r:24px;border-radius:var(--r);padding:22px 16px 16px;transform:translateY(8px) scale(.94);transition:transform .2s cubic-bezier(.4,0,1,1);scrollbar-width:none}
 .sh::-webkit-scrollbar{display:none}
-#dg.on .sh{transform:none;transition:transform .58s var(--eb),max-height .32s var(--e)}
-#dg.kbd{align-items:flex-start;padding-top:calc(120px + var(--sat) + 64px)}
+#dg.on .sh{transform:none;transition:transform .58s var(--eb)}
 .sh.fx{display:flex;flex-direction:column;overflow:hidden;padding-top:16px}
 .sh.fx .scr{--ft:1;--fbt:1;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -16px;padding:0 16px;scrollbar-width:none;--sm:linear-gradient(to bottom,rgba(0,0,0,var(--ft)) 0,#000 20px,#000 calc(100% - 20px),rgba(0,0,0,var(--fbt)) 100%);-webkit-mask-image:var(--sm);mask-image:var(--sm)}
 .sh.fx .scr::-webkit-scrollbar{display:none}
@@ -293,7 +301,7 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 </header>
 <div id="sc"><div id="in">
   <div class="gt"><span class="t">사용 내역</span><span class="t" id="cnt"></span></div>
-  <div id="ls"></div>
+  <div id="ls"></div><div id="lcov"></div>
   <div class="emp hide" id="emp">아래 + 버튼으로 첫 내역을 추가하세요</div>
   <div id="cv" class="hide"></div>
   <div id="sp"></div>
@@ -541,7 +549,7 @@ function renderList(){
     LS.insertBefore(n,p);
   }
   const nr=LS.querySelector('.row.new');if(nr&&nr!==LS.lastElementChild)LS.appendChild(nr);
-  if(!first)added.forEach(expand);
+  if(!first)added.forEach(n=>{if(noExp.has(n.dataset.id))noExp.delete(n.dataset.id);else expand(n)});
   $('#emp').classList.toggle('hide',!!entries.length||!!nr||mode==='cat');
   sqobs(LS);
   renderCats();
@@ -580,7 +588,7 @@ function collapse(n){
 }
 
 /* ───────── 목록 안에서 펼쳐 입력 ───────── */
-let edRow=null;
+let edRow=null;const noExp=new Set();
 const numVal=v=>Number(String(v).replace(/[^\d]/g,''))||0;
 function defaultDate(){const t=today();return t.slice(0,7)===cur?t:(cur<t.slice(0,7)?lastDay(cur):cur+'-01')}
 function lastDay(ym){const [y,m]=ym.split('-').map(Number);return ym+'-'+pad(new Date(y,m,0).getDate())}
@@ -623,56 +631,107 @@ function bindEditor(row,d,isNew){
     if(ok.disabled)return;
     const v={c:st.c,n:fn.value.trim(),a:numVal(fa.value),m:isMe()?st.m:!!d.m,d:st.d};
     localStorage.setItem('gb-lc',st.c);
-    if(isNew)S.addEntry(cur,{id:uid(),...v,o:Date.now(),st:null,by:me.email||''});
-    else S.updEntry(cur,d.id,v);
     if(document.activeElement)document.activeElement.blur();
-    closeEditor();
+    if(isNew){
+      const ne={id:uid(),...v,o:Date.now(),st:null,by:me.email||''};
+      closeEditor(false,false,()=>{noExp.add(ne.id);entries=[...entries,ne].sort((a,b)=>a.o-b.o);renderList();renderSum()});
+      S.addEntry(cur,ne);
+    }else{
+      closeEditor(false,false,()=>{const en=entries.find(x=>x.id===d.id);if(en){Object.assign(en,v);renderList();renderSum()}});
+      S.updEntry(cur,d.id,v);
+    }
   };
 }
-function openEditor(row,e){
-  let st0=SC.scrollTop,minus=0;
-  if(edRow&&edRow!==row){
-    const prev=edRow;st0=prev._st0??st0;
-    if(prev.compareDocumentPosition(row)&Node.DOCUMENT_POSITION_FOLLOWING)minus=prev.querySelector('.ed').offsetHeight;
-    closeEditor(false,true);
+/* ───────── 펼침·접힘: 레이아웃은 한 번에 바꾸고, 바뀌기 전 자리에서 새 자리로 transform만 움직인다(FLIP).
+   레이아웃 계산이 매 프레임 일어나지 않아 합성기(GPU)에서 화면 주사율 그대로 돌고, 스크롤 이동도 같은 곡선으로 함께 움직임 ───────── */
+const IN=$('#in'),COV=$('#lcov');
+let flipT=0,flipAnims=[];
+function flipRun(mutate){
+  flipAnims.forEach(a=>{try{a.finish()}catch(e){}});flipAnims=[];
+  cancelAnimationFrame(SC._sa);
+  const before=new Map([...LS.children].map(n=>[n,n.offsetTop]));
+  const oldH=LS.offsetHeight,st=SC.scrollTop;
+  const T=mutate();
+  SC.scrollTop=T;
+  const T2=SC.scrollTop,newH=LS.offsetHeight,ds=T2-st;
+  const opt={duration:DUR,easing:EZ};
+  const add=(el,from)=>{flipAnims.push(el.animate([{transform:from},{transform:'translate3d(0,0,0)'}],opt))};
+  LS.classList.add('anim');
+  if(Math.abs(ds)>.5)add(IN,`translate3d(0,${ds}px,0)`);
+  [...LS.children].forEach(n=>{if(!before.has(n))return;const d=before.get(n)-n.offsetTop;if(Math.abs(d)>.5)add(n,`translate3d(0,${d}px,0)`)});
+  const dh=oldH-newH;
+  if(Math.abs(dh)>.5){
+    COV.style.cssText=`display:block;left:${LS.offsetLeft}px;width:${LS.offsetWidth}px;top:${LS.offsetTop+newH}px;height:${Math.abs(dh)+80}px`;
+    add(COV,`translate3d(0,${dh}px,0)`);
   }
-  closeOpen();hidePop();
+  clearTimeout(flipT);
+  flipT=setTimeout(()=>{LS.classList.remove('anim');COV.style.display='none';flipAnims=[]},DUR+30);
+  return T2;
+}
+function closeLayout(row){
+  row.classList.add('cls');row.classList.remove('o');
+  clearTimeout(row._ct);
+  row._ct=setTimeout(()=>{
+    row.classList.remove('cls');
+    if(row.classList.contains('o'))return;
+    if(row.classList.contains('new')){row.remove();return}
+    const edi=row.querySelector('.edi');if(edi)edi.innerHTML='';
+  },DUR+30);
+}
+function openEditor(row,e){
+  const prev=edRow!==row?edRow:null;
+  const st0=prev?(prev._st0??SC.scrollTop):SC.scrollTop;
+  closeOpen();hidePop();hideDp();
   const isNew=!e;
   const d=e||{c:localStorage.getItem('gb-lc')||cats[0]?.id,n:'',a:0,m:false,d:defaultDate()};
   if(!cats.find(k=>k.id===d.c))d.c=cats[0]?.id;
-  const edi=row.querySelector('.edi');clearTimeout(row._ct);
+  const edi=row.querySelector('.edi');clearTimeout(row._ct);row.classList.remove('cls');
   edi.innerHTML=editorHTML(d,isNew);sqobs(edi);bindEditor(row,d,isNew);
+  if(prev){const ae=document.activeElement;if(ae&&prev.contains(ae))ae.blur()}
   edRow=row;row._new=isNew;row._st0=st0;edAt=Date.now();
-  growSpacer(row,edi.scrollHeight,minus);
-  row.offsetHeight;
-  row.classList.add('o');document.documentElement.classList.add('editing');
-  scrollToY(rowTop(row,minus));
+  flipRun(()=>{
+    if(prev){prev._new=false;closeLayout(prev)}
+    row.classList.add('o');
+    growSpacer(row);
+    return rowTop(row);
+  });
+  document.documentElement.classList.add('editing');
 }
-function closeEditor(instant,keepScroll){
+function closeEditor(instant,keepScroll,mutate){
   const row=edRow;if(!row)return;edRow=null;
-  const edH=row.querySelector('.ed').offsetHeight;
   hideDp();
-  row.classList.remove('o');document.documentElement.classList.remove('editing');
+  document.documentElement.classList.remove('editing');
   const ae=document.activeElement;if(ae&&(row.contains(ae)||ae.id==='kbf'))ae.blur();
-  const sp=$('#sp');
-  if(!keepScroll&&!instant){
-    /* 닫히는 동안 원래 보던 위치로 함께 돌아가기 */
-    scrollToY(Math.min(row._st0??SC.scrollTop,maxScroll(edH)),DUR);
+  const sp=$('#sp'),isNew=row._new;row._new=false;
+  if(instant){
+    mutate&&mutate();
+    clearTimeout(row._ct);row.classList.remove('o','cls');
+    if(isNew)row.remove();else{const edi=row.querySelector('.edi');if(edi)edi.innerHTML=''}
+    sp.style.height='0px';$('#emp').classList.toggle('hide',!!entries.length||mode==='cat');return;
   }
-  const fin=()=>{if(edRow)return;const max=maxScroll();if(SC.scrollTop<=max+1)sp.style.height='0px';else scrollToY(max,300,()=>{if(!edRow)sp.style.height='0px'})};
-  if(row._new){row._new=false;if(instant)row.remove();else collapse(row);$('#emp').classList.toggle('hide',!!entries.length);if(instant){if(!edRow)sp.style.height='0px'}else setTimeout(fin,DUR+30);return}
-  const done=()=>{const edi=row.querySelector('.edi');if(edi&&!row.classList.contains('o'))edi.innerHTML='';fin()};
-  if(instant){done()}else row._ct=setTimeout(done,DUR+30);
+  flipRun(()=>{
+    mutate&&mutate();
+    closeLayout(row);
+    return keepScroll?SC.scrollTop:Math.min(row._st0??SC.scrollTop,maxScroll());
+  });
+  $('#emp').classList.toggle('hide',!!entries.length||mode==='cat');
+  setTimeout(shrinkSpacer,DUR+40);
+}
+function shrinkSpacer(){
+  if(edRow)return;
+  const sp=$('#sp'),max=maxScroll();
+  if(SC.scrollTop<=max+1)sp.style.height='0px';
+  else scrollToY(max,300,()=>{if(!edRow)sp.style.height='0px'});
 }
 function addNew(){
-  if(edRow&&edRow._new){edRow.querySelector('.fn').focus({preventScroll:true});scrollToY(rowTop(edRow));return}
+  if(edRow&&edRow._new){focusInto(edRow.querySelector('.fn'));return}
   /* 키보드는 화면 위쪽의 보이지 않는 칸으로 먼저 띄워 iOS가 화면을 밀어 올리지 않게 하고, 펼침·스크롤이 끝나면 입력칸으로 옮김 */
   $('#kbf').focus({preventScroll:true});
   const row=document.createElement('div');row.className='row new';row.dataset.k='new';
   row.innerHTML='<div class="ed"><div class="edi"></div></div>';
   LS.appendChild(row);$('#emp').classList.add('hide');
   openEditor(row,null);
-  setTimeout(()=>{if(edRow===row)row.querySelector('.fn').focus({preventScroll:true})},540);
+  setTimeout(()=>{if(edRow===row)row.querySelector('.fn').focus({preventScroll:true})},DUR+40);
 }
 /* 스크롤도 펼침·접힘과 같은 스프링 곡선·같은 시간으로 움직여 한 덩어리처럼 보이게 */
 const SPV=EZ.slice(7,-1).split(',').map(Number);
@@ -687,10 +746,12 @@ let scA=0;
 function scrollToY(y,dur=DUR,cb){animScroll(SC,y,dur,cb)}
 SC.addEventListener('touchstart',()=>cancelAnimationFrame(SC._sa),{passive:true});
 /* 펼친 항목을 화면 위쪽으로: 아래 여백(#sp)을 잠시 늘려 끝 항목도 위로 올릴 수 있게 */
-function growSpacer(row,edH,minus=0){const sp=$('#sp');sp.style.height='0px';const after=sp.offsetTop+edH-minus+(parseFloat(getComputedStyle(SC).paddingBottom)||0);const need=rowTop(row,minus)+SC.clientHeight-after;sp.style.height=Math.max(0,Math.ceil(need))+'px'}
+function growSpacerOld(row,edH,minus=0){const sp=$('#sp');sp.style.height='0px';const after=sp.offsetTop+edH-minus+(parseFloat(getComputedStyle(SC).paddingBottom)||0);const need=rowTop(row,minus)+SC.clientHeight-after;sp.style.height=Math.max(0,Math.ceil(need))+'px'}
 const padB=()=>parseFloat(getComputedStyle(SC).paddingBottom)||0;
-const maxScroll=(shrink=0)=>Math.max(0,$('#sp').offsetTop-shrink+padB()-SC.clientHeight);
-function rowTop(row,minus=0){return Math.max(0,LS.offsetTop+row.offsetTop-48-minus)}
+const maxScroll=()=>Math.max(0,IN.offsetTop+$('#sp').offsetTop+padB()-SC.clientHeight);
+/* 펼친 줄을 위로 올릴 만큼만 아래 여백을 둠(레이아웃 확정 후 계산) */
+function growSpacer(row){const sp=$('#sp');sp.style.height='0px';const need=rowTop(row)+SC.clientHeight-(IN.offsetTop+sp.offsetTop+padB());sp.style.height=Math.max(0,Math.ceil(need))+'px'}
+function rowTop(row){return Math.max(0,IN.offsetTop+LS.offsetTop+row.offsetTop-48)}
 /* 입력칸을 누르면 키보드 바로 위에 보이게(카테고리 줄은 위로 넘기지 않음) */
 function keepVisible(el){
   if(!el||!LS.contains(el))return;
@@ -731,7 +792,7 @@ function sheet(html,setup){
   return new Promise(res=>{
     const g=$('#dg'),sh=$('#dsh');
     if(dgClose)dgClose(null);
-    sh.innerHTML=html;sqobs(sh);sh.scrollTop=0;g.classList.toggle('kbd',!!sh.querySelector('input'));sh.classList.toggle('fx',!!sh.querySelector('.scr'));sh.style.maxHeight='';requestAnimationFrame(()=>{fitSheet();sheetEdge()});
+    sh.innerHTML=html;sqobs(sh);sh.scrollTop=0;g.classList.toggle('kbd',!!sh.querySelector('input'));sh.classList.toggle('fx',!!sh.querySelector('.scr'));sh.style.maxHeight='';requestAnimationFrame(sheetEdge);
     let done=false;
     const end=v=>{if(done)return;done=true;dgClose=null;g.classList.remove('on');const a=document.activeElement;if(a&&sh.contains(a))a.blur();res(v)};
     dgClose=end;
@@ -796,7 +857,8 @@ function dayWheel(btn,dstr,onPick){
   p.style.width=pw+'px';
   const ph=p.offsetHeight,vb=(vv?vv.offsetTop+vv.height:innerHeight)-8;
   let top=r.bottom+8;if(top+ph>vb)top=Math.max(8,r.top-ph-8);
-  p.style.left=Math.max(8,r.right-pw)+'px';p.style.top=top+'px';p.style.transformOrigin=`100% ${top>r.top?0:100}%`;
+  const mg=Math.max(10,LS.getBoundingClientRect().left+12-8);
+  p.style.left=Math.max(mg,innerWidth-mg-pw)+'px';p.style.top=top+'px';p.style.transformOrigin=`100% ${top>r.top?0:100}%`;
   const sc=p.querySelector('.dps'),items=[...p.querySelectorAll('.dpi')];
   sc.scrollTop=(d-1)*IH;
   let cur=d,raf=0,tm=0;
@@ -880,11 +942,13 @@ let G=null,D=null,openRow=null,noClick=0,lastTouch=0;
 const rcOf=r=>r.querySelector('.rc');
 function setX(row,x,anim){
   const rc=rcOf(row),rx=row.querySelector('.rx');if(!rc)return;
-  rc.style.transition=anim?'transform .34s '+EZ+',background-color .2s':'background-color .2s';
+  const tr=anim?'transform .34s '+EZ:'none';
+  rc.style.transition=tr+',scale .25s';rx.style.transition=tr;
   rc.style.transform=x?`translate3d(${x}px,0,0)`:'';
+  /* 빨간 영역은 오른쪽 끝에서 밀린 만큼만 생겨남(삭제 버튼은 그 왼쪽 가장자리에 붙어 따라옴) */
+  const nx=Math.min(0,x),bt=rx.firstElementChild;rx.style.transform=`translate3d(calc(100% + ${nx}px),0,0)`;
+  if(bt){bt.style.transition=tr+',opacity .15s';bt.style.transform=`translate3d(${Math.min(0,-(84+nx))}px,0,0)`;bt.style.opacity=Math.min(1,Math.max(0,(-nx-24)/40))}
   clearTimeout(row._sw);if(x)row.classList.add('swp');else row._sw=setTimeout(()=>{if(!rc.style.transform)row.classList.remove('swp')},anim?380:0);
-  row.style.setProperty('--rw',row.offsetWidth+'px');
-  rx.classList.toggle('full',-x>row.offsetWidth*.55);
 }
 function closeOpen(except){if(openRow&&openRow!==except){setX(openRow,0,1);openRow=null}}
 function gStart(x,y,t){
@@ -1094,9 +1158,10 @@ SC.addEventListener('scroll',()=>{SC.classList.toggle('scd',SC.scrollTop>1);if(o
 const kbOn=()=>document.documentElement.classList.contains('kb');
 let kbH=+localStorage.getItem('gb-kbh')||336;
 const visBottom=()=>kbOn()&&vv?vv.offsetTop+vv.height:innerHeight-kbH;
+const fitSheet=()=>{};
 const sheetScr=()=>$('#dsh').querySelector('.scr')||$('#dsh');
 /* 다이얼로그(입력칸 있는 것)는 키보드 위 보이는 높이에 맞추고, 높이 변화는 부드럽게 */
-function fitSheet(){
+function fitSheetOld(){
   const g=$('#dg'),sh=$('#dsh');
   if(!g.classList.contains('on')||!g.classList.contains('kbd')){sh.style.maxHeight='';return}
   const top=(parseFloat(getComputedStyle(g).paddingTop)||0)-120,vb=kbOn()&&vv?vv.offsetTop+vv.height:innerHeight-16;
@@ -1118,13 +1183,12 @@ function focusInto(el,after){
   const fin=()=>{if(tok!==fTok||!el.isConnected)return;el.focus({preventScroll:true});after&&after()};
   const go=()=>{
     if(tok!==fTok)return;
-    if(inSheet)fitSheet();
     setTimeout(()=>{
       if(tok!==fTok)return;
       const dy=liftOf(el);
       if(dy>1){if(inSheet){const sc=sheetScr();animScroll(sc,sc.scrollTop+dy,300,fin)}else scrollToY(SC.scrollTop+dy,320,fin)}
       else fin();
-    },inSheet?330:0);
+    },inSheet?380:0);
   };
   if(kbOn()){go();return}
   const k=$('#kbf');k.focus({preventScroll:true});
@@ -1138,7 +1202,7 @@ document.addEventListener('touchend',e=>{
   if(!i||i.id==='kbf'||document.activeElement===i)return;
   const inSheet=!!i.closest('#dsh');if(!inSheet&&!LS.contains(i))return;
   const dy=liftOf(i);
-  if(dy<=0&&(kbOn()||!inSheet))return;  /* 이미 키보드 위에 보이는 칸은 그대로 */
+
   e.preventDefault();focusInto(i);
 },{passive:false,capture:true});
 function fitVV(){
@@ -1147,9 +1211,13 @@ function fitVV(){
   r.setProperty('--vt',vv.offsetTop+'px');r.setProperty('--vh',vv.height+'px');
   const kb=innerHeight-vv.height>120;
   if(kb){kbH=Math.round(innerHeight-vv.height);try{localStorage.setItem('gb-kbh',kbH)}catch(e){}}
-  if(document.documentElement.classList.contains('kb')!==kb){document.documentElement.classList.toggle('kb',kb);if(kb)keepSoon(document.activeElement,60);fitSheet()}
+  const dg=$('#dg').style,vb=vv.offsetTop+vv.height;
+  dg.setProperty('--kbo',Math.max(0,Math.round(innerHeight-vb))+'px');dg.setProperty('--kbt',Math.max(0,Math.round(vv.offsetTop))+'px');
+  if(document.documentElement.classList.contains('kb')!==kb){document.documentElement.classList.toggle('kb',kb);if(kb)keepSoon(document.activeElement,60);setTimeout(sheetEdge,400)}
 }
 if(vv){vv.addEventListener('resize',fitVV);vv.addEventListener('scroll',fitVV);fitVV()}
+/* iOS가 입력칸을 보이려고 문서 자체를 밀어 올리면 바로 원위치(스크롤은 목록·다이얼로그 안에서만) */
+addEventListener('scroll',()=>{if(scrollY||scrollX)scrollTo(0,0)},{passive:true});
 function syncPb(){const b=$('#bar'),f=b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0);SC.style.setProperty('--pb',(f+24)+'px');SC.style.setProperty('--fb',f+'px')}
 if(window.ResizeObserver)new ResizeObserver(syncPb).observe($('#bar'));syncPb();
 setTimeout(()=>{try{const p=document.createElement('div');p.style.cssText='position:fixed;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom)';document.body.appendChild(p);const cs=getComputedStyle(p),t=parseFloat(cs.top)||0,b=parseFloat(cs.bottom)||0;p.remove();if(b>0)localStorage.setItem('gsa',JSON.stringify({t,b}))}catch(e){}},800);
