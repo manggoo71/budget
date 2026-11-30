@@ -69,7 +69,9 @@ html.kb #sc{--fb:0px!important}
 #ls>:first-child::before,.dv+.row::before,.row.drg::before,.row.drg+.row::before{display:none}
 .rc{position:relative;z-index:1;display:flex;align-items:center;gap:10px;height:56px;padding:0 16px 0 12px;background:var(--cd);will-change:transform;transition:background-color .2s,scale .25s var(--e)}
 .row:not(.drg) .rc{transition:background-color .25s,scale .6s var(--eb)}
-.row:not(.drg) .rc:active{background:color-mix(in srgb,var(--in) 70%,var(--cd));scale:.975;transition-duration:.12s}
+.rc .chip{transition:transform .55s var(--eb),opacity .2s}
+.rc .chip:active{transform:scale(.88);transition-duration:.12s}
+.row:not(.drg) .rc:active:not(:has(.chip:active)){background:color-mix(in srgb,var(--in) 70%,var(--cd));scale:.975;transition-duration:.12s}
 .rx{position:absolute;left:0;right:0;top:0;height:56px;background:var(--dg);display:flex;justify-content:flex-end;visibility:hidden}
 .row.swp .rx{visibility:visible}
 .rxb{width:84px;height:100%;color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;transition:transform .25s var(--e)}
@@ -152,6 +154,8 @@ html.kb #sc{--fb:0px!important}
 #cp .chip{flex:none;width:62px;height:40px;font-size:15px;--r:12px;color:var(--mu);background:var(--in)}
 #cp .chip.on{color:#fff;background:var(--c)}
 
+#shd{position:fixed;inset:0;z-index:6;display:none;-webkit-tap-highlight-color:transparent}
+#shd.on{display:block}
 /* 날짜 휠 */
 #dp{position:fixed;z-index:7;opacity:0;transform:scale(.9);pointer-events:none;filter:drop-shadow(0 8px 22px var(--sh));transition:opacity .2s,transform .42s var(--eb)}
 #dp.on{opacity:1;transform:none;pointer-events:auto}
@@ -308,7 +312,7 @@ html.kb #bar{opacity:0;pointer-events:none;transform:translateY(16px)}
     <button class="ib pr" id="adb" aria-label="추가"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </div>
 </div>
-<div id="cpw"></div><div id="cp"></div><div id="dp"></div>
+<div id="shd"></div><div id="cpw"></div><div id="cp"></div><div id="dp"></div>
 <div id="dg"><div class="sh" id="dsh"></div></div>
 <div id="lg" class="hide">
   <h1>가계부</h1><p>등록된 계정으로 로그인하세요</p>
@@ -712,12 +716,11 @@ function showPop(chip,e){
   p.style.left=x+'px';p.style.top=y+'px';
   const on=p.querySelector('.chip.on');if(on&&on.offsetLeft+on.offsetWidth>p.clientWidth){p.firstChild.scrollLeft=on.offsetLeft-8}p.style.setProperty('--ox',(r.left-x+26)+'px');p.style.setProperty('--oy',(y>r.top?0:ph)+'px');
   Object.assign(w.style,{left:x+'px',top:y+'px',width:pw+'px',height:ph+'px'});
-  p.classList.add('on');w.classList.add('on');
+  p.classList.add('on');w.classList.add('on');shieldOn();
   p.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S.updEntry(cur,e.id,{c:b.dataset.c});localStorage.setItem('gb-lc',b.dataset.c);hidePop()});
   p.querySelector('[data-ed]').onclick=()=>{hidePop();editCats()};
 }
-function hidePop(){popFor=null;$('#cp').classList.remove('on');$('#cpw').classList.remove('on')}
-document.addEventListener('pointerdown',e=>{if(popFor&&!e.target.closest('#cp')&&!e.target.closest('.rc .chip'))hidePop()},true);
+function hidePop(){popFor=null;$('#cp').classList.remove('on');$('#cpw').classList.remove('on');shieldOff()}
 
 /* ───────── 팝업 ───────── */
 let dgClose=null;
@@ -795,10 +798,16 @@ function dayWheel(btn,dstr,onPick){
   shade();
   sc.onscroll=()=>{if(!raf)raf=requestAnimationFrame(shade);clearTimeout(tm);tm=setTimeout(()=>{const n=Math.max(1,Math.min(last,Math.round(sc.scrollTop/IH)+1));if(n!==cur){cur=n;onPick(y+'-'+pad(m)+'-'+pad(n))}},90)};
   items.forEach(it=>it.onclick=()=>{const n=+it.dataset.d;sc.scrollTo({top:(n-1)*IH,behavior:'smooth'});if(n===cur)hideDp()});
-  dpOpen=true;requestAnimationFrame(()=>p.classList.add('on'));
+  dpOpen=true;shieldOn();requestAnimationFrame(()=>p.classList.add('on'));
 }
-function hideDp(){if(!dpOpen)return;dpOpen=false;$('#dp').classList.remove('on')}
-document.addEventListener('pointerdown',e=>{if(dpOpen&&!e.target.closest('#dp')&&!e.target.closest('[data-dt]'))hideDp()},true);
+function hideDp(){if(!dpOpen)return;dpOpen=false;$('#dp').classList.remove('on');shieldOff()}
+/* 드롭다운이 열려 있을 때 바깥을 탭하면 닫기만 하고, 그 탭이 뒤의 버튼·목록에 전달되지 않게 막는 투명 막 */
+const SHD=$('#shd');let shT=0;
+function shieldOn(){clearTimeout(shT);SHD._closing=0;SHD.classList.add('on')}
+function shieldOff(force){if(SHD._closing&&!force)return;if(popFor||dpOpen)return;SHD.classList.remove('on')}
+SHD.addEventListener('pointerdown',e=>{e.preventDefault();SHD._closing=1;hidePop();hideDp();clearTimeout(shT);shT=setTimeout(()=>{SHD._closing=0;shieldOff(1)},700)});
+SHD.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();clearTimeout(shT);SHD._closing=0;shieldOff(1)});
+SHD.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 async function editBudget(){
   const m=mon();if(!m)return;
   await sheet(`<h3>${Number(cur.slice(5))}월 예산</h3><label class="fr am"><input id="bv" inputmode="numeric" value="${won(m.b||0)}"><span class="t sf">원</span></label>
