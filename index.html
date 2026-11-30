@@ -61,14 +61,15 @@ html.kb #sc{--fb:0px!important}
 #sp{height:0}
 .gt{display:flex;align-items:center;height:18px;margin:6px 8px 10px;font-size:14px;font-weight:700;color:var(--mu)}
 .gt #cnt{margin-left:auto;font-weight:600;font-size:13px}
-#ls{position:relative;background:var(--cd);--r:24px;border-radius:var(--r);overflow:hidden}
+#ls{--w:100%!important;--h:100%!important;position:relative;background:var(--cd);--r:24px;border-radius:var(--r);overflow:hidden}
 #ls:empty{display:none}
 .emp{text-align:center;color:var(--mu);font-weight:600;padding:40px 0;font-size:15px}
 .row{position:relative;overflow:hidden;background:var(--cd);touch-action:pan-y;transition:transform .3s var(--e)}
 .row::before{content:"";position:absolute;z-index:3;left:16px;right:16px;top:0;height:1px;background:var(--ln)}
 #ls>:first-child::before,.dv+.row::before,.row.drg::before,.row.drg+.row::before{display:none}
 .rc{position:relative;z-index:1;display:flex;align-items:center;gap:10px;height:56px;padding:0 16px 0 12px;background:var(--cd);will-change:transform;transition:background-color .2s,scale .25s var(--e)}
-.row:not(.drg):not(.o) .rc:active{background:color-mix(in srgb,var(--in) 70%,var(--cd))}
+.row:not(.drg) .rc{transition:background-color .25s,scale .6s var(--eb)}
+.row:not(.drg) .rc:active{background:color-mix(in srgb,var(--in) 70%,var(--cd));scale:.975;transition-duration:.12s}
 .rx{position:absolute;left:0;right:0;top:0;height:56px;background:var(--dg);display:flex;justify-content:flex-end}
 .rxb{width:84px;height:100%;color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;transition:transform .25s var(--e)}
 .rx.full .rxb{transform:translateX(calc(-1 * var(--rw,0px) + 84px))}
@@ -88,16 +89,18 @@ html.kb #sc{--fb:0px!important}
 .ed{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--d) var(--e)}
 .row{contain:layout style}
 .row.o .ed{grid-template-rows:1fr}
-.edi{overflow:hidden;min-height:0;opacity:0;transition:opacity .24s var(--e)}
-.row.o .edi{opacity:1;transition:opacity .3s .06s var(--e)}
+.edi{overflow:hidden;min-height:0;opacity:0;transition:opacity .22s var(--e)}
+.edi>.ef{transform:translateY(-10px) scale(.985);transform-origin:50% 0;transition:transform .3s var(--e)}
+.row.o .edi{opacity:1;transition:opacity .3s .04s var(--e)}
+.row.o .edi>.ef{transform:none;transition:transform .62s var(--eb)}
 .ef{padding:4px 12px 12px}
 .row.new .ef{padding-top:12px}
 .dv{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;height:42px;font-size:13px;font-weight:700;color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--cd));overflow:hidden;transition:transform .3s var(--e)}
 .dv:active{opacity:.6}
 
 /* 입력 폼(목록 안) */
-.cr{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.cs{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px 0;padding:4px 0;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent)}
+.cr{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.cs{--fl:1;--fr:0;flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px 0;padding:4px 0;-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,var(--fl)) 0,#000 18px,#000 calc(100% - 18px),rgba(0,0,0,var(--fr)) 100%);mask-image:linear-gradient(to right,rgba(0,0,0,var(--fl)) 0,#000 18px,#000 calc(100% - 18px),rgba(0,0,0,var(--fr)) 100%)}
 .cs::-webkit-scrollbar{display:none}
 .cs .chip:last-child{margin-right:14px}
 .cs .chip{width:62px;height:40px;font-size:15px;--r:12px;color:var(--mu);background:var(--in);transition:color .2s,background-color .2s}
@@ -126,8 +129,9 @@ html.kb #sc{--fb:0px!important}
 .sw::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .3s var(--e)}
 .sw.on{background:var(--or)}
 .sw.on::after{transform:translateX(20px)}
-.db{display:flex;gap:8px;margin-top:4px}
-.db button{flex:1;height:50px;--r:14px;border-radius:var(--r);font-weight:700;font-size:17px;background:var(--in);display:flex;align-items:center;justify-content:center;transition:opacity .2s,background-color .2s,color .2s}
+.db{display:flex;gap:8px;margin-top:16px}
+.mn button:last-child{margin-bottom:8px}
+.db button{flex:1;height:50px;--r:14px;border-radius:var(--r);font-weight:700;font-size:17px;background:var(--ac2);color:var(--ac);display:flex;align-items:center;justify-content:center;transition:opacity .2s,background-color .2s,color .2s}
 .db button.ok{background:var(--ac);color:#fff}
 .db button.ok:disabled{background:color-mix(in srgb,var(--ac) 32%,var(--cd));color:color-mix(in srgb,#fff 85%,var(--ac))}
 .db button.dgr{background:var(--dg);color:#fff}
@@ -138,11 +142,13 @@ html.kb #sc{--fb:0px!important}
 .bp:active{transform:scale(.985);transition-duration:.12s}
 
 /* 카테고리 빠른 변경 */
-#cp{position:fixed;z-index:7;display:flex;gap:6px;padding:8px;background:var(--cd);--r:18px;border-radius:var(--r);opacity:0;transform:scale(.92);transform-origin:var(--ox,0) var(--oy,0);pointer-events:none;transition:opacity .2s,transform .3s var(--e)}
+#cp{position:fixed;z-index:7;max-width:calc(100vw - 20px);padding:0;background:var(--cd);--r:18px;border-radius:var(--r);opacity:0;transform:scale(.92);transform-origin:var(--ox,0) var(--oy,0);pointer-events:none;transition:opacity .2s,transform .3s var(--e)}
 #cp.on{opacity:1;transform:none;pointer-events:auto}
 #cpw{position:fixed;z-index:7;inset:auto;pointer-events:none;border-radius:18px;box-shadow:0 8px 28px var(--sh);opacity:0;transition:opacity .2s}
 #cpw.on{opacity:1}
-#cp .chip{width:62px;height:40px;font-size:15px;--r:12px;color:var(--mu);background:var(--in)}
+#cp .cps{display:flex;gap:6px;padding:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain}
+#cp .cps::-webkit-scrollbar{display:none}
+#cp .chip{flex:none;width:62px;height:40px;font-size:15px;--r:12px;color:var(--mu);background:var(--in)}
 #cp .chip.on{color:#fff;background:var(--c)}
 
 /* 날짜 휠 */
@@ -242,7 +248,7 @@ html.kb #bar{opacity:0;pointer-events:none;transform:translateY(16px)}
 .cpk{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--d) var(--e)}
 .ci.op .cpk{grid-template-rows:1fr}
 .cpk>div{overflow:hidden;min-height:0}
-.pal{display:flex;justify-content:space-between;padding:2px 6px 14px;opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .42s var(--e)}
+.pal{display:flex;justify-content:space-between;padding:7px 7px 16px;opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .42s var(--e)}
 .ci.op .pal{opacity:1;transform:none;transition:opacity .28s .05s,transform .42s var(--e)}
 .pal button{width:32px;height:32px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2.5px var(--cd),0 0 0 4.5px transparent;transition:box-shadow .25s,transform .55s var(--eb)}
 .pal button:active{transform:scale(.86);transition-duration:.12s}
@@ -575,7 +581,10 @@ function bindEditor(row,d,isNew){
     sqobs(ef);
     ef.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{st.c=b.dataset.c;ef.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b))});
     q('[data-ed]').onclick=()=>editCats().then(ok=>{if(ok)chips()});
+    requestAnimationFrame(edge);
   };
+  const cs=q('.cs'),edge=()=>{cs.style.setProperty('--fl',cs.scrollLeft>2?0:1);cs.style.setProperty('--fr',cs.scrollLeft+cs.clientWidth>=cs.scrollWidth-2?1:0)};
+  cs.addEventListener('scroll',edge,{passive:true});
   chips();
   const tg=q('[data-m]');if(tg)tg.onclick=()=>{st.m=!st.m;tg.querySelector('.sw').classList.toggle('on',st.m)};
   q('[data-x]').onclick=()=>closeEditor();
@@ -603,8 +612,7 @@ function openEditor(row,e){
   const edi=row.querySelector('.edi');clearTimeout(row._ct);
   edi.innerHTML=editorHTML(d,isNew);sqobs(edi);bindEditor(row,d,isNew);
   edRow=row;row._new=isNew;row._st0=st0;edAt=Date.now();
-  growSpacer();
-  holdSq(edi.scrollHeight);
+  growSpacer(row,edi.scrollHeight,minus);
   row.offsetHeight;
   row.classList.add('o');document.documentElement.classList.add('editing');
   scrollToY(rowTop(row,minus));
@@ -612,7 +620,7 @@ function openEditor(row,e){
 function closeEditor(instant,keepScroll){
   const row=edRow;if(!row)return;edRow=null;
   const edH=row.querySelector('.ed').offsetHeight;
-  hideDp();if(!sqHold)holdSq(0);else holdSq(0);
+  hideDp();
   row.classList.remove('o');document.documentElement.classList.remove('editing');
   const ae=document.activeElement;if(ae&&(row.contains(ae)||ae.id==='kbf'))ae.blur();
   const sp=$('#sp');
@@ -647,7 +655,7 @@ function scrollToY(y,dur=520){
 }
 SC.addEventListener('touchstart',()=>cancelAnimationFrame(scA),{passive:true});
 /* 펼친 항목을 화면 위쪽으로: 아래 여백(#sp)을 잠시 늘려 끝 항목도 위로 올릴 수 있게 */
-function growSpacer(){$('#sp').style.height=SC.clientHeight+'px'}
+function growSpacer(row,edH,minus=0){const sp=$('#sp');sp.style.height='0px';const after=SC.scrollHeight+edH-minus;const need=rowTop(row,minus)+SC.clientHeight-after;sp.style.height=Math.max(0,Math.ceil(need))+'px'}
 function rowTop(row,minus=0){return Math.max(0,LS.offsetTop+row.offsetTop-48-minus)}
 /* 입력칸을 누르면 키보드 바로 위에 보이게(카테고리 줄은 위로 넘기지 않음) */
 function keepVisible(el){
@@ -669,12 +677,13 @@ $('#kbf').addEventListener('blur',()=>{});
 let popFor=null;
 function showPop(chip,e){
   const p=$('#cp'),w=$('#cpw');popFor=e.id;
-  p.innerHTML=cats.map(k=>`<button class="chip ${k.id===e.c?'on':''}" data-c="${k.id}" style="--c:${k.c}">${T(esc(k.n))}</button>`).join('')+`<button class="chip ced" data-ed aria-label="카테고리 편집" style="background:var(--in);color:var(--mu)">${ICO.pen}</button>`;
+  p.innerHTML='<div class="cps">'+cats.map(k=>`<button class="chip ${k.id===e.c?'on':''}" data-c="${k.id}" style="--c:${k.c}">${T(esc(k.n))}</button>`).join('')+`<button class="chip ced" data-ed aria-label="카테고리 편집" style="background:var(--in);color:var(--mu)">${ICO.pen}</button></div>`;
   sqobs(p);
   const r=chip.getBoundingClientRect(),pw=p.offsetWidth,ph=p.offsetHeight;
   let x=Math.max(10,Math.min(r.left-8,innerWidth-pw-10)),y=r.bottom+8;
   const lim=$('#bar').getBoundingClientRect().top-8;if(y+ph>lim)y=r.top-ph-8;
-  p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--ox',(r.left-x+26)+'px');p.style.setProperty('--oy',(y>r.top?0:ph)+'px');
+  p.style.left=x+'px';p.style.top=y+'px';
+  const on=p.querySelector('.chip.on');if(on&&on.offsetLeft+on.offsetWidth>p.clientWidth){p.firstChild.scrollLeft=on.offsetLeft-8}p.style.setProperty('--ox',(r.left-x+26)+'px');p.style.setProperty('--oy',(y>r.top?0:ph)+'px');
   Object.assign(w.style,{left:x+'px',top:y+'px',width:pw+'px',height:ph+'px'});
   p.classList.add('on');w.classList.add('on');
   p.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S.updEntry(cur,e.id,{c:b.dataset.c});localStorage.setItem('gb-lc',b.dataset.c);hidePop()});
@@ -689,7 +698,7 @@ function sheet(html,setup){
   return new Promise(res=>{
     const g=$('#dg'),sh=$('#dsh');
     if(dgClose)dgClose(null);
-    sh.innerHTML=html;sqobs(sh);sh.scrollTop=0;g.classList.toggle('kbd',!!sh.querySelector('input'));
+    sh.innerHTML=html;sqobs(sh);sh.scrollTop=0;g.classList.toggle('kbd',!!sh.querySelector('input'));sh.style.maxHeight='';
     let done=false;
     const end=v=>{if(done)return;done=true;dgClose=null;g.classList.remove('on');const a=document.activeElement;if(a&&sh.contains(a))a.blur();res(v)};
     dgClose=end;
@@ -730,7 +739,7 @@ function editCats(){
       const used=new Set(list.map(k=>k.c)),k={id:uid(),n:'',c:PAL.find(c=>!used.has(c))||PAL[list.length%PAL.length]};list.push(k);
       cl.insertAdjacentHTML('beforeend',rowH(k));const ci=cl.lastElementChild;sqobs(ci);
       const h=ci.offsetHeight;ci.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:DUR,easing:EZ});
-      ci.querySelector('[data-i]').focus();
+      safeFocus(ci.querySelector('[data-i]'));
     };
     sh.querySelector('[data-x]').onclick=()=>end(null);
     sh.querySelector('[data-o]').onclick=async()=>{
@@ -771,7 +780,7 @@ async function editBudget(){
     sh.querySelector('[data-x]').onclick=()=>end(null);
     sh.querySelector('[data-o]').onclick=()=>{S.putMonth(cur,{b:numVal(i.value)});end(true)};
     i.addEventListener('keydown',ev=>{if(ev.key==='Enter')sh.querySelector('[data-o]').click()});
-    i.focus();i.setSelectionRange(0,i.value.length)});
+    safeFocus(i,()=>{try{i.setSelectionRange(0,i.value.length)}catch(e){}})});
 }
 async function addMonth(){
   const last=months[months.length-1];
@@ -1030,12 +1039,36 @@ $('#ti').onclick=appMenu;
 SC.addEventListener('scroll',()=>{SC.classList.toggle('scd',SC.scrollTop>1);if(openRow&&!G)closeOpen();if(popFor)hidePop()},{passive:true});
 
 /* ───────── 화면 맞춤: 키보드·안전 영역 ───────── */
+const kbOn=()=>document.documentElement.classList.contains('kb');
+/* 다이얼로그는 키보드 위로 보이는 높이 안에 맞추고 안에서 스크롤 */
+function fitSheet(){const g=$('#dg'),sh=$('#dsh');if(!g.classList.contains('on')){sh.style.maxHeight='';return}
+  if(!kbOn()){sh.style.maxHeight='';return}
+  const t=sh.getBoundingClientRect().top,vb=vv?vv.offsetTop+vv.height:innerHeight;sh.style.maxHeight=Math.max(160,vb-t-12)+'px'}
+function showInSheet(el){const sh=$('#dsh'),r=(el.closest('.fr')||el).getBoundingClientRect(),b=sh.getBoundingClientRect();
+  if(r.bottom>b.bottom-10)sh.scrollBy({top:r.bottom-b.bottom+18,behavior:'smooth'});else if(r.top<b.top+10)sh.scrollBy({top:r.top-b.top-18,behavior:'smooth'})}
+/* 키보드가 없을 때는 화면 위쪽의 보이지 않는 칸으로 키보드를 먼저 올리고(iOS가 앱 전체를 밀지 않게), 다이얼로그를 맞춘 뒤 실제 칸으로 커서를 옮김 */
+function safeFocus(el,after){
+  if(kbOn()){el.focus({preventScroll:true});requestAnimationFrame(()=>{fitSheet();showInSheet(el)});after&&after();return}
+  const k=$('#kbf');k.focus({preventScroll:true});
+  const t0=performance.now(),step=()=>{
+    if(document.activeElement!==k||!el.isConnected)return;
+    if(!kbOn()&&performance.now()-t0<900){requestAnimationFrame(step);return}
+    fitSheet();showInSheet(el);
+    setTimeout(()=>{if(document.activeElement===k&&el.isConnected){el.focus({preventScroll:true});after&&after()}},80);
+  };requestAnimationFrame(step);
+}
+$('#dsh').addEventListener('touchend',e=>{
+  const i=e.target.closest&&e.target.closest('input');
+  if(!i||document.activeElement===i||kbOn()||!e.cancelable)return;
+  e.preventDefault();safeFocus(i);
+},{passive:false});
 function fitVV(){
   if(!vv)return;
   const r=document.documentElement.style;
   r.setProperty('--vt',vv.offsetTop+'px');r.setProperty('--vh',vv.height+'px');
   const kb=innerHeight-vv.height>120;
   if(document.documentElement.classList.contains('kb')!==kb){document.documentElement.classList.toggle('kb',kb);if(kb)keepSoon(document.activeElement,60)}
+  fitSheet();
 }
 if(vv){vv.addEventListener('resize',fitVV);vv.addEventListener('scroll',fitVV);fitVV()}
 function syncPb(){const b=$('#bar'),f=b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0);SC.style.setProperty('--pb',(f+24)+'px');SC.style.setProperty('--fb',f+'px')}
