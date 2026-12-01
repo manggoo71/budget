@@ -72,16 +72,15 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .row{position:relative;overflow:hidden;background:var(--cd);touch-action:pan-y;transition:transform .3s var(--e)}
 .rc::before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:var(--ln);pointer-events:none}
 #ls>.row:first-child .rc::before,.dv+.row .rc::before,.row.drg .rc::before,.row.drg+.row .rc::before,.row.drp .rc::before,.row.drp+.row .rc::before{display:none}
-.rc{position:relative;z-index:1;display:flex;align-items:center;gap:10px;height:56px;padding:0 16px 0 12px;background:var(--cd);will-change:transform;transition:background-color .2s,scale .25s var(--e)}
+.rm{position:relative;z-index:1;will-change:transform}
+.rc{position:relative;display:flex;align-items:center;gap:10px;height:56px;padding:0 16px 0 12px;background:var(--cd);transition:background-color .2s,scale .25s var(--e)}
 .row:not(.drg) .rc{transition:background-color .25s,scale .6s var(--eb)}
 .rc .chip{transition:transform .55s var(--eb),opacity .2s}
 .rc .chip:active{transform:scale(.88);transition-duration:.12s}
-.row:not(.drg):not(.swp) .rc:active:not(:has(.chip:active)){scale:.975;transition-duration:.12s}
-.row.swp .rc{scale:1}
-.rx{position:absolute;left:0;top:0;width:100%;height:56px;background:var(--dg);transform:translate3d(100%,0,0);will-change:transform;visibility:hidden;pointer-events:none}
-.rxb{position:absolute;left:0;top:0;width:84px;height:56px;color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;transform:translate3d(100vw,0,0);opacity:0;will-change:transform,opacity;visibility:hidden}
-.rxb>.t{will-change:transform}
-.row.swp .rx,.row.swp .rxb{visibility:visible}
+.row:not(.drg):not(.swp) .rc:active:not(:has(.chip:active)){scale:.975;transition-duration:.12s;transition-delay:.09s}  /* 가로로 밀기 시작하는 순간엔 눌림 효과가 끼어들지 않게 살짝 늦춤(iOS 목록처럼) */
+.row.swp .rc{scale:1;transition:scale .18s var(--e)}
+.rx{position:absolute;left:100%;top:0;width:100%;height:56px;background:var(--dg);overflow:hidden}
+.rxb{position:absolute;left:0;top:0;width:84px;height:56px;color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center}
 .row.drg,.row.drp{z-index:5}
 .row.drg{box-shadow:0 14px 34px var(--sh);transition:box-shadow .35s var(--e)}
 .row.drg .rc{scale:1.03;transition:scale .5s var(--eb),background-color .2s}
@@ -94,7 +93,7 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .row.mine .amt{color:var(--mn)}
 .row.st .nm,.row.st .amt,.row.st .dt{opacity:.45}
 .row.st .rc .chip{opacity:.5}
-.row.new .rc,.row.new .rx{display:none}
+.row.new .rm{display:none}
 .row.o .rc{background:var(--cd)}
 /* 펼침: 운동일지 종목 카드와 같은 곡선·속도 */
 .ed{display:grid;grid-template-rows:0fr}
@@ -571,7 +570,7 @@ function reconcile(want,gone,how,have){
     let n=have.get(k);
     if(!n){
       n=document.createElement('div');n.dataset.k=k;n.className=type;added.push(n);
-      if(type==='row'){n.dataset.id=data.id;n.innerHTML=`<div class="rx"></div><button class="rxb" aria-label="삭제">${T('삭제')}</button><div class="rc"></div><div class="ed"><div class="edi"></div></div>`}
+      if(type==='row'){n.dataset.id=data.id;n.innerHTML=`<div class="rm"><div class="rc"></div><div class="rx"><button class="rxb" aria-label="삭제"><span class="t">삭제</span></button></div></div><div class="ed"><div class="edi"></div></div>`}
       else n.dataset.id=sid;
     }
     if(type==='row'){
@@ -1003,84 +1002,117 @@ $('#udb').onclick=()=>{if(!undoData)return;const {ym,e}=undoData;undoData=null;c
 const REV=84;
 let G=null,D=null,openRow=null,noClick=0,lastTouch=0;
 const rcOf=r=>r.querySelector('.rc');
-/* 스와이프 삭제(iOS 방식)
-   - 빨간 영역은 오른쪽 끝에서 밀린 만큼만 생기고, '삭제' 글자는 영역이 좁을 땐 그 가운데, 버튼 폭(84)을 넘으면 오른쪽 버튼 자리에 머묾
-   - 폭의 절반을 넘기면 '끝까지 밀기'가 걸려 글자가 앞쪽 가장자리로 따라붙고, 손을 떼면 바로 삭제
-   - 손을 떼면 손가락 속도를 반영해 열림(84)/닫힘으로 스프링 복귀 */
-const SW_EASE='cubic-bezier(.2,.9,.25,1)';
-/* 레이아웃 값을 매 프레임 읽지 않도록 줄 폭은 제스처 시작 때 한 번만 잼 */
-const labX=(w,r,armed)=>armed?w-r:r<=REV?w-r/2-REV/2:w-REV;
-function setX(row,x,anim){
-  const rc=rcOf(row),rx=row.querySelector('.rx'),bt=row.querySelector('.rxb');if(!rc||!rx||!bt)return;
-  const w=row._w||(row._w=row.offsetWidth),r=Math.max(0,-x),armed=r>w*.5;
-  const dur=typeof anim==='number'?anim:anim?360:0,tr=dur?`transform ${dur}ms ${SW_EASE}`:'none';
-  rc.style.transition=tr+',scale .25s';rx.style.transition=tr;bt.style.transition=dur?`${tr},opacity ${Math.min(dur,220)}ms`:'none';
-  rc.style.transform=x?`translate3d(${x}px,0,0)`:'';
-  rx.style.transform=`translate3d(${w-r}px,0,0)`;
-  const lx=labX(w,r,armed);
-  if(armed!==!!row._armed){
-    /* 끝까지 밀기 상태가 바뀌는 순간: 글자는 새 자리로 스프링처럼 따라가되(안쪽 글자만 애니메이션), 바깥 위치는 손가락을 그대로 따라감 */
-    if(!dur){const t=bt.firstElementChild;if(t){let c=0;try{c=new DOMMatrix(getComputedStyle(t).transform).m41||0}catch(e){}
-      t.getAnimations().forEach(a=>a.cancel());
-      t.animate([{transform:`translate3d(${labX(w,r,!armed)-lx+c}px,0,0)`},{transform:'translate3d(0,0,0)'}],{duration:360,easing:EZ})}
-      haptic()}
-    row._armed=armed;
-  }
-  bt.style.transform=`translate3d(${lx}px,0,0)`;bt.style.opacity=Math.min(1,Math.max(0,(r-14)/30));
-  clearTimeout(row._sw);
-  if(x){if(!row.classList.contains('swp'))row.classList.add('swp')}
-  else row._sw=setTimeout(()=>{if(!rc.style.transform){row.classList.remove('swp');row._w=0;row._armed=false}},dur+20);
+/* ───── 스와이프 삭제 (iOS 목록과 같은 방식) ─────
+   위치 하나(x)만 상태로 두고, 손가락을 따라갈 때나 손을 뗀 뒤 스프링으로 움직일 때나 같은 함수로 그린다.
+   - 내용과 빨간 영역은 한 덩어리(.rm)라 항상 붙어서 움직임(어긋남·틈 없음)
+   - 글자: 좁을 땐 빨간 영역 가운데 → 버튼 폭(84)을 넘으면 오른쪽 버튼 자리에 고정 → 임계점(폭 50%)을 넘으면 앞쪽 끝으로 붙음
+     자리를 옮길 때는 글자만 스프링으로 따라가 끊김 없음. 임계점 근처 떨림 방지를 위해 해제는 20px 안쪽에서
+   - 손을 떼면: 임계점을 넘은 상태 → 삭제 / 아니면 손가락 속도로 예측한 위치가 버튼 절반 이상 → 버튼만 열린 상태 / 그 외 → 닫힘
+   - 움직이는 도중에 다시 잡아도 그 자리에서 이어서 따라감 */
+const SW=new Set();let swRaf=0;
+const labA=(r,armed)=>armed?0:r<=REV?r/2-REV/2:r-REV;   /* 빨간 영역 왼쪽 끝 기준 글자 위치 */
+function swParts(row){if(!row._rm){row._rm=row.querySelector('.rm');row._lb=row.querySelector('.rxb')}return row._rm}
+function swDraw(row){
+  const rm=swParts(row),x=row._x||0,r=Math.max(0,-x);
+  rm.style.transform=x?`translate3d(${x}px,0,0)`:'';
+  row._lb.style.transform=`translate3d(${labA(r,row._armed)+labOff(row,performance.now())[0]}px,0,0)`;
+  row._lb.style.opacity=Math.min(1,Math.max(0,(r-12)/28));
+  const on=x<-.5||x>.5;if(on!==row.classList.contains('swp'))row.classList.toggle('swp',on);
 }
-/* 햅틱(iOS 18 이상 Safari): 숨긴 스위치를 눌러 '끝까지 밀기'가 걸릴 때 톡 하는 진동 */
+function swArm(row,armed,buzz){
+  if(armed===!!row._armed)return;
+  const r=Math.max(0,-(row._x||0)),now=performance.now(),[lo,lv]=labOff(row,now);
+  row._ls={t0:now,x0:lo+labA(r,!!row._armed)-labA(r,armed),v0:lv};row._armed=armed;
+  if(armed&&buzz)haptic();
+  swKick(row);
+}
+function swPos(row,x,buzz){
+  row._x=x;const w=row._w||(row._w=row.offsetWidth),r=Math.max(0,-x);
+  if(!row._armed&&r>w*.5)swArm(row,true,buzz);
+  else if(row._armed&&r<w*.5-20&&!row._del)swArm(row,false,buzz);
+  swDraw(row);
+}
+/* 임계 감쇠 스프링(되튐 없이 가장 빨리 멈춤) — 시간 t(초)에 대한 해석해라 프레임 속도와 무관 */
+function spring(x0,v0,T,w,t){const c1=x0-T,c2=v0+w*c1,e=Math.exp(-w*t);return[T+(c1+c2*t)*e,(c2-w*(c1+c2*t))*e]}
+/* 글자 자리 옮김 오프셋: 0으로 수렴하는 스프링 */
+function labOff(row,now){const l=row._ls;if(!l)return[0,0];const r=spring(l.x0,l.v0,0,24,Math.max(0,(now-l.t0)/1000));if(Math.abs(r[0])<.3&&Math.abs(r[1])<10){row._ls=null;return[0,0]}return r}
+function swAnimate(row,T,v0,w,done,near){row._sp={t0:performance.now(),x0:row._x||0,v0:v0||0,T,w,done,near:near||.4};swKick(row)}
+function swStop(row){row._sp=null}
+function swKick(row){SW.add(row);if(!swRaf)swRaf=requestAnimationFrame(swTick)}
+function swTick(now){
+  swRaf=0;
+  SW.forEach(row=>{
+    const sp=row._sp;let busy=!!row._ls;
+    if(sp){const [x,v]=spring(sp.x0,sp.v0,sp.T,sp.w,Math.max(0,(now-sp.t0)/1000));
+      if(Math.abs(x-sp.T)<sp.near&&Math.abs(v)<60){row._sp=null;swPos(row,sp.T);sp.done&&sp.done()}else{swPos(row,x);busy=true}}
+    else if(busy)swDraw(row);
+    if(!busy&&!row._sp&&!row._ls)SW.delete(row);
+  });
+  if(SW.size)swRaf=requestAnimationFrame(swTick);
+}
+function swRest(row,T,v0){
+  if(T)openRow=row;else if(openRow===row)openRow=null;
+  swAnimate(row,T,v0,20,T?null:()=>{row._w=0});
+}
+function setX(row,x,anim){if(anim)swRest(row,x,0);else{swStop(row);swPos(row,x)}}
+function swipeDelete(row,v0){
+  if(row._del)return;row._del=1;if(openRow===row)openRow=null;
+  const w=row._w||(row._w=row.offsetWidth);
+  if(!row._armed)swArm(row,true,false);
+  swAnimate(row,-w,Math.min(v0||0,-600),24,()=>removeEntry(row.dataset.id),3);
+}
+/* 햅틱(iOS Safari 숨은 스위치 방식) — 지원되는 iOS에서만 동작 */
 const HPT=(()=>{const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
   const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.append(i);l.addEventListener('click',e=>e.stopPropagation());document.body.append(l);return l})();
 function haptic(){try{HPT.click()}catch(e){}}
-function closeOpen(except){if(openRow&&openRow!==except){setX(openRow,0,1);openRow=null}}
+function closeOpen(except){if(openRow&&openRow!==except){const r=openRow;openRow=null;swRest(r,0,0)}}
 function gStart(x,y,t){
   if(D)return;
   const row=t.closest&&t.closest('.row');
-  if(!row||row.classList.contains('out')||row.classList.contains('o')||row.classList.contains('new')||t.closest('.ed')||edRow){return}
+  if(!row||row._del||row.classList.contains('out')||row.classList.contains('o')||row.classList.contains('new')||t.closest('.ed')||edRow){return}
   if(t.closest('.rxb'))return;
-  closeOpen(row);
-  row._w=row.offsetWidth;if(row!==openRow)row._armed=false;
-  G={row,x0:x,y0:y,base:row===openRow?-REV:0,mode:null,x:0};
-  if(!G.base)G.tm=setTimeout(()=>{if(G&&!G.mode)dragStart()},420);
+  if(openRow&&openRow!==row){closeOpen(row);noClick=Date.now()}   /* 다른 줄이 열려 있으면 이번 탭은 닫기만 */
+  swStop(row);row._w=row.offsetWidth;
+  const base=row._x||0;
+  G={row,x0:x,y0:y,base,mode:null,x:base,vs:[]};
+  if(Math.abs(base)<.5)G.tm=setTimeout(()=>{if(G&&!G.mode)dragStart()},420);
 }
 function gMove(x,y,ev){
   if(!G)return;const dx=x-G.x0,dy=y-G.y0;
   if(G.mode==='drag'){if(ev.cancelable)ev.preventDefault();D.y=y;dragLayout();return}
   if(!G.mode){
     const ax=Math.abs(dx),ay=Math.abs(dy);
-    if(ax<6&&Math.hypot(dx,dy)<9)return;clearTimeout(G.tm);
-    if(ax>=6&&ax>ay*1.2&&(dx<0||G.base<0))G.mode='swipe';
-    else{if(G.base)closeOpen();G=null;return}
+    if(ax<6&&ay<9)return;
+    clearTimeout(G.tm);
+    /* 가로로 확실히 움직였고(세로 스크롤이 아직 시작 안 됨) 닫힌 줄이면 왼쪽으로만 시작 */
+    if(ax>=6&&ax>ay*1.2&&ev.cancelable&&(dx<0||G.base<-.5)){G.mode='swipe';G.x0=x;noClick=Date.now()}
+    else{const r=G.row;G=null;if(Math.abs(r._x||0)>.5&&r===openRow)closeOpen();return}
   }
   if(ev.cancelable)ev.preventDefault();
-  let nx=G.base+dx;if(nx>0)nx=nx/(1+nx/40);
-  G.x=nx;const t=performance.now();(G.vs||(G.vs=[])).push([t,nx]);while(G.vs.length>1&&t-G.vs[0][0]>90)G.vs.shift();
-  setX(G.row,nx,0);
+  const w=G.row._w;let nx=G.base+(x-G.x0);
+  if(nx>0)nx=nx/(1+nx/60);                        /* 오른쪽 끝을 넘으면 고무줄 */
+  else if(nx<-w)nx=-w-(-nx-w)/(1+(-nx-w)/60);
+  G.x=nx;const t=performance.now();G.vs.push([t,nx]);while(G.vs.length>2&&t-G.vs[0][0]>100)G.vs.shift();
+  swPos(G.row,nx,true);
 }
-function gEnd(){
+function gVel(g){  /* 마지막 ~100ms 손가락 속도(px/s). 손을 멈췄다 떼면 0 */
+  const vs=g.vs,n=vs.length;if(n<2)return 0;const now=performance.now();if(now-vs[n-1][0]>60)return 0;
+  const a=vs[0],b=vs[n-1],dt=b[0]-a[0];return dt>5?(b[1]-a[1])/dt*1000:0;
+}
+function gEnd(cancel){
   if(!G)return;clearTimeout(G.tm);const g=G;G=null;
   if(g.mode==='drag'){dragEnd();noClick=Date.now();return}
-  if(g.mode==='swipe'){
-    noClick=Date.now();const w=g.row.offsetWidth,vs=g.vs||[];
-    const v=vs.length>1?(vs[vs.length-1][1]-vs[0][1])/Math.max(16,vs[vs.length-1][0]-vs[0][0]):0;  /* px/ms, 음수 = 왼쪽 */
-    if(-g.x>w*.5)swipeDelete(g.row);
-    else{const proj=g.x+v*140;
-      if(proj<-REV*.5){setX(g.row,-REV,Math.max(220,Math.min(420,Math.abs((g.x+REV)/(v||1)))));openRow=g.row}
-      else{setX(g.row,0,320);if(openRow===g.row)openRow=null}}
-  }
+  if(g.mode!=='swipe')return;
+  noClick=Date.now();const row=g.row,v=gVel(g),r=Math.max(0,-(row._x||0));
+  if(row._armed&&!cancel){swipeDelete(row,v);return}
+  if(row._armed)swArm(row,false,false);
+  const proj=r-v*.12;                                /* 손가락 속도로 120ms 뒤 위치 예측 */
+  swRest(row,proj>=REV*.35?-REV:0,v);
 }
-function swipeDelete(row){
-  if(openRow===row)openRow=null;
-  setX(row,-(row._w||row.offsetWidth),260);
-  setTimeout(()=>removeEntry(row.dataset.id),250);
-}
-LS.addEventListener('touchstart',e=>{lastTouch=Date.now();if(e.touches.length>1){gEnd();return}const t=e.touches[0];gStart(t.clientX,t.clientY,e.target)},{passive:true});
+LS.addEventListener('touchstart',e=>{lastTouch=Date.now();if(e.touches.length>1){gEnd(true);return}const t=e.touches[0];gStart(t.clientX,t.clientY,e.target)},{passive:true});
 LS.addEventListener('touchmove',e=>{const t=e.touches[0];gMove(t.clientX,t.clientY,e)},{passive:false});
-LS.addEventListener('touchend',()=>{lastTouch=Date.now();gEnd()});
-LS.addEventListener('touchcancel',()=>{lastTouch=Date.now();gEnd()});
+LS.addEventListener('touchend',()=>{lastTouch=Date.now();gEnd(false)});
+LS.addEventListener('touchcancel',()=>{lastTouch=Date.now();gEnd(true)});
 LS.addEventListener('mousedown',e=>{
   if(e.button!==0||Date.now()-lastTouch<800)return;
   gStart(e.clientX,e.clientY,e.target);
@@ -1092,10 +1124,11 @@ LS.addEventListener('contextmenu',e=>e.preventDefault());
 LS.addEventListener('click',e=>{
   if(Date.now()-noClick<350)return;
   if(e.target.closest('.ed'))return;
-  const xb=e.target.closest('.rxb');if(xb){swipeDelete(xb.closest('.row'));return}
+  const xb=e.target.closest('.rxb');if(xb){swipeDelete(xb.closest('.row'),0);return}
   const dv=e.target.closest('.dv');if(dv){if(openRow){closeOpen();return}unsettle(dv.dataset.id);return}
   const row=e.target.closest('.row');if(!row||row.classList.contains('new'))return;
   if(openRow){closeOpen();return}
+  if(Math.abs(row._x||0)>.5){swRest(row,0,0);return}   /* 아직 닫히는 중인 줄은 탭해도 편집 안 열림 */
   const en=entries.find(x=>x.id===row.dataset.id);if(!en)return;
   const chip=e.target.closest('.rc .chip');
   if(chip&&!row.classList.contains('o')){if(popFor===en.id)hidePop();else showPop(chip,en);return}
