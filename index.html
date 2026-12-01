@@ -28,7 +28,8 @@ try{var q=JSON.parse(localStorage.getItem('gsa')||'null'),d=document.documentEle
 @media (prefers-reduced-motion:reduce){:root{--d:0s}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
-body{position:fixed;inset:0;padding-top:var(--sat);display:flex;flex-direction:column;background:var(--bg);color:var(--tx);font:16px/1.3 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html{background:var(--bg)}  /* 화면 보정으로 앱이 잠깐 밀릴 때 드러나는 바탕도 앱 배경색 */
+body{position:fixed;inset:0;background:#c9cdca;color:var(--tx);font:16px/1.3 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 button:disabled{cursor:default}
 input{font:inherit;color:var(--tx);border:0;outline:0;background:none;border-radius:0;min-width:0;-webkit-user-select:text;user-select:text;line-height:normal;caret-color:var(--ac)}
@@ -62,6 +63,28 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 #ft{top:100%;height:24px;background:linear-gradient(var(--bg),color-mix(in srgb,var(--bg) 0%,transparent));opacity:0;will-change:opacity}
 #fbm{z-index:3;bottom:0;background:linear-gradient(color-mix(in srgb,var(--bg) 0%,transparent) 0,var(--bg) 34px)}
 #sc::-webkit-scrollbar{display:none}
+#app{position:absolute;inset:0;padding-top:var(--sat);display:flex;flex-direction:column;background:var(--bg);transform-origin:50% 0;transition:transform .52s var(--e)}
+/* 카테고리 편집: iOS 페이지 시트(아래에서 올라오고 뒤 화면은 살짝 작아지며 깊이감) */
+body.sheet #app{transform:translate3d(0,calc(var(--sat) - 6px),0) scale(.92);--r:14px}
+#ps{position:fixed;inset:0;z-index:9;pointer-events:none}
+#ps.on{pointer-events:auto}
+.psd{position:absolute;inset:0;background:rgba(0,0,0,.22);opacity:0;transition:opacity .45s var(--e)}
+#ps.on .psd{opacity:1}
+.psh{position:absolute;left:0;right:0;top:calc(var(--sat) + 10px);bottom:-40px;padding-bottom:40px;background:var(--bg);--r:16px;display:flex;flex-direction:column;transform:translate3d(0,calc(100% + 20px),0);transition:transform .52s var(--e);box-shadow:0 -2px 22px rgba(0,0,0,.10)}
+#ps.on .psh{transform:none}
+#ps.drag .psh,#ps.drag .psd{transition:none}
+.psn{flex:none;position:relative;display:flex;align-items:center;justify-content:space-between;height:58px;padding:0 6px;touch-action:none}
+.psn::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--ln);opacity:var(--nl,0)}
+.psn b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:17px;font-weight:800;pointer-events:none}
+.psn button{height:44px;padding:0 14px;font-size:17px;font-weight:600;color:var(--ac);transition:opacity .2s}
+.psn button:active{opacity:.45;transition-duration:.05s}
+.psn button.ok{font-weight:800}
+.pss{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px 12px calc(var(--kbp,0px) + 28px)}
+.pss::-webkit-scrollbar{display:none}
+.psc{background:var(--cd);--r:22px;border-radius:var(--r);padding:12px 12px 4px}
+.padd{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:52px;margin-top:12px;--r:16px;border-radius:var(--r);background:var(--cd);color:var(--ac);font-size:16px;font-weight:700;transition:transform .55s var(--eb)}
+.padd:active{transform:scale(.97);transition-duration:.12s}
+.padd svg{width:20px;height:20px}
 #sp{height:0}
 .gt{display:flex;align-items:center;height:18px;margin:6px 8px 10px;font-size:14px;font-weight:700;color:var(--mu)}
 .gt #cnt{margin-left:auto;font-weight:600;font-size:13px}
@@ -307,11 +330,12 @@ html.sk #cnt{opacity:0}
 @property --h{syntax:'<length-percentage>';inherits:false;initial-value:100%}
 /* iOS 연속 곡률(스쿼클, G2): 라운드 요소는 --r 만 지정. 새 요소는 이 목록에 선택자를 추가 */
 @supports (clip-path:shape(from 0px 0px,hline to calc(100% - 1px),curve by 1px 1px with 0px 0px / 1px 0px,arc by 1px 1px of 1px cw,vline to 100%,close)){
-#mt button,.ib,#bar .bbg,.sh,.db button,.mn button,.cl .dot,#lg .ok,.pb,.pb i,#ud,#ud button,#toast,#ls,.chip,.fr,.tg,#cp,.dtb,.dpbg,.dpb,.seg,.seg i,.cg{border-radius:0;clip-path:shape(from calc(var(--r) * 1.60000) 0px, hline to calc(var(--w) - var(--r) * 1.60000), curve by calc(var(--r) * 1.05399) calc(var(--r) * 0.10899) with calc(var(--r) * 0.56005) 0px / calc(var(--r) * 0.84008) 0px, arc by calc(var(--r) * 0.43702) calc(var(--r) * 0.43702) of var(--r) cw, curve by calc(var(--r) * 0.10899) calc(var(--r) * 1.05399) with calc(var(--r) * 0.10899) calc(var(--r) * 0.21391) / calc(var(--r) * 0.10899) calc(var(--r) * 0.49394), vline to calc(var(--h) - var(--r) * 1.60000), curve by calc(var(--r) * -0.10899) calc(var(--r) * 1.05399) with 0px calc(var(--r) * 0.56005) / 0px calc(var(--r) * 0.84008), arc by calc(var(--r) * -0.43702) calc(var(--r) * 0.43702) of var(--r) cw, curve by calc(var(--r) * -1.05399) calc(var(--r) * 0.10899) with calc(var(--r) * -0.21391) calc(var(--r) * 0.10899) / calc(var(--r) * -0.49394) calc(var(--r) * 0.10899), hline to calc(var(--r) * 1.60000), curve by calc(var(--r) * -1.05399) calc(var(--r) * -0.10899) with calc(var(--r) * -0.56005) 0px / calc(var(--r) * -0.84008) 0px, arc by calc(var(--r) * -0.43702) calc(var(--r) * -0.43702) of var(--r) cw, curve by calc(var(--r) * -0.10899) calc(var(--r) * -1.05399) with calc(var(--r) * -0.10899) calc(var(--r) * -0.21391) / calc(var(--r) * -0.10899) calc(var(--r) * -0.49394), vline to calc(var(--r) * 1.60000), curve by calc(var(--r) * 0.10899) calc(var(--r) * -1.05399) with 0px calc(var(--r) * -0.56005) / 0px calc(var(--r) * -0.84008), arc by calc(var(--r) * 0.43702) calc(var(--r) * -0.43702) of var(--r) cw, curve by calc(var(--r) * 1.05399) calc(var(--r) * -0.10899) with calc(var(--r) * 0.21391) calc(var(--r) * -0.10899) / calc(var(--r) * 0.49394) calc(var(--r) * -0.10899), close)}
+#mt button,.ib,#bar .bbg,.sh,.db button,.mn button,.cl .dot,#lg .ok,.pb,.pb i,#ud,#ud button,#toast,#ls,.chip,.fr,.tg,#cp,.dtb,.dpbg,.dpb,.seg,.seg i,.cg,.psh,.psc,.padd,body.sheet #app{border-radius:0;clip-path:shape(from calc(var(--r) * 1.60000) 0px, hline to calc(var(--w) - var(--r) * 1.60000), curve by calc(var(--r) * 1.05399) calc(var(--r) * 0.10899) with calc(var(--r) * 0.56005) 0px / calc(var(--r) * 0.84008) 0px, arc by calc(var(--r) * 0.43702) calc(var(--r) * 0.43702) of var(--r) cw, curve by calc(var(--r) * 0.10899) calc(var(--r) * 1.05399) with calc(var(--r) * 0.10899) calc(var(--r) * 0.21391) / calc(var(--r) * 0.10899) calc(var(--r) * 0.49394), vline to calc(var(--h) - var(--r) * 1.60000), curve by calc(var(--r) * -0.10899) calc(var(--r) * 1.05399) with 0px calc(var(--r) * 0.56005) / 0px calc(var(--r) * 0.84008), arc by calc(var(--r) * -0.43702) calc(var(--r) * 0.43702) of var(--r) cw, curve by calc(var(--r) * -1.05399) calc(var(--r) * 0.10899) with calc(var(--r) * -0.21391) calc(var(--r) * 0.10899) / calc(var(--r) * -0.49394) calc(var(--r) * 0.10899), hline to calc(var(--r) * 1.60000), curve by calc(var(--r) * -1.05399) calc(var(--r) * -0.10899) with calc(var(--r) * -0.56005) 0px / calc(var(--r) * -0.84008) 0px, arc by calc(var(--r) * -0.43702) calc(var(--r) * -0.43702) of var(--r) cw, curve by calc(var(--r) * -0.10899) calc(var(--r) * -1.05399) with calc(var(--r) * -0.10899) calc(var(--r) * -0.21391) / calc(var(--r) * -0.10899) calc(var(--r) * -0.49394), vline to calc(var(--r) * 1.60000), curve by calc(var(--r) * 0.10899) calc(var(--r) * -1.05399) with 0px calc(var(--r) * -0.56005) / 0px calc(var(--r) * -0.84008), arc by calc(var(--r) * 0.43702) calc(var(--r) * -0.43702) of var(--r) cw, curve by calc(var(--r) * 1.05399) calc(var(--r) * -0.10899) with calc(var(--r) * 0.21391) calc(var(--r) * -0.10899) / calc(var(--r) * 0.49394) calc(var(--r) * -0.10899), close)}
 }
 </style>
 </head>
 <body>
+<div id="app">
 <header>
   <div class="top"><button class="ti" id="ti"><span class="t">가계부</span></button><div class="seg" id="seg"><i></i><button data-v="all" class="on"><span class="t">전체</span></button><button data-v="cat"><span class="t">카테고리</span></button></div></div>
   <div id="mt">
@@ -342,8 +366,10 @@ html.sk #cnt{opacity:0}
     <button class="ib pr" id="adb" aria-label="추가"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </div>
 </div>
+</div>
 <div id="shd"></div><div id="cpw"></div><div id="cp"></div><div id="dp"></div>
 <div id="dg"><div class="sh" id="dsh"></div></div>
+<div id="ps"><div class="psd"></div><div class="psh" id="psh"></div></div>
 <template id="lgt"><div id="lg">
   <h1>가계부</h1><p>등록된 계정으로 로그인하세요</p>
   <label class="fr"><input id="le" type="email" placeholder="이메일" autocomplete="username" autocapitalize="off"></label>
@@ -351,7 +377,7 @@ html.sk #cnt{opacity:0}
   <button class="ok" id="lb"><span class="t">로그인</span></button>
   <div class="er" id="lr"></div>
 </div></template>
-<input id="kbf" tabindex="-1" aria-hidden="true" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other">
+<input id="kbf" tabindex="-1" aria-hidden="true" disabled autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other">
 <div id="toast"><span class="t" id="tst"></span></div>
 
 <script type="module">
@@ -741,10 +767,9 @@ function flipRun(mutate){
   if(Math.abs(ds)>.5)add(IN,`translate3d(0,${ds}px,0)`);
   [...LS.children].forEach(n=>{if(!before.has(n))return;const d=before.get(n)-n.offsetTop;if(Math.abs(d)>.5)add(n,`translate3d(0,${d}px,0)`)});
   const dh=oldH-newH;
-  if(Math.abs(dh)>.5){
-    COV.style.cssText=`display:block;left:${LS.offsetLeft}px;width:${LS.offsetWidth}px;top:${LS.offsetTop+newH}px;height:${Math.abs(dh)+80}px`;
-    add(COV,`translate3d(0,${dh}px,0)`);
-  }
+  /* 펼침·접힘 중엔 목록 잘라내기를 풀어 두므로, 높이가 그대로여도(한 줄 닫히고 마지막 줄 열림) 아래 둥근 모서리 덮개는 항상 둠 */
+  COV.style.cssText=`display:block;left:${LS.offsetLeft}px;width:${LS.offsetWidth}px;top:${LS.offsetTop+newH}px;height:${Math.max(Math.abs(dh),600)+80}px`;
+  if(Math.abs(dh)>.5)add(COV,`translate3d(0,${dh}px,0)`);
   clearTimeout(flipT);
   flipT=setTimeout(()=>{LS.classList.remove('anim');COV.style.display='none';flipAnims=[]},DUR+30);
   return T2;
@@ -808,7 +833,7 @@ function shrinkSpacer(){
 function addNew(){
   if(edRow&&edRow._new){focusInto(edRow.querySelector('.fn'));return}
   /* 키보드는 화면 위쪽의 보이지 않는 칸으로 먼저 띄워 iOS가 화면을 밀어 올리지 않게 하고, 펼침·스크롤이 끝나면 입력칸으로 옮김 */
-  $('#kbf').focus({preventScroll:true});
+  kbfFocus('text');
   const row=document.createElement('div');row.className='row new';row.dataset.k='new';
   row.innerHTML='<div class="ed"><div class="edi"></div></div>';
   LS.appendChild(row);$('#emp').classList.add('hide');
@@ -862,12 +887,12 @@ document.addEventListener('touchstart',()=>touching=1,{passive:true,capture:true
 document.addEventListener('touchend',()=>touching=0,{passive:true,capture:true});
 document.addEventListener('touchcancel',()=>touching=0,{passive:true,capture:true});
 function revealY(sc,el){
-  const isList=sc===SC,ci=el.closest('.ci'),unit=ci||el.closest('.r2')||el.closest('.fr')||el;
+  const isList=sc===SC,isPs=sc.classList.contains('pss'),ci=el.closest('.ci'),unit=ci||el.closest('.r2')||el.closest('.fr')||el;
   const st=sc.scrollTop,max=sc.scrollHeight-sc.clientHeight;
   if(ci&&!ci.previousElementSibling)return 0;
-  if(ci&&!ci.nextElementSibling)return max;
+  if(ci&&!ci.nextElementSibling&&!isPs)return max;
   const r=unit.getBoundingClientRect(),b=sc.getBoundingClientRect();
-  const top=b.top+(isList?30:24),bot=Math.min(b.bottom,visBottom())-(isList?16:24);
+  const top=b.top+(isList?30:isPs?70:24),bot=Math.min(b.bottom,visBottom())-(isList?16:isPs?20:24);
   let y=st;
   if(r.bottom>bot)y=st+(r.bottom-bot);
   if(r.top-(y-st)<top)y=st-(top-r.top);
@@ -877,14 +902,14 @@ function revealY(sc,el){
 document.addEventListener('focusin',e=>{
   const i=e.target;if(!i.matches||!i.matches('input')||i.id==='kbf'||i.type==='checkbox')return;
   vvWatch(900);
-  const sc=i.closest('#dsh')?sheetScr():LS.contains(i)?SC:null;if(!sc||touching)return;
+  const sc=i.closest('#psh')?PSS():i.closest('#dsh')?sheetScr():LS.contains(i)?SC:null;if(!sc||touching)return;
   const st=sc.scrollTop,t0=performance.now(),y=revealY(sc,i);
-  if(Math.abs(y-st)>1){animScroll(sc,y,360,sc===SC?null:sheetEdge);return}
+  if(Math.abs(y-st)>1){animScroll(sc,y,360,sc===SC||sc.classList.contains('pss')?null:sheetEdge);return}
   /* 앱이 직접 스크롤했거나(ownScrollAt) 손가락이 닿았거나 포커스가 떠나면 즉시 감시 종료 */
   const chk=()=>{if(performance.now()-t0>560||ownScrollAt>t0||touching||document.activeElement!==i)return;if(!sc._run&&Math.abs(sc.scrollTop-st)>1)sc.scrollTop=st;requestAnimationFrame(chk)};
   requestAnimationFrame(chk);
 },true);
-$('#kbf').addEventListener('blur',()=>{});
+$('#kbf').addEventListener('blur',e=>{const k=e.target;setTimeout(()=>{if(document.activeElement!==k)k.disabled=true},0)});
 
 /* ───────── 카테고리 빠른 변경(목록의 카테고리 누르기) ───────── */
 let popFor=null;
@@ -928,49 +953,82 @@ function menu(title,items){
   return sheet(`<h3>${title}</h3><div class="mn">${items.map((it,i)=>`<button data-i="${i}" class="${it.red?'red':''}">${T(it.t)}</button>`).join('')}</div><div class="db"><button data-x>${T('닫기')}</button></div>`,
     (sh,end)=>{sh.querySelector('[data-x]').onclick=()=>end(null);sh.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>end(items[+b.dataset.i].v))});
 }
+/* ───── 카테고리 편집: iOS 페이지 시트 ─────
+   아래에서 올라오는 전체 높이 시트(뒤 화면은 작아지며 깊이감). 다이얼로그와 달리 높이가 고정이라 키보드·색 고르기·추가/삭제에도 흔들리지 않음.
+   목록은 시트 안에서만 스크롤되고, 키보드 높이만큼 아래 여백이 생겨 맨 아래 칸까지 키보드 위로 올릴 수 있음.
+   키보드 ∧∨로 위·아래 칸 이동: 포커스된 칸 위로 한 줄은 늘 보이게 두어(iOS는 화면 밖 칸으로는 이동하지 않음) 처음부터 끝까지 이어서 이동 */
+let psEnd=null;
+const PSS=()=>$('#psh .pss');
 function editCats(){
+  if(psEnd)return Promise.resolve(null);
   let list=cats.map(k=>({...k}));
   const rowH=k=>`<div class="ci" data-id="${k.id}"><div class="cir"><button class="dot" data-p style="--c:${k.c}">${T(esc(k.n)||'—')}</button><label class="fr"><input data-i name="gb-search-c" value="${esc(k.n)}" maxlength="3" placeholder="카테고리" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"></label><button class="x" data-d aria-label="삭제">${ICO.x}</button></div>
     <div class="cpk"><div><div class="pal">${PAL.map(c=>`<button style="--c:${c}" class="${c===k.c?'on':''}" data-pc="${c}" aria-label="색"></button>`).join('')}</div></div></div></div>`;
-  return sheet(`<div class="scr"><div class="cl">${list.map(rowH).join('')}</div>
-    <div class="cadd"><button data-add aria-label="카테고리 추가">${ICO.plus}</button></div></div>
-    <div class="db"><button data-x>${T('취소')}</button><button class="ok" data-o>${T('저장')}</button></div>`,
-  (sh,end)=>{
-    const cl=sh.querySelector('.cl');
+  const P=$('#ps'),sh=$('#psh');
+  sh.innerHTML=`<div class="psn"><button data-x>${T('취소')}</button><b class="t">카테고리</b><button class="ok" data-o>${T('저장')}</button></div>
+    <div class="pss"><div class="psi"><div class="psc"><div class="cl">${list.map(rowH).join('')}</div></div>
+    <button class="padd" data-add>${ICO.plus}${T('카테고리 추가')}</button></div></div>`;
+  sqobs(sh);
+  const sc=sh.querySelector('.pss'),cl=sh.querySelector('.cl'),nav=sh.querySelector('.psn');
+  const line=()=>nav.style.setProperty('--nl',Math.min(1,sc.scrollTop/12));
+  sc.addEventListener('scroll',line,{passive:true});
+  return new Promise(res=>{
+    const ae0=document.activeElement;if(ae0&&ae0.blur)ae0.blur();
+    hidePop();hideDp();
+    $('#app').inert=true;document.body.classList.add('sheet');sqobs($('#app'));
+    P.classList.add('on');
+    let done=false;
+    const end=v=>{if(done)return;done=true;psEnd=null;
+      const a=document.activeElement;if(a&&sh.contains(a))a.blur();
+      P.classList.remove('on','drag');sh.style.transform='';P.querySelector('.psd').style.opacity='';
+      document.body.classList.remove('sheet');$('#app').inert=false;
+      setTimeout(()=>{if(!P.classList.contains('on'))sh.innerHTML=''},560);
+      res(v)};
+    psEnd=end;
     const item=el=>list.find(k=>k.id===el.closest('.ci').dataset.id);
     const closeAll=except=>cl.querySelectorAll('.ci.op').forEach(c=>{if(c!==except)c.classList.remove('op')});
     cl.addEventListener('input',e=>{const i=e.target.closest('[data-i]');if(!i)return;i.value=i.value.slice(0,3);const k=item(i);k.n=i.value;i.closest('.ci').querySelector('.dot').innerHTML=T(esc(k.n)||'—')});
+    /* 칸에서 '다음'(엔터): 다음 칸으로, 마지막이면 키보드 닫기 */
+    cl.addEventListener('keydown',e=>{const i=e.target.closest('[data-i]');if(!i||e.key!=='Enter')return;e.preventDefault();
+      const all=[...cl.querySelectorAll('.ci:not(.gone) [data-i]')],n=all[all.indexOf(i)+1];if(n)focusInto(n);else i.blur()});
     cl.addEventListener('click',e=>{
       const p=e.target.closest('[data-p]'),pc=e.target.closest('[data-pc]'),d=e.target.closest('[data-d]');
       if(p){const ci=p.closest('.ci');closeAll(ci);ci.classList.toggle('op');
-        if(ci.classList.contains('op')){const sc=sh.querySelector('.scr'),ph=ci.querySelector('.pal').offsetHeight,r=ci.getBoundingClientRect(),b=sc.getBoundingClientRect();
-          const dy=r.bottom+ph-(b.bottom-14);if(dy>0)animScroll(sc,sc.scrollTop+dy,DUR,sheetEdge)}
-        setTimeout(sheetEdge,DUR+20);return}
+        if(ci.classList.contains('op')){const ph=ci.querySelector('.pal').offsetHeight,r=ci.getBoundingClientRect();
+          const dy=r.bottom+ph-(visBottom()-16);if(dy>0)animScroll(sc,sc.scrollTop+dy,DUR)}
+        return}
       if(pc){const ci=pc.closest('.ci'),k=item(pc);k.c=pc.dataset.pc;ci.querySelector('.dot').style.setProperty('--c',k.c);
         ci.querySelectorAll('[data-pc]').forEach(x=>x.classList.toggle('on',x===pc));setTimeout(()=>ci.classList.remove('op'),220);return}
       if(d){const ci=d.closest('.ci'),k=item(d);list=list.filter(x=>x!==k);
         const ae=document.activeElement;
-        if(ae&&sh.contains(ae)&&ae.matches('input')){const all=[...cl.querySelectorAll('.ci')].filter(x=>x!==ci&&!x._gone),idx=[...cl.querySelectorAll('.ci')].indexOf(ci);
+        if(ae&&sh.contains(ae)&&ae.matches('input')){const all=[...cl.querySelectorAll('.ci')].filter(x=>x!==ci&&!x.classList.contains('gone')),idx=[...cl.querySelectorAll('.ci')].indexOf(ci);
           const tgt=all.filter(x=>[...cl.querySelectorAll('.ci')].indexOf(x)<idx).pop()||all[0];
-          if(tgt)tgt.querySelector('[data-i]').focus({preventScroll:true})}
-        ci._gone=1;
-        const h=ci.offsetHeight;ci.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:DUR,easing:EZ,fill:'forwards'}).onfinish=()=>{ci.remove();sheetEdge()}}
+          if(tgt)tgt.querySelector('[data-i]').focus({preventScroll:true});else ae.blur()}
+        ci.classList.add('gone');
+        const h=ci.offsetHeight;ci.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:DUR,easing:EZ,fill:'forwards'}).onfinish=()=>ci.remove()}
     });
-    /* 입력 중에 삭제·추가를 눌러도 커서(키보드)가 내려가지 않게: 버튼이 포커스를 가져가지 않도록 */
-    sh.addEventListener('mousedown',e=>{const a=document.activeElement;if(e.target.closest('[data-d],[data-add],[data-p],[data-pc]')&&a&&a.matches('input')&&sh.contains(a))e.preventDefault()});  /* 색 고르기 열고 닫을 때도 키보드 유지 */
+    /* 입력 중에 삭제·추가·색 고르기를 눌러도 커서(키보드)가 내려가지 않게: 버튼이 포커스를 가져가지 않도록 */
+    sh.addEventListener('mousedown',e=>{const a=document.activeElement;if(e.target.closest('[data-d],[data-add],[data-p],[data-pc]')&&a&&a.matches('input')&&sh.contains(a))e.preventDefault()});
     sh.querySelector('[data-add]').onclick=()=>{
-      const k={id:uid(),n:'',c:PAL[0]};list.push(k);
+      const k={id:uid(),n:'',c:PAL[list.length%PAL.length]};list.push(k);
       cl.insertAdjacentHTML('beforeend',rowH(k));const ci=cl.lastElementChild;sqobs(ci);
       const h=ci.offsetHeight;ci.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:DUR,easing:EZ});
-      const sc=sh.querySelector('.scr');animScroll(sc,sc.scrollHeight,DUR,sheetEdge);
-      safeFocus(ci.querySelector('[data-i]'));
+      requestAnimationFrame(()=>focusInto(ci.querySelector('[data-i]')));
     };
     sh.querySelector('[data-x]').onclick=()=>end(null);
     sh.querySelector('[data-o]').onclick=async()=>{
       const out=list.filter(k=>k.n.trim()).map(k=>({...k,n:k.n.trim().slice(0,3)}));
       if(!out.length){toast('카테고리를 하나 이상 남겨 주세요');return}
-      cats=out;await S.setCats(out);end(true);renderList();
+      cats=out;S.setCats(out);end(true);renderList();
     };
+    /* 위쪽 막대를 아래로 끌어 닫기(놓을 때 충분히 내렸거나 빠르게 내리면 닫힘 = 취소) */
+    let dy0=null,dyL=0,vT=0,vY=0;const H=()=>sh.offsetHeight;
+    nav.addEventListener('touchstart',e=>{if(e.target.closest('button'))return;dy0=e.touches[0].clientY;dyL=0;vT=performance.now();vY=0;P.classList.add('drag')},{passive:true});
+    nav.addEventListener('touchmove',e=>{if(dy0==null)return;e.preventDefault();let d=e.touches[0].clientY-dy0;if(d<0)d=-Math.sqrt(-d)*2;const now=performance.now();vY=(d-dyL)/Math.max(8,now-vT);vT=now;dyL=d;
+      sh.style.transform=`translate3d(0,${d}px,0)`;P.querySelector('.psd').style.opacity=Math.max(0,1-d/H())},{passive:false});
+    const rel=()=>{if(dy0==null)return;dy0=null;P.classList.remove('drag');
+      if(dyL>110||vY>.6)end(null);else{sh.style.transform='';P.querySelector('.psd').style.opacity=''}};
+    nav.addEventListener('touchend',rel);nav.addEventListener('touchcancel',rel);
   });
 }
 /* 날짜: 드롭다운 휠(월은 고정, 일만 위아래로 스크롤해 선택) */
@@ -1335,7 +1393,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 $('#mprev').onclick=()=>{const i=months.findIndex(m=>m.id===cur);if(i>0)pick(months[i-1].id)};
 $('#mnext').onclick=()=>{const i=months.findIndex(m=>m.id===cur);if(i<months.length-1)pick(months[i+1].id);else addMonth()};
 $('#mcur').onclick=()=>{closeEditor();delMonth(cur)};
-$('#adb').onclick=()=>{if(mode==='cat'){$('#kbf').focus({preventScroll:true});setMode('all',false)}closeOpen();addNew()};
+$('#adb').onclick=()=>{if(mode==='cat'){kbfFocus('text');setMode('all',false)}closeOpen();addNew()};
 $('#stb').onclick=settle;
 $('#bp').onclick=editBudget;
 $('#ti').onclick=appMenu;
@@ -1368,25 +1426,32 @@ $('#dsh').addEventListener('scroll',sheetEdge,{passive:true,capture:true});
 /* 칸이 키보드에 가려질 자리면: 키보드가 없을 땐 화면 위쪽의 보이지 않는 칸으로 키보드를 먼저 올리고(iOS가 앱 전체를 밀지 않게),
    목록·다이얼로그를 칸이 보이도록 옮긴 뒤 커서를 넘긴다 */
 function liftOf(el){
-  const r=(el.closest('.fr')||el).getBoundingClientRect();let dy=r.bottom-(visBottom()-14);
-  if(!el.closest('#dsh')&&edRow){const cr=edRow.querySelector('.cr'),top=SC.getBoundingClientRect().top+8;if(cr)dy=Math.min(dy,cr.getBoundingClientRect().top-top)}
+  const r=(el.closest('.ci')||el.closest('.fr')||el).getBoundingClientRect();let dy=r.bottom-(visBottom()-(el.closest('#psh')?20:14));
+  /* 목록·카테고리 시트의 칸은 iOS가 맞추려는 높이보다 살짝 위에 둠 → 키보드 ∧∨로 옮겨도 iOS가 화면을 밀지 않음 */
+  if(!el.closest('#dsh')){const ir=el.getBoundingClientRect(),c=(ir.top+ir.bottom)/2-(vv?vv.offsetTop:0);dy=Math.max(dy,c-(panTarget()-8))}
+  if(!el.closest('#dsh,#psh')&&edRow){const st=SC.getBoundingClientRect().top,rc=edRow.querySelector('.rc'),cr=edRow.querySelector('.cr');
+    /* 펼친 줄의 맨 윗줄(기존 항목은 요약 줄, 새 항목은 카테고리 줄)은 헤더 밑으로 숨기지 않음 */
+    if(rc&&rc.offsetHeight)dy=Math.min(dy,rc.getBoundingClientRect().top-st);else if(cr)dy=Math.min(dy,cr.getBoundingClientRect().top-(st+8))}
   return dy;
 }
 let fTok=0;
+/* 키보드를 먼저 띄우는 보이지 않는 칸: 실제 칸과 같은 종류(숫자패드 등)로 띄워 키보드가 바뀌며 깜빡이지 않게.
+   평소엔 비활성 → 키보드 ∧∨ 이동 순서에 끼어들지 않음 */
+function kbfFocus(mode,hint){const k=$('#kbf');k.disabled=false;k.inputMode=mode||'text';k.enterKeyHint=hint||'';k.focus({preventScroll:true});return k}
 function focusInto(el,after){
-  const tok=++fTok,inSheet=!!el.closest('#dsh'),wasKb=kbOn();
+  const tok=++fTok,inPs=!!el.closest('#psh'),inSheet=!inPs&&!!el.closest('#dsh'),wasKb=kbOn();
   const fin=()=>{if(tok!==fTok||!el.isConnected)return;el.focus({preventScroll:true});after&&after()};
   const go=()=>{
     if(tok!==fTok)return;
     setTimeout(()=>{
       if(tok!==fTok)return;
       const dy=liftOf(el);
-      if(dy>1){if(inSheet){const sc=sheetScr();animScroll(sc,sc.scrollTop+dy,300,fin)}else scrollToY(SC.scrollTop+dy,320,fin)}
+      if(dy>1){if(inSheet||inPs){const sc=inPs?PSS():sheetScr();animScroll(sc,Math.min(sc.scrollHeight-sc.clientHeight,sc.scrollTop+dy),300,fin)}else scrollToY(SC.scrollTop+dy,320,fin)}
       else fin();
     },inSheet&&!wasKb?380:0);
   };
   if(kbOn()){go();return}
-  const k=$('#kbf');k.focus({preventScroll:true});
+  const k=kbfFocus(el.inputMode||'text',el.enterKeyHint);
   const t0=performance.now(),wait=()=>{if(tok!==fTok||document.activeElement!==k)return;if(!kbOn()&&performance.now()-t0<900){requestAnimationFrame(wait);return}go()};
   requestAnimationFrame(wait);
 }
@@ -1395,7 +1460,7 @@ document.addEventListener('touchend',e=>{
   if(!e.cancelable)return;
   const i=e.target.closest&&e.target.closest('input');
   if(!i||i.id==='kbf'||document.activeElement===i)return;
-  const inSheet=!!i.closest('#dsh');if(!inSheet&&!LS.contains(i))return;
+  const inSheet=!!i.closest('#dsh,#psh');if(!inSheet&&!LS.contains(i))return;
   const dy=liftOf(i);
 
   e.preventDefault();focusInto(i);
@@ -1405,8 +1470,46 @@ let kboHold=0;
    예전처럼 문서를 원위치로 되돌리면 iOS 애니메이션과 싸우며 화면 전체가 아래로 '쿵' 떨어졌다 돌아옴 →
    대신 밀린 만큼 앱 전체를 반대로 옮겨(합성 레이어 이동) 눈에 보이는 위치를 그대로 유지 */
 let vvComp=0,vvUntil=0,vvRaf=0;
-function vvSync(){if(!vv)return;const o=Math.round(vv.offsetTop);if(o!==vvComp){vvComp=o;document.body.style.transform=o?`translate3d(0,${o}px,0)`:''}}
-function vvWatch(ms){vvUntil=Math.max(vvUntil,performance.now()+ms);if(!vvRaf){const f=()=>{vvSync();vvRaf=performance.now()<vvUntil?requestAnimationFrame(f):0};vvRaf=requestAnimationFrame(f)}}
+let lastFocusAt=0;
+let iosT=(()=>{try{return JSON.parse(localStorage.getItem('gb-iost')||'null')}catch(e){return null}})();
+/* 키보드가 떠 있을 때 iOS가 ∧∨ 이동으로 칸을 맞추는 높이(화면 기준). 배운 값이 없으면 '상태바~키보드 위' 가운데로 추정 */
+function panTarget(){const h=kbOn()&&vv?vv.height:innerHeight-kbH;if(iosT)return iosT.y+(h-iosT.h)/2;
+  const sat=parseFloat(getComputedStyle($('#app')).paddingTop)||0;return (sat+h)/2}
+document.addEventListener('focusin',()=>{lastFocusAt=performance.now()},true);
+/* iOS 시각 뷰포트 이동 곡선(실기기 녹화 프레임에서 측정해 맞춘 값)
+   - 칸 이동(∧∨): 약 0.26초, 천천히-빠르게-천천히. iOS는 이동을 시작하고 약 0.05초 뒤에야 위치 값을 알려줌 → 그만큼 앞당겨 시작
+   - 키보드 닫힘: 약 0.42초, 빠르게 출발해 길게 감속 */
+const VV_NAV={duration:260,easing:'cubic-bezier(.45,0,.58,1)',delay:-50};
+const VV_CLOSE={duration:420,easing:'cubic-bezier(.25,1,.3,1)',delay:-40};
+let VV_OPT=VV_NAV;
+function vvSync(){if(!vv)return;const o=Math.round(vv.offsetTop);if(o===vvComp)return;
+  const b=document.body,prev=vvComp,d=o-prev;vvComp=o;
+  let from=prev;try{const m=new DOMMatrix(getComputedStyle(b).transform);from=m.m42||0}catch(e){}
+  const a=document.activeElement,typing=!!(a&&a.matches&&a.matches('input')&&a.id!=='kbf');
+  /* iOS가 칸을 어느 높이로 맞추려 하는지 기억(다음부터 칸을 처음 띄울 때 그 높이 위에 두어 iOS가 아예 밀지 않게) */
+  if(typing&&d>0&&performance.now()-lastFocusAt<700&&!a.closest('#dsh')){const r=a.getBoundingClientRect(),c=(r.top+r.bottom)/2-from-d;
+    if(c>60&&c<innerHeight){iosT={y:Math.round(c),h:Math.round(vv.height)};try{localStorage.setItem('gb-iost',JSON.stringify(iosT))}catch(e){}}}
+  b.getAnimations().forEach(x=>x.cancel());
+  b.style.transform=o?`translate3d(0,${o}px,0)`:'';
+  if(Math.abs(o-from)<=1)return;
+  /* iOS는 화면을 미는 애니메이션을 시작하면 곧바로 '도착 위치'를 알려줌 → 즉시 옮기면 앱이 먼저 움직였다가 iOS가 따라오며 '쿵' 하고 흔들림.
+     iOS와 같은 길이·곡선으로 함께 움직여 헤더·하단 패널이 제자리에 있는 것처럼 보이게 함 */
+  VV_OPT=typing?VV_NAV:VV_CLOSE;
+  b.animate([{transform:`translate3d(0,${from}px,0)`},{transform:`translate3d(0,${o}px,0)`}],VV_OPT);
+  /* 칸을 옮겨서(포커스 변경) iOS가 민 거라면, 그만큼 그 칸이 든 목록을 실제로 같이 스크롤 →
+     칸은 iOS가 원하는 자리로 가고 다음 칸 이동 때 다시 밀지 않음(누적되지 않음). 키보드를 닫을 때 되돌아가는 건 목록은 그대로 둠 */
+  if(typing&&performance.now()-lastFocusAt<700&&d)shiftScroller(d);
+}
+function shiftScroller(d){
+  const a=document.activeElement;if(!a||!a.matches||!a.matches('input'))return;
+  const sc=a.closest('#psh')?PSS():LS.contains(a)?SC:null;if(!sc||sc._run||flipAnims.length)return;
+  const c=sc===SC?IN:sc.firstElementChild;if(!c)return;
+  const max=sc.scrollHeight-sc.clientHeight,st=sc.scrollTop,s=d>0?Math.min(d,max-st):-Math.min(-d,st);if(Math.abs(s)<2)return;
+  ownScrollAt=performance.now();
+  const an=c.animate([{transform:'translate3d(0,0,0)'},{transform:`translate3d(0,${-s}px,0)`}],{...VV_OPT,fill:'forwards'});
+  an.onfinish=()=>{ownScrollAt=performance.now();sc.scrollTop=st+s;an.cancel()};
+}
+function vvWatch(ms){vvUntil=Math.max(vvUntil,performance.now()+ms);if(!vvRaf){const f=()=>{vvSync();vvRaf=(performance.now()<vvUntil||kbOn()||vvComp)?requestAnimationFrame(f):0};vvRaf=requestAnimationFrame(f)}}
 function fitVV(){
   if(!vv)return;
   const r=document.documentElement.style;
@@ -1415,20 +1518,21 @@ function fitVV(){
   const dg=$('#dg').style;
   /* 키보드가 떠 있는 동안 추천 막대가 생겼다 사라져도 다이얼로그가 오르내리지 않게, 이번에 본 가장 큰 키보드 높이를 유지 */
   const ov=Math.max(0,Math.round(innerHeight-vv.height));kboHold=!kb?0:(ov>kboHold||kboHold-ov>70)?ov:kboHold;
-  dg.setProperty('--kbo',kboHold+'px');
+  dg.setProperty('--kbo',kboHold+'px');$('#ps').style.setProperty('--kbp',(kb?Math.round(innerHeight-vv.height):0)+'px');
   vvSync();vvWatch(700);
   if(document.documentElement.classList.contains('kb')!==kb){document.documentElement.classList.toggle('kb',kb);if(kb)keepSoon(document.activeElement,60);setTimeout(sheetEdge,400)}
 }
 if(vv){vv.addEventListener('resize',fitVV);vv.addEventListener('scroll',fitVV);fitVV()}
-/* iOS가 입력칸을 보이려고 문서 자체를 밀어 올리면 바로 원위치(스크롤은 목록·다이얼로그 안에서만) */
-addEventListener('scroll',()=>{if(!kbOn()&&(scrollY||scrollX))scrollTo(0,0);vvSync()},{passive:true});
+/* 문서 스크롤은 되돌리지 않음(되돌리면 iOS 애니메이션과 싸워 화면이 출렁임) — 대신 위치만 맞춰 보정 */
+addEventListener('scroll',()=>{vvSync();vvWatch(600)},{passive:true});
+document.addEventListener('focusout',()=>vvWatch(1500),true);
 function syncPb(){const b=$('#bar'),f=b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0);SC.style.setProperty('--pb',(f+24)+'px');$('#fbm').style.height=(f+30)+'px';ftSync()}
 addEventListener('resize',syncPb);
 if(window.ResizeObserver)new ResizeObserver(syncPb).observe($('#bar'));syncPb();
 setTimeout(()=>{try{const p=document.createElement('div');p.style.cssText='position:fixed;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom)';document.body.appendChild(p);const cs=getComputedStyle(p),t=parseFloat(cs.top)||0,b=parseFloat(cs.bottom)||0;p.remove();if(b>0)localStorage.setItem('gsa',JSON.stringify({t,b}))}catch(e){}},800);
 
 /* ───────── 스쿼클 크기 추적 ───────── */
-const SQ='#mt button,.ib,#bar .bbg,.sh,.db button,.mn button,.cl .dot,#lg .ok,.pb,.pb i,#ud,#ud button,#toast,#ls,.chip,.fr,.tg,#cp,.dtb,.dpbg,.dpb,.seg,.seg i,.cg';
+const SQ='#mt button,.ib,#bar .bbg,.sh,.db button,.mn button,.cl .dot,#lg .ok,.pb,.pb i,#ud,#ud button,#toast,#ls,.chip,.fr,.tg,#cp,.dtb,.dpbg,.dpb,.seg,.seg i,.cg,.psh,.psc,.padd,body.sheet #app';
 let sqHold=0,sqT=0;
 /* 펼침·접힘 동안 목록 카드의 스쿼클 크기 갱신을 멈추고(매 프레임 재계산 방지) 끝난 뒤 한 번만 맞춤 */
 function holdSq(grow){sqHold=1;clearTimeout(sqT);if(grow>0)LS.style.setProperty('--h',(LS.offsetHeight+grow)+'px');sqT=setTimeout(()=>{sqHold=0;LS.style.setProperty('--h',LS.offsetHeight+'px')},DUR+60)}
