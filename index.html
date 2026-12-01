@@ -52,10 +52,16 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 #mcur span{transition:opacity .18s}
 
 /* 목록 */
-@property --fa{syntax:'<number>';inherits:false;initial-value:1}
-#sc{--fa:1;position:relative;overflow-x:hidden;overflow-anchor:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 12px var(--pb,180px);scrollbar-width:none;--mk:linear-gradient(to bottom,rgba(0,0,0,var(--fa)) 0,#000 22px,#000 calc(100% - var(--fb,0px) - 30px),transparent calc(100% - var(--fb,0px) + 4px));-webkit-mask-image:var(--mk);mask-image:var(--mk);transition:--fa .25s}
+@property --ft{syntax:'<number>';inherits:false;initial-value:1}
+@property --fbt{syntax:'<number>';inherits:false;initial-value:1}
+@property --fb{syntax:'<length>';inherits:false;initial-value:0px}
+#sc{--fa:1;position:relative;overflow-x:hidden;overflow-anchor:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 12px var(--pb,180px);scrollbar-width:none;}
 #in{min-height:calc(100% + 1px)}
-#sc.scd{--fa:0}
+/* 목록 위·아래 흐림: 스크롤 영역에 마스크를 씌우지 않고 배경색 그라데이션 덮개를 올림(투명도만 바뀌어 매 프레임 다시 그리지 않음) */
+#ft,#fbm{position:absolute;left:0;right:0;pointer-events:none}
+#ft{z-index:2;height:22px;background:linear-gradient(var(--bg),color-mix(in srgb,var(--bg) 0%,transparent));opacity:0;transition:opacity .25s;will-change:opacity}
+#ft.on{opacity:1}
+#fbm{z-index:3;bottom:0;background:linear-gradient(color-mix(in srgb,var(--bg) 0%,transparent) 0,var(--bg) 34px)}
 #sc::-webkit-scrollbar{display:none}
 #sp{height:0}
 .gt{display:flex;align-items:center;height:18px;margin:6px 8px 10px;font-size:14px;font-weight:700;color:var(--mu)}
@@ -72,9 +78,10 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .rc .chip:active{transform:scale(.88);transition-duration:.12s}
 .row:not(.drg):not(.swp) .rc:active:not(:has(.chip:active)){scale:.975;transition-duration:.12s}
 .row.swp .rc{scale:1}
-.rx{position:absolute;left:0;right:0;top:0;height:56px;background:var(--dg);display:flex;justify-content:flex-start;transform:translate3d(100%,0,0);will-change:transform;visibility:hidden;overflow:hidden}
-.row.swp .rx{visibility:visible}
-.rxb{flex:none;width:84px;height:100%;color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;will-change:transform,opacity}
+.rx{position:absolute;left:0;top:0;width:100%;height:56px;background:var(--dg);transform:translate3d(100%,0,0);will-change:transform;visibility:hidden;pointer-events:none}
+.rxb{position:absolute;left:0;top:0;width:84px;height:56px;color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;transform:translate3d(100vw,0,0);opacity:0;will-change:transform,opacity;visibility:hidden}
+.rxb>.t{will-change:transform}
+.row.swp .rx,.row.swp .rxb{visibility:visible}
 .row.drg,.row.drp{z-index:5}
 .row.drg{box-shadow:0 14px 34px var(--sh);transition:box-shadow .35s var(--e)}
 .row.drg .rc{scale:1.03;transition:scale .5s var(--eb),background-color .2s}
@@ -207,9 +214,10 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .pz .gh{position:absolute;left:0;top:0;display:block;white-space:nowrap;box-sizing:border-box}
 .pz i{position:absolute;display:block;border-radius:50%}
 /* 첫 실행 스켈레톤 */
-@keyframes shim{from{background-position:150% 0}to{background-position:-50% 0}}
+@keyframes shim{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(100%,0,0)}}
 .skr{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px 0 12px}
-.skr i,html.sk #mlb,html.sk #vt,html.sk #bal,html.sk #rm{display:block;border-radius:7px;color:transparent!important;background:linear-gradient(90deg,var(--in) 30%,color-mix(in srgb,var(--in) 40%,var(--cd)) 50%,var(--in) 70%) 0 0/300% 100%;animation:shim 1.3s linear infinite}
+.skr i,html.sk #mlb,html.sk #vt,html.sk #bal,html.sk #rm{display:block;position:relative;overflow:hidden;border-radius:7px;color:transparent!important;background:var(--in)}
+.skr i::after,html.sk #mlb::after,html.sk #vt::after,html.sk #bal::after,html.sk #rm::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--cd) 70%,transparent),transparent);animation:shim 1.3s linear infinite;will-change:transform}
 .skr i:nth-child(1){width:52px;height:28px}.skr i:nth-child(2){width:34px;height:14px}.skr i:nth-child(3){flex:1;height:16px;max-width:140px}.skr i:nth-child(4){width:64px;height:16px;margin-left:auto}
 html.sk #mlb{width:90px;height:16px}html.sk #vt{width:110px;height:20px}html.sk #bal{width:120px;height:22px}html.sk #rm{width:100px;height:20px}
 html.sk #cnt{opacity:0}
@@ -248,7 +256,7 @@ html.sk #cnt{opacity:0}
 .sh::-webkit-scrollbar{display:none}
 #dg.on .sh{transform:none;transition:transform .58s var(--eb)}
 .sh.fx{display:flex;flex-direction:column;overflow:hidden;padding-top:16px}
-.sh.fx .scr{--ft:1;--fbt:1;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -16px;padding:0 16px;scrollbar-width:none;--sm:linear-gradient(to bottom,rgba(0,0,0,var(--ft)) 0,#000 20px,#000 calc(100% - 20px),rgba(0,0,0,var(--fbt)) 100%);-webkit-mask-image:var(--sm);mask-image:var(--sm)}
+.sh.fx .scr{--ft:1;--fbt:1;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -16px;padding:0 16px;scrollbar-width:none;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,var(--ft)) 0,#000 20px,#000 calc(100% - 20px),rgba(0,0,0,var(--fbt)) 100%);mask-image:linear-gradient(to bottom,rgba(0,0,0,var(--ft)) 0,#000 20px,#000 calc(100% - 20px),rgba(0,0,0,var(--fbt)) 100%)}
 .sh.fx .scr::-webkit-scrollbar{display:none}
 .sh.fx .db{flex:none}
 .cadd{display:flex;justify-content:flex-end}
@@ -279,7 +287,7 @@ html.sk #cnt{opacity:0}
 .pal button.on{box-shadow:0 0 0 2.5px var(--cd),0 0 0 4.5px var(--c)}
 
 /* 로그인 */
-#lg{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:24px;padding-top:calc(var(--sat) + 24px)}
+#lg{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column;justify-content:flex-start;padding:24px;padding-top:calc(var(--sat) + 64px)}
 #lg>*{width:100%;max-width:420px;margin-left:auto;margin-right:auto}
 #lg h1{font-size:30px;font-weight:900;margin-bottom:6px;padding-left:4px}
 #lg p{margin-top:0;margin-bottom:24px;padding-left:4px;color:var(--mu);font-weight:500}
@@ -313,6 +321,7 @@ html.sk #cnt{opacity:0}
   <div id="cv" class="hide"></div>
   <div id="sp"></div>
 </div></div>
+<div id="ft" aria-hidden="true"></div><div id="fbm" aria-hidden="true"></div>
 <div id="bar">
   <div class="bsh"></div><div class="bbg"></div>
   <div id="ud"><span class="t">삭제했어요</span><button id="udb"><span class="t">되돌리기</span></button></div>
@@ -433,7 +442,7 @@ async function cloudStore(){
 /* ───────── 상태 ───────── */
 const LS=$('#ls'),SC=$('#sc'),vv=window.visualViewport;
 let S,cats=DEF_CATS,months=[],cur=localStorage.getItem('gb-cur')||'',entries=[],unE=null,first=true,loaded=false,bootSnap=null;
-const catOf=id=>cats.find(c=>c.id===id)||{id,n:'미분류',c:'#7a828e'};
+const catOf=id=>cats.find(c=>c.id===id)||{id,n:'미지정',c:'#7a828e'};
 const mon=()=>months.find(m=>m.id===cur);
 const AS_WIFE=/[?&]as=wife/.test(location.search);
 const isMe=()=>CLOUD?(!window.ME_EMAIL||(me.email||'').toLowerCase()===String(window.ME_EMAIL).toLowerCase()):!AS_WIFE;
@@ -542,13 +551,27 @@ function renderList(){
   });
   const have=new Map();[...LS.children].forEach(n=>{if(!n.classList.contains('out')&&!n.classList.contains('new'))have.set(n.dataset.k,n)});
   const keep=new Set(want.map(w=>w[0]));
-  have.forEach((n,k)=>{if(!keep.has(k)){if(n===openRow)openRow=null;if(n===edRow)closeEditor(true);collapse(n)}});
+  const gone=[];have.forEach((n,k)=>{if(!keep.has(k))gone.push(n)});
+  const fresh=want.some(w=>!have.has(w[0]));
+  /* 줄이 생기거나 없어질 때: 높이를 매 프레임 바꾸지 않고(레이아웃) 아래 줄들이 transform으로만 미끄러지게(FLIP) */
+  const flip=!first&&(gone.length||fresh)&&mode!=='cat';
+  if(flip&&inFlip){reconcile(want,gone,'pin',have);return}
+  if(flip&&!flipAnims.length&&!SC._run){flipRun(()=>{reconcile(want,gone,'pin',have);return SC.scrollTop});return}
+  reconcile(want,gone,first?'now':'height',have);
+}
+function reconcile(want,gone,how,have){
+  if(how==='pin'){
+    const at=gone.map(n=>[n,n.offsetTop,n.offsetLeft,n.offsetWidth]);
+    at.forEach(([n,t,l,w])=>{if(n===openRow)openRow=null;if(n===edRow)closeEditor(true);
+      n.classList.add('out');n.style.pointerEvents='none';n.style.cssText+=`;position:absolute;top:${t}px;left:${l}px;width:${w}px;margin:0`;
+      setTimeout(()=>n.remove(),DUR+80)});
+  }else gone.forEach(n=>{if(n===openRow)openRow=null;if(n===edRow)closeEditor(true);if(how==='now')n.remove();else collapse(n)});
   let p=LS.firstChild;const added=[];
   for(const [k,type,data,sid] of want){
     let n=have.get(k);
     if(!n){
       n=document.createElement('div');n.dataset.k=k;n.className=type;added.push(n);
-      if(type==='row'){n.dataset.id=data.id;n.innerHTML=`<div class="rx"><button class="rxb" aria-label="삭제">${T('삭제')}</button></div><div class="rc"></div><div class="ed"><div class="edi"></div></div>`}
+      if(type==='row'){n.dataset.id=data.id;n.innerHTML=`<div class="rx"></div><button class="rxb" aria-label="삭제">${T('삭제')}</button><div class="rc"></div><div class="ed"><div class="edi"></div></div>`}
       else n.dataset.id=sid;
     }
     if(type==='row'){
@@ -560,7 +583,7 @@ function renderList(){
     LS.insertBefore(n,p);
   }
   const nr=LS.querySelector('.row.new');if(nr&&nr!==LS.lastElementChild)LS.appendChild(nr);
-  if(!first)added.forEach(n=>{if(noExp.has(n.dataset.id))noExp.delete(n.dataset.id);else expand(n)});
+  if(how!=='now')added.forEach(n=>{if(noExp.has(n.dataset.id))noExp.delete(n.dataset.id);else if(how==='pin')n.animate([{opacity:0},{opacity:1}],{duration:300,easing:'cubic-bezier(.2,.7,.3,1)'});else expand(n)});
   $('#emp').classList.toggle('hide',!loaded||!!entries.length||!!nr||mode==='cat');
   sqobs(LS);
   renderCats();
@@ -606,8 +629,8 @@ function lastDay(ym){const [y,m]=ym.split('-').map(Number);return ym+'-'+pad(new
 function editorHTML(d,isNew){
   return `<div class="ef">
     <div class="cr"><div class="cs"></div><button class="dtb" data-dt aria-label="날짜">${T(md(d.d||defaultDate()))}</button></div>
-    <div class="r2"><label class="fr"><input class="fn" name="gb-n" placeholder="사용 내역" value="${esc(d.n)}" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"></label>
-    <label class="fr am"><input class="fa" name="gb-a" inputmode="numeric" placeholder="금액" value="${d.a?won(d.a):''}" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"><span class="t sf">원</span></label></div>
+    <div class="r2"><label class="fr"><input class="fn" name="gb-search-n" placeholder="사용 내역" value="${esc(d.n)}" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"></label>
+    <label class="fr am"><input class="fa" name="gb-search-a" inputmode="numeric" placeholder="금액" value="${d.a?won(d.a):''}" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"><span class="t sf">원</span></label></div>
     ${isMe()?`<button class="tg" data-m><span class="t">다른 카드로 결제</span><i class="sw ${d.m?'on':''}"></i></button>`:''}
     <div class="db"><button data-x>${T('취소')}</button><button class="ok" data-o>${T(isNew?'추가':'저장')}</button></div>
   </div>`;
@@ -656,13 +679,13 @@ function bindEditor(row,d,isNew){
 /* ───────── 펼침·접힘: 레이아웃은 한 번에 바꾸고, 바뀌기 전 자리에서 새 자리로 transform만 움직인다(FLIP).
    레이아웃 계산이 매 프레임 일어나지 않아 합성기(GPU)에서 화면 주사율 그대로 돌고, 스크롤 이동도 같은 곡선으로 함께 움직임 ───────── */
 const IN=$('#in'),COV=$('#lcov');
-let flipT=0,flipAnims=[];
+let flipT=0,flipAnims=[],inFlip=0;
 function flipRun(mutate){
   flipAnims.forEach(a=>{try{a.finish()}catch(e){}});flipAnims=[];
   cancelAnimationFrame(SC._sa);
   const before=new Map([...LS.children].map(n=>[n,n.offsetTop]));
   const oldH=LS.offsetHeight,st=SC.scrollTop;
-  const T=mutate();
+  let T;inFlip=1;try{T=mutate()}finally{inFlip=0}
   ownScrollAt=performance.now();SC.scrollTop=T;
   const T2=SC.scrollTop,newH=LS.offsetHeight,ds=T2-st;
   const opt={duration:DUR,easing:EZ};
@@ -695,7 +718,7 @@ function openEditor(row,e){
   closeOpen();hidePop();hideDp();
   const isNew=!e;
   const d=e||{c:localStorage.getItem('gb-lc')||cats[0]?.id,n:'',a:0,m:false,d:defaultDate()};
-  if(!cats.find(k=>k.id===d.c))d.c=cats[0]?.id;
+  if(isNew&&!cats.find(k=>k.id===d.c))d.c=cats[0]?.id;  /* 기존 내역의 카테고리가 지워졌으면 '미지정' 그대로 둠 */
   const edi=row.querySelector('.edi');clearTimeout(row._ct);row.classList.remove('cls');
   edi.innerHTML=editorHTML(d,isNew);sqobs(edi);bindEditor(row,d,isNew);
   if(prev){const ae=document.activeElement;if(ae&&prev.contains(ae))ae.blur()}
@@ -777,6 +800,12 @@ function keepVisible(el){
 let edAt=0;
 function keepSoon(el,d){setTimeout(()=>keepVisible(el),Math.max(d,edAt+620-Date.now()))}
 LS.addEventListener('focusin',e=>{if(e.target.matches('input'))keepSoon(e.target,320)});
+/* 입력칸을 비우면(두 번 탭해 지우기·키보드로 지우기) 이전 내용을 흐린 글씨로 보여주고, 비운 채로 나가면 이전 내용으로 되돌림 */
+const PHX='#kbf,#le,#lp';
+document.addEventListener('focusin',e=>{const i=e.target;if(!i.matches||!i.matches('input')||i.matches(PHX)||i.type==='checkbox')return;if(i._ph0===undefined)i._ph0=i.placeholder;i._pv=i.value},true);
+document.addEventListener('input',e=>{const i=e.target;if(i._ph0===undefined||document.activeElement!==i)return;if(!i.value&&i._pv)i.placeholder=i._pv},true);
+document.addEventListener('focusout',e=>{const i=e.target;if(i._ph0===undefined)return;const pv=i._pv;i._pv='';i.placeholder=i._ph0;
+  if(!i.value&&pv&&i.isConnected){i.value=pv;i.dispatchEvent(new Event('input',{bubbles:true}))}},true);
 /* 키보드 위 ∧∨ 키 등으로 칸을 옮길 때 iOS가 스스로 스크롤하는 것을 되돌림(칸이 이미 보이면 그 자리 유지) */
 let touching=0,ownScrollAt=0;
 document.addEventListener('touchstart',()=>touching=1,{passive:true,capture:true});
@@ -838,7 +867,7 @@ function menu(title,items){
 }
 function editCats(){
   let list=cats.map(k=>({...k}));
-  const rowH=k=>`<div class="ci" data-id="${k.id}"><div class="cir"><button class="dot" data-p style="--c:${k.c}">${T(esc(k.n)||'—')}</button><label class="fr"><input data-i name="gb-c" value="${esc(k.n)}" maxlength="3" placeholder="이름" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"></label><button class="x" data-d aria-label="삭제">${ICO.x}</button></div>
+  const rowH=k=>`<div class="ci" data-id="${k.id}"><div class="cir"><button class="dot" data-p style="--c:${k.c}">${T(esc(k.n)||'—')}</button><label class="fr"><input data-i name="gb-search-c" value="${esc(k.n)}" maxlength="3" placeholder="카테고리" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"></label><button class="x" data-d aria-label="삭제">${ICO.x}</button></div>
     <div class="cpk"><div><div class="pal">${PAL.map(c=>`<button style="--c:${c}" class="${c===k.c?'on':''}" data-pc="${c}" aria-label="색"></button>`).join('')}</div></div></div></div>`;
   return sheet(`<div class="scr"><div class="cl">${list.map(rowH).join('')}</div>
     <div class="cadd"><button data-add aria-label="카테고리 추가">${ICO.plus}</button></div></div>
@@ -912,7 +941,7 @@ SHD.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();clearTim
 SHD.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 async function editBudget(){
   const m=mon();if(!m)return;
-  await sheet(`<h3>${Number(cur.slice(5))}월 예산</h3><label class="fr am"><input id="bv" name="gb-b" inputmode="numeric" enterkeyhint="done" value="${won(m.b||0)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"><span class="t sf">원</span></label>
+  await sheet(`<h3>${Number(cur.slice(5))}월 예산</h3><label class="fr am"><input id="bv" name="gb-search-b" inputmode="numeric" enterkeyhint="done" value="${won(m.b||0)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"><span class="t sf">원</span></label>
     <div class="db"><button data-x>${T('취소')}</button><button class="ok" data-o>${T('저장')}</button></div>`,
   (sh,end)=>{const i=sh.querySelector('#bv');
     i.addEventListener('input',()=>{const v=i.value.replace(/[^\d]/g,'').replace(/^0+(?=\d)/,'');i.value=v?won(Number(v)):''});
@@ -979,21 +1008,33 @@ const rcOf=r=>r.querySelector('.rc');
    - 폭의 절반을 넘기면 '끝까지 밀기'가 걸려 글자가 앞쪽 가장자리로 따라붙고, 손을 떼면 바로 삭제
    - 손을 떼면 손가락 속도를 반영해 열림(84)/닫힘으로 스프링 복귀 */
 const SW_EASE='cubic-bezier(.2,.9,.25,1)';
+/* 레이아웃 값을 매 프레임 읽지 않도록 줄 폭은 제스처 시작 때 한 번만 잼 */
+const labX=(w,r,armed)=>armed?w-r:r<=REV?w-r/2-REV/2:w-REV;
 function setX(row,x,anim){
-  const rc=rcOf(row),rx=row.querySelector('.rx'),bt=rx&&rx.firstElementChild;if(!rc)return;
-  const w=row.offsetWidth,r=Math.max(0,-x),armed=r>w*.5;
+  const rc=rcOf(row),rx=row.querySelector('.rx'),bt=row.querySelector('.rxb');if(!rc||!rx||!bt)return;
+  const w=row._w||(row._w=row.offsetWidth),r=Math.max(0,-x),armed=r>w*.5;
   const dur=typeof anim==='number'?anim:anim?360:0,tr=dur?`transform ${dur}ms ${SW_EASE}`:'none';
-  rc.style.transition=tr+',scale .25s';rx.style.transition=tr;
+  rc.style.transition=tr+',scale .25s';rx.style.transition=tr;bt.style.transition=dur?`${tr},opacity ${Math.min(dur,220)}ms`:'none';
   rc.style.transform=x?`translate3d(${x}px,0,0)`:'';
   rx.style.transform=`translate3d(${w-r}px,0,0)`;
-  if(bt){
-    const lab=armed?0:r<=REV?r/2-REV/2:r-REV;
-    const jump=armed!==!!row._armed;row._armed=armed;
-    bt.style.transition=jump?`transform .32s ${EZ},opacity .15s`:(dur?`transform ${dur}ms ${SW_EASE},opacity .15s`:'opacity .15s');
-    bt.style.transform=`translate3d(${lab}px,0,0)`;bt.style.opacity=Math.min(1,Math.max(0,(r-18)/34));
+  const lx=labX(w,r,armed);
+  if(armed!==!!row._armed){
+    /* 끝까지 밀기 상태가 바뀌는 순간: 글자는 새 자리로 스프링처럼 따라가되(안쪽 글자만 애니메이션), 바깥 위치는 손가락을 그대로 따라감 */
+    if(!dur){const t=bt.firstElementChild;if(t){let c=0;try{c=new DOMMatrix(getComputedStyle(t).transform).m41||0}catch(e){}
+      t.getAnimations().forEach(a=>a.cancel());
+      t.animate([{transform:`translate3d(${labX(w,r,!armed)-lx+c}px,0,0)`},{transform:'translate3d(0,0,0)'}],{duration:360,easing:EZ})}
+      haptic()}
+    row._armed=armed;
   }
-  clearTimeout(row._sw);if(x)row.classList.add('swp');else row._sw=setTimeout(()=>{if(!rc.style.transform)row.classList.remove('swp')},dur+20);
+  bt.style.transform=`translate3d(${lx}px,0,0)`;bt.style.opacity=Math.min(1,Math.max(0,(r-14)/30));
+  clearTimeout(row._sw);
+  if(x){if(!row.classList.contains('swp'))row.classList.add('swp')}
+  else row._sw=setTimeout(()=>{if(!rc.style.transform){row.classList.remove('swp');row._w=0;row._armed=false}},dur+20);
 }
+/* 햅틱(iOS 18 이상 Safari): 숨긴 스위치를 눌러 '끝까지 밀기'가 걸릴 때 톡 하는 진동 */
+const HPT=(()=>{const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+  const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.append(i);l.addEventListener('click',e=>e.stopPropagation());document.body.append(l);return l})();
+function haptic(){try{HPT.click()}catch(e){}}
 function closeOpen(except){if(openRow&&openRow!==except){setX(openRow,0,1);openRow=null}}
 function gStart(x,y,t){
   if(D)return;
@@ -1001,6 +1042,7 @@ function gStart(x,y,t){
   if(!row||row.classList.contains('out')||row.classList.contains('o')||row.classList.contains('new')||t.closest('.ed')||edRow){return}
   if(t.closest('.rxb'))return;
   closeOpen(row);
+  row._w=row.offsetWidth;if(row!==openRow)row._armed=false;
   G={row,x0:x,y0:y,base:row===openRow?-REV:0,mode:null,x:0};
   if(!G.base)G.tm=setTimeout(()=>{if(G&&!G.mode)dragStart()},420);
 }
@@ -1008,8 +1050,9 @@ function gMove(x,y,ev){
   if(!G)return;const dx=x-G.x0,dy=y-G.y0;
   if(G.mode==='drag'){if(ev.cancelable)ev.preventDefault();D.y=y;dragLayout();return}
   if(!G.mode){
-    if(Math.hypot(dx,dy)<8)return;clearTimeout(G.tm);
-    if(Math.abs(dx)>Math.abs(dy)*1.2&&(dx<0||G.base<0))G.mode='swipe';
+    const ax=Math.abs(dx),ay=Math.abs(dy);
+    if(ax<6&&Math.hypot(dx,dy)<9)return;clearTimeout(G.tm);
+    if(ax>=6&&ax>ay*1.2&&(dx<0||G.base<0))G.mode='swipe';
     else{if(G.base)closeOpen();G=null;return}
   }
   if(ev.cancelable)ev.preventDefault();
@@ -1031,8 +1074,8 @@ function gEnd(){
 }
 function swipeDelete(row){
   if(openRow===row)openRow=null;
-  row._armed=false;setX(row,-row.offsetWidth,240);
-  setTimeout(()=>removeEntry(row.dataset.id),230);
+  setX(row,-(row._w||row.offsetWidth),260);
+  setTimeout(()=>removeEntry(row.dataset.id),250);
 }
 LS.addEventListener('touchstart',e=>{lastTouch=Date.now();if(e.touches.length>1){gEnd();return}const t=e.touches[0];gStart(t.clientX,t.clientY,e.target)},{passive:true});
 LS.addEventListener('touchmove',e=>{const t=e.touches[0];gMove(t.clientX,t.clientY,e)},{passive:false});
@@ -1199,7 +1242,8 @@ $('#bp').onclick=editBudget;
 $('#ti').onclick=appMenu;
 SC.addEventListener('click',e=>{if(!edRow||Date.now()-noClick<350)return;if(e.target.closest('.row,.dv,#cv,#dp,#cp'))return;closeEditor()});
 $('header').addEventListener('click',e=>{if(edRow&&!e.target.closest('button'))closeEditor()});
-SC.addEventListener('scroll',()=>{SC.classList.toggle('scd',SC.scrollTop>1);if(openRow&&!G)closeOpen();if(popFor)hidePop()},{passive:true});
+const FT=$('#ft');
+SC.addEventListener('scroll',()=>{const d=SC.scrollTop>1;if(d!==SC._d){SC._d=d;SC.classList.toggle('scd',d);FT.classList.toggle('on',d)}if(openRow&&!G)closeOpen();if(popFor)hidePop()},{passive:true});
 
 /* ───────── 화면 맞춤: 키보드·안전 영역 ───────── */
 const kbOn=()=>document.documentElement.classList.contains('kb');
@@ -1256,7 +1300,6 @@ let kboHold=0,panT=0;
 function fitVV(){
   if(!vv)return;
   const r=document.documentElement.style;
-  r.setProperty('--vt',vv.offsetTop+'px');r.setProperty('--vh',vv.height+'px');
   const kb=innerHeight-vv.height>120;
   if(kb){kbH=Math.round(innerHeight-vv.height);try{localStorage.setItem('gb-kbh',kbH)}catch(e){}}
   const dg=$('#dg').style,vb=vv.offsetTop+vv.height;
@@ -1270,7 +1313,8 @@ function fitVV(){
 if(vv){vv.addEventListener('resize',fitVV);vv.addEventListener('scroll',fitVV);fitVV()}
 /* iOS가 입력칸을 보이려고 문서 자체를 밀어 올리면 바로 원위치(스크롤은 목록·다이얼로그 안에서만) */
 addEventListener('scroll',()=>{if(scrollY||scrollX)scrollTo(0,0)},{passive:true});
-function syncPb(){const b=$('#bar'),f=b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0);SC.style.setProperty('--pb',(f+24)+'px');SC.style.setProperty('--fb',f+'px')}
+function syncPb(){const b=$('#bar'),f=b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0);SC.style.setProperty('--pb',(f+24)+'px');$('#fbm').style.height=(f+30)+'px';$('#ft').style.top=SC.offsetTop+'px'}
+addEventListener('resize',syncPb);
 if(window.ResizeObserver)new ResizeObserver(syncPb).observe($('#bar'));syncPb();
 setTimeout(()=>{try{const p=document.createElement('div');p.style.cssText='position:fixed;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom)';document.body.appendChild(p);const cs=getComputedStyle(p),t=parseFloat(cs.top)||0,b=parseFloat(cs.bottom)||0;p.remove();if(b>0)localStorage.setItem('gsa',JSON.stringify({t,b}))}catch(e){}},800);
 
