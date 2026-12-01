@@ -56,7 +56,7 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 @property --fbt{syntax:'<number>';inherits:false;initial-value:1}
 @property --fb{syntax:'<length>';inherits:false;initial-value:0px}
 #sc{--fa:1;position:relative;overflow-x:hidden;overflow-anchor:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 12px var(--pb,180px);scrollbar-width:none;}
-#in{min-height:calc(100% + 1px)}
+#in{min-height:calc(100% + 1px);display:flow-root}  /* 첫 줄 여백이 밖으로 새지 않게 → 짧은 목록은 스크롤 범위 1px(바운스만) */
 /* 목록 위·아래 흐림: 스크롤 영역에 마스크를 씌우지 않고 배경색 그라데이션 덮개를 올림(투명도만 바뀌어 매 프레임 다시 그리지 않음) */
 #ft,#fbm{position:absolute;left:0;right:0;pointer-events:none}
 #ft{z-index:2;height:22px;background:linear-gradient(var(--bg),color-mix(in srgb,var(--bg) 0%,transparent));opacity:0;transition:opacity .25s;will-change:opacity}
@@ -239,6 +239,11 @@ html.sk #cnt{opacity:0}
 .bf small{font-size:12px;font-weight:700;color:var(--mu);margin-bottom:11px}
 #rm{display:block;font-size:20px;font-weight:800;letter-spacing:-.3px;color:var(--ac);text-box:trim-both cap alphabetic;white-space:nowrap;transition:color .2s}
 #rm.z{color:var(--mu)}
+/* 숫자 롤링: 바뀐 자리만 위/아래로 굴러 들어오고 나감 */
+.rs{display:inline-block;position:relative;white-space:pre}
+.rs>i{display:inline-block;font-style:normal}
+.rs>i.ro{position:absolute;left:0;top:0}
+.rs.gone,.rs.born{clip-path:inset(-1em 0 -1em 0)}  /* 자리가 생기거나 없어질 때 폭이 변하는 동안 옆 글자와 겹치지 않게(기준선은 그대로) */
 .ib{width:48px;height:48px;flex:none;--r:15px;border-radius:var(--r);background:var(--ac2);color:var(--ac);display:flex;align-items:center;justify-content:center;transition:opacity .2s,transform .55s var(--eb)}
 .ib:active{transform:scale(.93);transition-duration:.12s}
 .ib:disabled{color:var(--mu);background:var(--in);opacity:.6}
@@ -249,7 +254,7 @@ html.sk #cnt{opacity:0}
 #ud button{height:34px;padding:0 12px;--r:10px;border-radius:var(--r);background:color-mix(in srgb,var(--bg) 16%,transparent);color:var(--ac);display:flex;align-items:center;filter:brightness(1.3)}
 
 /* 팝업(확인창·카테고리 편집 등) */
-#dg{position:fixed;left:0;right:0;top:-120px;bottom:-120px;z-index:9;display:flex;align-items:center;justify-content:center;padding:calc(136px + var(--kbt,0px)) 16px calc(136px + var(--kbo,0px));background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .22s var(--e),padding .36s var(--e)}
+#dg{position:fixed;left:0;right:0;top:-120px;bottom:-120px;z-index:9;display:flex;align-items:center;justify-content:center;padding:calc(120px + max(16px,var(--sat) + 8px)) 16px calc(136px + var(--kbo,0px));background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .22s var(--e),padding .36s var(--e)}
 #dg.on{opacity:1;pointer-events:auto;transition:opacity .3s var(--e),padding .36s var(--e)}
 .sh{width:100%;max-width:420px;max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--cd);--r:24px;border-radius:var(--r);padding:22px 16px 16px;transform:translateY(8px) scale(.94);transition:transform .2s cubic-bezier(.4,0,1,1);scrollbar-width:none}
 .sh::-webkit-scrollbar{display:none}
@@ -440,7 +445,7 @@ async function cloudStore(){
 
 /* ───────── 상태 ───────── */
 const LS=$('#ls'),SC=$('#sc'),vv=window.visualViewport;
-let S,cats=DEF_CATS,months=[],cur=localStorage.getItem('gb-cur')||'',entries=[],unE=null,first=true,loaded=false,bootSnap=null;
+let S,cats=DEF_CATS,months=[],cur=localStorage.getItem('gb-cur')||'',entries=[],unE=null,first=true,loaded=false,bootSnap=null,pendT=0;
 const catOf=id=>cats.find(c=>c.id===id)||{id,n:'미지정',c:'#7a828e'};
 const mon=()=>months.find(m=>m.id===cur);
 const AS_WIFE=/[?&]as=wife/.test(location.search);
@@ -493,7 +498,10 @@ function doPick(ym){
   const keep=bootSnap&&bootSnap.cur===ym;bootSnap=null;
   if(unE)unE();if(!keep)entries=[];first=true;openRow=null;loaded=keep;
   if(!keep)LS.innerHTML='';
-  unE=S.watchEntries(ym,(es,fc)=>{if(fc&&!es.length&&entries.length)return;entries=es;loaded=true;document.documentElement.classList.remove('sk');renderList();renderSum();first=false;snapSave()});
+  clearTimeout(pendT);
+  const apply=es=>{clearTimeout(pendT);entries=es;loaded=true;document.documentElement.classList.remove('sk');renderList();renderSum();first=false;snapSave()};
+  /* 기기 캐시에 아직 없는 달이면 '빈 목록'을 바로 그리지 않고 서버 응답을 잠깐 기다림(오프라인이면 1.5초 뒤 빈 달로 표시) */
+  unE=S.watchEntries(ym,(es,fc)=>{if(fc&&!es.length){if(entries.length||!loaded){clearTimeout(pendT);pendT=setTimeout(()=>apply(es),1500)}return}apply(es)});
   renderTabs();renderSum();
 }
 
@@ -512,9 +520,39 @@ function calc(){
   const paid=Object.values(m.s||{}).reduce((s,x)=>s+(x.a||0),0);
   return{b:m.b||0,t,mine,paid,rem};
 }
+/* 금액 글자를 오른쪽 자리 기준으로 맞춰, 바뀐 숫자만 굴림(커지면 아래→위, 작아지면 위→아래) */
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+function roll(el,text,dir,anim){
+  if(el._t===text)return;const old=el._t;el._t=text;
+  clearTimeout(el._rt);
+  if(!anim||old==null||RM.matches){el.textContent=text;return}
+  const N=[...text],O=[...old],n=Math.max(N.length,O.length),parts=[],anims=[];
+  el.textContent='';
+  for(let i=0;i<n;i++){
+    const off=n-1-i,nc=N[N.length-1-off],oc=O[O.length-1-off];
+    if(nc===oc){parts.push(document.createTextNode(nc));continue}
+    const sl=document.createElement('span');sl.className='rs';
+    if(nc!=null){const a=document.createElement('i');a.textContent=nc;sl.append(a);sl._in=a}
+    if(oc!=null){const b=document.createElement('i');b.textContent=oc;if(nc!=null)b.className='ro';sl.append(b);sl._out=b}
+    sl._off=off;sl._mode=nc==null?'gone':oc==null?'born':'swap';if(sl._mode!=='swap')sl.classList.add(sl._mode);parts.push(sl);
+  }
+  el.append(...parts);
+  const D=520,dl=k=>Math.min(k,6)*22;
+  parts.forEach(p=>{
+    if(!p._mode)return;const d=dl(p._off),y=dir>0?'.62em':'-.62em',ny=dir>0?'-.62em':'.62em';
+    if(p._in)anims.push(p._in.animate([{transform:`translate3d(0,${y},0)`,opacity:0},{transform:'translate3d(0,0,0)',opacity:1}],{duration:D,delay:d,easing:EZ,fill:'backwards'}));
+    if(p._out)anims.push(p._out.animate([{transform:'translate3d(0,0,0)',opacity:1},{transform:`translate3d(0,${ny},0)`,opacity:0}],{duration:D*.7,delay:d,easing:EZ,fill:'forwards'}));
+    if(p._mode!=='swap'){const w=p.offsetWidth;p.style.width=w+'px';
+      p.animate(p._mode==='gone'?[{width:w+'px'},{width:'0px'}]:[{width:'0px'},{width:w+'px'}],{duration:D,delay:d,easing:EZ,fill:'both'})}
+  });
+  el._rt=setTimeout(()=>{if(el._t===text)el.textContent=text},D+dl(n)+60);
+}
 function renderSum(){
+  if(!loaded)return;   /* 달을 바꾸는 동안(새 내역이 오기 전)엔 이전 숫자를 그대로 두고, 도착하면 그 값으로 굴림 */
   const c=calc(),bal=c.b-c.t;
-  $('#bal').textContent=won(bal)+'원';$('#bal').classList.toggle('neg',bal<0);
+  const an=!!renderSum._ok;renderSum._ok=1;
+  const pv=renderSum._p||{t:c.t,bal,rem:c.rem};renderSum._p={t:c.t,bal,rem:c.rem};
+  roll($('#bal'),won(bal)+'원',bal>=pv.bal?1:-1,an);$('#bal').classList.toggle('neg',bal<0);
   const p=c.b?c.t/c.b*100:0,pi=$('#pbi');
   pi.style.width=p>0?`max(10px,${Math.min(100,p)}%)`:'0';
   /* 사용한 만큼의 막대를 카테고리별 금액 비율로 나눠 각 색으로 */
@@ -523,8 +561,8 @@ function renderSum(){
   const have=new Map([...pi.children].map(n=>[n.dataset.k,n]));
   segs.forEach(k=>{let n=have.get(k);if(!n){n=document.createElement('b');n.dataset.k=k;n.style.flexGrow=0}pi.appendChild(n);have.delete(k);n.style.setProperty('--c',catOf(k==='_'?'':k).c);requestAnimationFrame(()=>n.style.flexGrow=by.get(k))});
   have.forEach(n=>n.remove());
-  $('#vt').textContent=won(c.t)+'원';
-  $('#rm').textContent=won(c.rem)+'원';$('#rm').classList.toggle('z',!c.rem);
+  roll($('#vt'),won(c.t)+'원',c.t>=pv.t?1:-1,an);
+  roll($('#rm'),won(c.rem)+'원',c.rem>=pv.rem?1:-1,an);$('#rm').classList.toggle('z',!c.rem);
   $('#stb').disabled=!c.rem;
   $('#cnt').textContent=entries.length?entries.length+'건':'';
 }
@@ -798,26 +836,41 @@ function keepVisible(el){
 }
 let edAt=0;
 function keepSoon(el,d){setTimeout(()=>keepVisible(el),Math.max(d,edAt+620-Date.now()))}
-LS.addEventListener('focusin',e=>{if(e.target.matches('input'))keepSoon(e.target,320)});
 /* 입력칸을 비우면(두 번 탭해 지우기·키보드로 지우기) 이전 내용을 흐린 글씨로 보여주고, 비운 채로 나가면 이전 내용으로 되돌림 */
 const PHX='#kbf,#le,#lp';
 document.addEventListener('focusin',e=>{const i=e.target;if(!i.matches||!i.matches('input')||i.matches(PHX)||i.type==='checkbox')return;if(i._ph0===undefined)i._ph0=i.placeholder;i._pv=i.value},true);
 document.addEventListener('input',e=>{const i=e.target;if(i._ph0===undefined||document.activeElement!==i)return;if(!i.value&&i._pv)i.placeholder=i._pv},true);
 document.addEventListener('focusout',e=>{const i=e.target;if(i._ph0===undefined)return;const pv=i._pv;i._pv='';i.placeholder=i._ph0;
   if(!i.value&&pv&&i.isConnected){i.value=pv;i.dispatchEvent(new Event('input',{bubbles:true}))}},true);
-/* 키보드 위 ∧∨ 키 등으로 칸을 옮길 때 iOS가 스스로 스크롤하는 것을 되돌림(칸이 이미 보이면 그 자리 유지) */
+/* 키보드 위 ∧∨ 키로 칸을 옮길 때
+   - iOS는 새 칸을 화면 가운데로 맞추려고 목록·다이얼로그 안쪽을 제멋대로 스크롤함 → 칸이 잘 보이면 그 자리 그대로 유지
+   - 칸(카테고리 한 줄, 편집 중인 한 줄)이 위·아래 흐림에 걸리거나 가려져 있으면 앱이 직접 부드럽게 맞춤
+   - 첫 줄이면 맨 위(0)까지, 마지막 줄이면 맨 아래까지 올려/내려 흐림에 가리지 않게 */
 let touching=0,ownScrollAt=0;
 document.addEventListener('touchstart',()=>touching=1,{passive:true,capture:true});
 document.addEventListener('touchend',()=>touching=0,{passive:true,capture:true});
 document.addEventListener('touchcancel',()=>touching=0,{passive:true,capture:true});
+function revealY(sc,el){
+  const isList=sc===SC,ci=el.closest('.ci'),unit=ci||el.closest('.r2')||el.closest('.fr')||el;
+  const st=sc.scrollTop,max=sc.scrollHeight-sc.clientHeight;
+  if(ci&&!ci.previousElementSibling)return 0;
+  if(ci&&!ci.nextElementSibling)return max;
+  const r=unit.getBoundingClientRect(),b=sc.getBoundingClientRect();
+  const top=b.top+(isList?30:24),bot=Math.min(b.bottom,visBottom())-(isList?16:24);
+  let y=st;
+  if(r.bottom>bot)y=st+(r.bottom-bot);
+  if(r.top-(y-st)<top)y=st-(top-r.top);
+  if(isList&&edRow&&edRow.contains(el)){const cr=edRow.querySelector('.cr');if(cr){const ct=cr.getBoundingClientRect().top;if(ct-(y-st)<top)y=st-(top-ct)}}
+  return Math.max(0,Math.min(max,y));
+}
 document.addEventListener('focusin',e=>{
-  const i=e.target;if(!i.matches||!i.matches('input')||i.id==='kbf')return;
-  const sc=i.closest('#dsh')?sheetScr():LS.contains(i)?SC:null;if(!sc)return;
-  const r=(i.closest('.fr')||i).getBoundingClientRect(),b=sc.getBoundingClientRect();
-  if(r.top<b.top||r.bottom>Math.min(b.bottom,visBottom())-4)return;
-  const st=sc.scrollTop,t0=performance.now();
+  const i=e.target;if(!i.matches||!i.matches('input')||i.id==='kbf'||i.type==='checkbox')return;
+  vvWatch(900);
+  const sc=i.closest('#dsh')?sheetScr():LS.contains(i)?SC:null;if(!sc||touching)return;
+  const st=sc.scrollTop,t0=performance.now(),y=revealY(sc,i);
+  if(Math.abs(y-st)>1){animScroll(sc,y,360,sc===SC?null:sheetEdge);return}
   /* 앱이 직접 스크롤했거나(ownScrollAt) 손가락이 닿았거나 포커스가 떠나면 즉시 감시 종료 */
-  const chk=()=>{if(performance.now()-t0>480||ownScrollAt>t0||touching||document.activeElement!==i)return;if(!sc._run&&Math.abs(sc.scrollTop-st)>1)sc.scrollTop=st;requestAnimationFrame(chk)};
+  const chk=()=>{if(performance.now()-t0>560||ownScrollAt>t0||touching||document.activeElement!==i)return;if(!sc._run&&Math.abs(sc.scrollTop-st)>1)sc.scrollTop=st;requestAnimationFrame(chk)};
   requestAnimationFrame(chk);
 },true);
 $('#kbf').addEventListener('blur',()=>{});
@@ -947,7 +1000,7 @@ async function editBudget(){
     sh.querySelector('[data-x]').onclick=()=>end(null);
     sh.querySelector('[data-o]').onclick=()=>{S.putMonth(cur,{b:numVal(i.value)});end(true)};
     i.addEventListener('keydown',ev=>{if(ev.key==='Enter')sh.querySelector('[data-o]').click()});
-    safeFocus(i,()=>{try{i.setSelectionRange(0,i.value.length)}catch(e){}})});
+    safeFocus(i,()=>{try{const n=i.value.length;i.setSelectionRange(n,n)}catch(e){}})});
 }
 async function addMonth(){
   const last=months[months.length-1];
@@ -1276,7 +1329,7 @@ $('#ti').onclick=appMenu;
 SC.addEventListener('click',e=>{if(!edRow||Date.now()-noClick<350)return;if(e.target.closest('.row,.dv,#cv,#dp,#cp'))return;closeEditor()});
 $('header').addEventListener('click',e=>{if(edRow&&!e.target.closest('button'))closeEditor()});
 const FT=$('#ft');
-SC.addEventListener('scroll',()=>{const d=SC.scrollTop>1;if(d!==SC._d){SC._d=d;SC.classList.toggle('scd',d);FT.classList.toggle('on',d)}if(openRow&&!G)closeOpen();if(popFor)hidePop()},{passive:true});
+SC.addEventListener('scroll',()=>{const d=SC.scrollTop>2&&SC.scrollHeight-SC.clientHeight>24;if(d!==SC._d){SC._d=d;SC.classList.toggle('scd',d);FT.classList.toggle('on',d)}if(openRow&&!G)closeOpen();if(popFor)hidePop()},{passive:true});
 
 /* ───────── 화면 맞춤: 키보드·안전 영역 ───────── */
 const kbOn=()=>document.documentElement.classList.contains('kb');
@@ -1329,23 +1382,28 @@ document.addEventListener('touchend',e=>{
 
   e.preventDefault();focusInto(i);
 },{passive:false,capture:true});
-let kboHold=0,panT=0;
+let kboHold=0;
+/* iOS는 키보드가 떠 있을 때 칸을 보여주려고 화면(시각 뷰포트)을 위아래로 밀고, 고정된 앱 화면은 그만큼 함께 밀려 보임.
+   예전처럼 문서를 원위치로 되돌리면 iOS 애니메이션과 싸우며 화면 전체가 아래로 '쿵' 떨어졌다 돌아옴 →
+   대신 밀린 만큼 앱 전체를 반대로 옮겨(합성 레이어 이동) 눈에 보이는 위치를 그대로 유지 */
+let vvComp=0,vvUntil=0,vvRaf=0;
+function vvSync(){if(!vv)return;const o=Math.round(vv.offsetTop);if(o!==vvComp){vvComp=o;document.body.style.transform=o?`translate3d(0,${o}px,0)`:''}}
+function vvWatch(ms){vvUntil=Math.max(vvUntil,performance.now()+ms);if(!vvRaf){const f=()=>{vvSync();vvRaf=performance.now()<vvUntil?requestAnimationFrame(f):0};vvRaf=requestAnimationFrame(f)}}
 function fitVV(){
   if(!vv)return;
   const r=document.documentElement.style;
   const kb=innerHeight-vv.height>120;
   if(kb){kbH=Math.round(innerHeight-vv.height);try{localStorage.setItem('gb-kbh',kbH)}catch(e){}}
-  const dg=$('#dg').style,vb=vv.offsetTop+vv.height;
+  const dg=$('#dg').style;
   /* 키보드가 떠 있는 동안 추천 막대가 생겼다 사라져도 다이얼로그가 오르내리지 않게, 이번에 본 가장 큰 키보드 높이를 유지 */
-  const ov=Math.max(0,Math.round(innerHeight-vb));kboHold=!kb?0:(ov>kboHold||kboHold-ov>70)?ov:kboHold;
-  dg.setProperty('--kbo',kboHold+'px');dg.setProperty('--kbt',Math.max(0,Math.round(vv.offsetTop))+'px');
-  /* iOS가 화면 전체를 밀어 올렸으면(헤더가 잘림) 원위치 */
-  if(kb&&vv.offsetTop>1&&performance.now()-panT>300){panT=performance.now();requestAnimationFrame(()=>scrollTo(0,0))}
+  const ov=Math.max(0,Math.round(innerHeight-vv.height));kboHold=!kb?0:(ov>kboHold||kboHold-ov>70)?ov:kboHold;
+  dg.setProperty('--kbo',kboHold+'px');
+  vvSync();vvWatch(700);
   if(document.documentElement.classList.contains('kb')!==kb){document.documentElement.classList.toggle('kb',kb);if(kb)keepSoon(document.activeElement,60);setTimeout(sheetEdge,400)}
 }
 if(vv){vv.addEventListener('resize',fitVV);vv.addEventListener('scroll',fitVV);fitVV()}
 /* iOS가 입력칸을 보이려고 문서 자체를 밀어 올리면 바로 원위치(스크롤은 목록·다이얼로그 안에서만) */
-addEventListener('scroll',()=>{if(scrollY||scrollX)scrollTo(0,0)},{passive:true});
+addEventListener('scroll',()=>{if(!kbOn()&&(scrollY||scrollX))scrollTo(0,0);vvSync()},{passive:true});
 function syncPb(){const b=$('#bar'),f=b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0);SC.style.setProperty('--pb',(f+24)+'px');$('#fbm').style.height=(f+30)+'px';$('#ft').style.top=SC.offsetTop+'px'}
 addEventListener('resize',syncPb);
 if(window.ResizeObserver)new ResizeObserver(syncPb).observe($('#bar'));syncPb();
