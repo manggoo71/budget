@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>가계부</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
 <meta name="theme-color" content="#eef0ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d100f" media="(prefers-color-scheme: dark)">
 <script>
@@ -64,8 +64,8 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 #ls:empty{display:none}
 .emp{text-align:center;color:var(--mu);font-weight:600;padding:40px 0;font-size:15px}
 .row{position:relative;overflow:hidden;background:var(--cd);touch-action:pan-y;transition:transform .3s var(--e)}
-.row::before{content:"";position:absolute;z-index:3;left:16px;right:16px;top:0;height:1px;background:var(--ln)}
-#ls>:first-child::before,.dv+.row::before,.row.drg::before,.row.drg+.row::before{display:none}
+.rc::before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:var(--ln);pointer-events:none}
+#ls>.row:first-child .rc::before,.dv+.row .rc::before,.row.drg .rc::before,.row.drg+.row .rc::before,.row.drp .rc::before,.row.drp+.row .rc::before{display:none}
 .rc{position:relative;z-index:1;display:flex;align-items:center;gap:10px;height:56px;padding:0 16px 0 12px;background:var(--cd);will-change:transform;transition:background-color .2s,scale .25s var(--e)}
 .row:not(.drg) .rc{transition:background-color .25s,scale .6s var(--eb)}
 .rc .chip{transition:transform .55s var(--eb),opacity .2s}
@@ -74,7 +74,7 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .row.swp .rc{scale:1}
 .rx{position:absolute;left:0;right:0;top:0;height:56px;background:var(--dg);display:flex;justify-content:flex-start;transform:translate3d(100%,0,0);will-change:transform;visibility:hidden;overflow:hidden}
 .row.swp .rx{visibility:visible}
-.rxb{width:84px;height:100%;color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;transition:transform .25s var(--e)}
+.rxb{flex:none;width:84px;height:100%;color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;will-change:transform,opacity}
 .row.drg,.row.drp{z-index:5}
 .row.drg{box-shadow:0 14px 34px var(--sh);transition:box-shadow .35s var(--e)}
 .row.drg .rc{scale:1.03;transition:scale .5s var(--eb),background-color .2s}
@@ -98,9 +98,9 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 #ls.anim{overflow:visible;--h:calc(100% + 4000px)!important}
 #in{position:relative}
 #lcov{position:absolute;display:none;z-index:6;background:var(--bg);pointer-events:none;will-change:transform}
-#lcov::before,#lcov::after{content:"";position:absolute;bottom:100%;width:28px;height:28px}
-#lcov::before{left:0;background:radial-gradient(circle at 100% 0,transparent 27.4px,var(--bg) 28px)}
-#lcov::after{right:0;background:radial-gradient(circle at 0 0,transparent 27.4px,var(--bg) 28px)}
+#lcov::before,#lcov::after{content:"";position:absolute;bottom:100%;width:38.4px;height:38.4px;background:var(--bg);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38.4 38.4'%3E%3Cpath d='M38.4 38.4c-13.441 0-20.162 0-25.296-2.616a24 24 0 0 1-10.488-10.488C0 20.162 0 13.441 0 0L0 38.4Z'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38.4 38.4'%3E%3Cpath d='M38.4 38.4c-13.441 0-20.162 0-25.296-2.616a24 24 0 0 1-10.488-10.488C0 20.162 0 13.441 0 0L0 38.4Z'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%}
+#lcov::before{left:0}
+#lcov::after{right:0;transform:scaleX(-1)}
 .row.o .ed{grid-template-rows:1fr}
 .edi{overflow:hidden;min-height:0;opacity:0;transition:opacity .22s var(--e)}
 .edi>.ef{transform:translateY(-10px) scale(.985);transform-origin:50% 0;transition:transform .3s var(--e)}
@@ -206,6 +206,13 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .pz{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:20}
 .pz .gh{position:absolute;left:0;top:0;display:block;white-space:nowrap;box-sizing:border-box}
 .pz i{position:absolute;display:block;border-radius:50%}
+/* 첫 실행 스켈레톤 */
+@keyframes shim{from{background-position:150% 0}to{background-position:-50% 0}}
+.skr{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px 0 12px}
+.skr i,html.sk #mlb,html.sk #vt,html.sk #bal,html.sk #rm{display:block;border-radius:7px;color:transparent!important;background:linear-gradient(90deg,var(--in) 30%,color-mix(in srgb,var(--in) 40%,var(--cd)) 50%,var(--in) 70%) 0 0/300% 100%;animation:shim 1.3s linear infinite}
+.skr i:nth-child(1){width:52px;height:28px}.skr i:nth-child(2){width:34px;height:14px}.skr i:nth-child(3){flex:1;height:16px;max-width:140px}.skr i:nth-child(4){width:64px;height:16px;margin-left:auto}
+html.sk #mlb{width:90px;height:16px}html.sk #vt{width:110px;height:20px}html.sk #bal{width:120px;height:22px}html.sk #rm{width:100px;height:20px}
+html.sk #cnt{opacity:0}
 /* 하단 패널: 잔액·예산 + 입금 + 버튼 */
 #bar{position:absolute;--tg:max(8px,calc(var(--sab) - 16px));left:var(--tg);right:var(--tg);bottom:max(8px,calc(var(--sab) - 6px));z-index:4;transition:opacity .22s,transform .3s var(--e)}
 #bar .bsh{position:absolute;inset:0;border-radius:26px;box-shadow:0 4px 18px var(--sh);pointer-events:none}
@@ -321,14 +328,14 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 </div>
 <div id="shd"></div><div id="cpw"></div><div id="cp"></div><div id="dp"></div>
 <div id="dg"><div class="sh" id="dsh"></div></div>
-<div id="lg" class="hide">
+<template id="lgt"><div id="lg">
   <h1>가계부</h1><p>등록된 계정으로 로그인하세요</p>
   <label class="fr"><input id="le" type="email" placeholder="이메일" autocomplete="username" autocapitalize="off"></label>
   <label class="fr"><input id="lp" type="password" placeholder="비밀번호" autocomplete="current-password"></label>
   <button class="ok" id="lb"><span class="t">로그인</span></button>
   <div class="er" id="lr"></div>
-</div>
-<input id="kbf" tabindex="-1" aria-hidden="true" autocomplete="off">
+</div></template>
+<input id="kbf" tabindex="-1" aria-hidden="true" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other">
 <div id="toast"><span class="t" id="tst"></span></div>
 
 <script type="module">
@@ -407,9 +414,9 @@ async function cloudStore(){
       login:(e,p)=>A.signInWithEmailAndPassword(auth,e,p),
       logout:()=>A.signOut(auth),
     },
-    watchCats:cb=>onSnapshot(doc(db,'meta','cats'),s=>cb(s.exists()?s.data().list:null),err),
-    watchMonths:cb=>onSnapshot(collection(db,'months'),s=>cb(s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id<b.id?-1:1)),err),
-    watchEntries:(ym,cb)=>onSnapshot(query(ecol(ym),orderBy('o')),s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))),err),
+    watchCats:cb=>onSnapshot(doc(db,'meta','cats'),s=>cb(s.exists()?s.data().list:null,s.metadata.fromCache),err),
+    watchMonths:cb=>onSnapshot(collection(db,'months'),s=>cb(s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id<b.id?-1:1),s.metadata.fromCache),err),
+    watchEntries:(ym,cb)=>onSnapshot(query(ecol(ym),orderBy('o')),s=>cb(s.docs.map(d=>({id:d.id,...d.data()})),s.metadata.fromCache),err),
     setCats:c=>setDoc(doc(db,'meta','cats'),{list:c}).catch(err),
     putMonth:(ym,p)=>setDoc(mref(ym),p,{merge:true}).catch(err),
     delMonth:async ym=>{const s=await getDocs(ecol(ym));const b=writeBatch(db);s.docs.forEach(d=>b.delete(d.ref));b.delete(mref(ym));return b.commit().catch(err)},
@@ -425,7 +432,7 @@ async function cloudStore(){
 
 /* ───────── 상태 ───────── */
 const LS=$('#ls'),SC=$('#sc'),vv=window.visualViewport;
-let S,cats=DEF_CATS,months=[],cur=localStorage.getItem('gb-cur')||'',entries=[],unE=null,first=true;
+let S,cats=DEF_CATS,months=[],cur=localStorage.getItem('gb-cur')||'',entries=[],unE=null,first=true,loaded=false,bootSnap=null;
 const catOf=id=>cats.find(c=>c.id===id)||{id,n:'미분류',c:'#7a828e'};
 const mon=()=>months.find(m=>m.id===cur);
 const AS_WIFE=/[?&]as=wife/.test(location.search);
@@ -436,21 +443,22 @@ const L=()=>isMe()?{mine:'내 카드',due:'입금할 금액',paid:'입금 완료
 function start(){
   setMode(mode,false);
   const l=L();$('#rml').textContent=l.due;
-  S.watchCats(c=>{
+  S.watchCats((c,fc)=>{
     if(c&&c.length){
       const fixed=c.map(k=>({...k,n:String(k.n).slice(0,3),c:k.c===OLD_RED?'#4f7cff':k.c}));
       cats=fixed;
       if(JSON.stringify(fixed)!==JSON.stringify(c))S.setCats(fixed);
-    }else if(c===null&&CLOUD)S.setCats(DEF_CATS);
+    }else if(c===null&&CLOUD&&!fc)S.setCats(DEF_CATS);
     renderList();
   });
   let made=false;
-  S.watchMonths(ms=>{
+  S.watchMonths((ms,fc)=>{
+    if(!ms.length&&fc)return;
     months=ms;
     if(!ms.length){if(!made){made=true;S.putMonth(ymNow(),{b:DEF_BUDGET,s:{}})}return}
     let t=cur;if(!ms.find(m=>m.id===t)){const n=ms.find(m=>m.id===ymNow());t=n?n.id:ms[ms.length-1].id}
     if(!unE||t!==cur)pick(t,true);
-    renderTabs();renderSum();renderList();
+    renderTabs();renderSum();renderList();snapSave();
   });
 }
 function pick(ym,quiet){
@@ -462,7 +470,7 @@ function pick(ym,quiet){
     const dir=ym<cur?-1:1;IN._busy=1;
     const out=IN.animate([{transform:'none',opacity:1},{transform:`translateX(${-dir*100}%)`,opacity:.4}],{duration:190,easing:'cubic-bezier(.4,0,.9,.6)',fill:'forwards'});
     out.onfinish=()=>{
-      doPick(ym);SC.scrollTop=0;
+      doPick(ym);ownScrollAt=performance.now();SC.scrollTop=0;
       const inn=IN.animate([{transform:`translateX(${dir*100}%)`,opacity:.4},{transform:'none',opacity:1}],{duration:460,easing:EZ});
       out.cancel();
       inn.onfinish=()=>{IN._busy=0;if(IN._next){const n=IN._next;IN._next=null;pick(n)}};
@@ -474,9 +482,10 @@ function pick(ym,quiet){
 function doPick(ym){
   closeEditor(true);hidePop();
   cur=ym;localStorage.setItem('gb-cur',ym);
-  if(unE)unE();entries=[];first=true;openRow=null;
-  LS.innerHTML='';
-  unE=S.watchEntries(ym,es=>{entries=es;renderList();renderSum();first=false});
+  const keep=bootSnap&&bootSnap.cur===ym;bootSnap=null;
+  if(unE)unE();if(!keep)entries=[];first=true;openRow=null;loaded=keep;
+  if(!keep)LS.innerHTML='';
+  unE=S.watchEntries(ym,(es,fc)=>{if(fc&&!es.length&&entries.length)return;entries=es;loaded=true;document.documentElement.classList.remove('sk');renderList();renderSum();first=false;snapSave()});
   renderTabs();renderSum();
 }
 
@@ -522,6 +531,8 @@ function dvHTML(rec){
 }
 function renderList(){
   if(D){D.pend=1;return}
+  if(!loaded&&document.documentElement.classList.contains('sk'))return;
+  if(LS.querySelector('.skr'))LS.innerHTML='';
   const m=mon(),sts=(m&&m.s)||{};
   const last={};entries.forEach((e,i)=>{if(e.st&&sts[e.st])last[e.st]=i});
   const want=[];
@@ -550,7 +561,7 @@ function renderList(){
   }
   const nr=LS.querySelector('.row.new');if(nr&&nr!==LS.lastElementChild)LS.appendChild(nr);
   if(!first)added.forEach(n=>{if(noExp.has(n.dataset.id))noExp.delete(n.dataset.id);else expand(n)});
-  $('#emp').classList.toggle('hide',!!entries.length||!!nr||mode==='cat');
+  $('#emp').classList.toggle('hide',!loaded||!!entries.length||!!nr||mode==='cat');
   sqobs(LS);
   renderCats();
 }
@@ -573,9 +584,9 @@ function setMode(v,anim=true){
   const seg=$('#seg');seg.classList.toggle('cat',v==='cat');seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   const cat=v==='cat';
   $('#ls').classList.toggle('hide',cat);$('#cv').classList.toggle('hide',!cat);
-  $('#emp').classList.toggle('hide',cat||!!entries.length);
+  $('#emp').classList.toggle('hide',!loaded||cat||!!entries.length);
   if(cat)renderCats();
-  SC.scrollTop=0;
+  ownScrollAt=performance.now();SC.scrollTop=0;
   if(anim)(cat?$('#cv'):LS).animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:EZ});
 }
 $('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.v)});
@@ -595,8 +606,8 @@ function lastDay(ym){const [y,m]=ym.split('-').map(Number);return ym+'-'+pad(new
 function editorHTML(d,isNew){
   return `<div class="ef">
     <div class="cr"><div class="cs"></div><button class="dtb" data-dt aria-label="날짜">${T(md(d.d||defaultDate()))}</button></div>
-    <div class="r2"><label class="fr"><input class="fn" placeholder="사용 내역" value="${esc(d.n)}" enterkeyhint="next" autocomplete="off"></label>
-    <label class="fr am"><input class="fa" inputmode="numeric" placeholder="금액" value="${d.a?won(d.a):''}" enterkeyhint="done" autocomplete="off"><span class="t sf">원</span></label></div>
+    <div class="r2"><label class="fr"><input class="fn" name="gb-n" placeholder="사용 내역" value="${esc(d.n)}" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"></label>
+    <label class="fr am"><input class="fa" name="gb-a" inputmode="numeric" placeholder="금액" value="${d.a?won(d.a):''}" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"><span class="t sf">원</span></label></div>
     ${isMe()?`<button class="tg" data-m><span class="t">다른 카드로 결제</span><i class="sw ${d.m?'on':''}"></i></button>`:''}
     <div class="db"><button data-x>${T('취소')}</button><button class="ok" data-o>${T(isNew?'추가':'저장')}</button></div>
   </div>`;
@@ -611,7 +622,7 @@ function bindEditor(row,d,isNew){
   fn.addEventListener('input',valid);
   fa.addEventListener('input',()=>{const v=fa.value.replace(/[^\d]/g,'').replace(/^0+(?=\d)/,'');fa.value=v?won(Number(v)):'';valid()});
   q('[data-dt]').onclick=ev=>{ev.stopPropagation();if(dpOpen){hideDp();return}dayWheel(q('[data-dt]'),st.d,v=>{st.d=v;q('[data-dt]').innerHTML=T(md(v));valid()})};
-  fn.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();fa.focus()}});
+  fn.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();fa.focus({preventScroll:true})}});
   fa.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();fa.blur()}});
   const chips=()=>{
     if(!cats.find(k=>k.id===st.c))st.c=cats[0]?.id;
@@ -652,7 +663,7 @@ function flipRun(mutate){
   const before=new Map([...LS.children].map(n=>[n,n.offsetTop]));
   const oldH=LS.offsetHeight,st=SC.scrollTop;
   const T=mutate();
-  SC.scrollTop=T;
+  ownScrollAt=performance.now();SC.scrollTop=T;
   const T2=SC.scrollTop,newH=LS.offsetHeight,ds=T2-st;
   const opt={duration:DUR,easing:EZ};
   const add=(el,from)=>{flipAnims.push(el.animate([{transform:from},{transform:'translate3d(0,0,0)'}],opt))};
@@ -737,9 +748,9 @@ function addNew(){
 const SPV=EZ.slice(7,-1).split(',').map(Number);
 const springE=p=>{if(p<=0)return 0;if(p>=1)return 1;const x=p*(SPV.length-1),i=Math.floor(x);return SPV[i]+(SPV[i+1]-SPV[i])*(x-i)};
 function animScroll(el,y,dur,cb){
-  cancelAnimationFrame(el._sa);
+  cancelAnimationFrame(el._sa);el._run=0;
   const y0=el.scrollTop,dy=y-y0;if(Math.abs(dy)<1){cb&&cb();return}
-  const t0=performance.now(),step=t=>{const p=Math.min(1,(t-t0)/dur);el.scrollTop=y0+dy*springE(p);if(p<1)el._sa=requestAnimationFrame(step);else cb&&cb()};
+  el._run=1;ownScrollAt=performance.now();const t0=performance.now(),step=t=>{const p=Math.min(1,(t-t0)/dur);el.scrollTop=y0+dy*springE(p);if(p<1)el._sa=requestAnimationFrame(step);else{el._run=0;cb&&cb()}};
   el._sa=requestAnimationFrame(step);
 }
 let scA=0;
@@ -766,6 +777,21 @@ function keepVisible(el){
 let edAt=0;
 function keepSoon(el,d){setTimeout(()=>keepVisible(el),Math.max(d,edAt+620-Date.now()))}
 LS.addEventListener('focusin',e=>{if(e.target.matches('input'))keepSoon(e.target,320)});
+/* 키보드 위 ∧∨ 키 등으로 칸을 옮길 때 iOS가 스스로 스크롤하는 것을 되돌림(칸이 이미 보이면 그 자리 유지) */
+let touching=0,ownScrollAt=0;
+document.addEventListener('touchstart',()=>touching=1,{passive:true,capture:true});
+document.addEventListener('touchend',()=>touching=0,{passive:true,capture:true});
+document.addEventListener('touchcancel',()=>touching=0,{passive:true,capture:true});
+document.addEventListener('focusin',e=>{
+  const i=e.target;if(!i.matches||!i.matches('input')||i.id==='kbf')return;
+  const sc=i.closest('#dsh')?sheetScr():LS.contains(i)?SC:null;if(!sc)return;
+  const r=(i.closest('.fr')||i).getBoundingClientRect(),b=sc.getBoundingClientRect();
+  if(r.top<b.top||r.bottom>Math.min(b.bottom,visBottom())-4)return;
+  const st=sc.scrollTop,t0=performance.now();
+  /* 앱이 직접 스크롤했거나(ownScrollAt) 손가락이 닿았거나 포커스가 떠나면 즉시 감시 종료 */
+  const chk=()=>{if(performance.now()-t0>480||ownScrollAt>t0||touching||document.activeElement!==i)return;if(!sc._run&&Math.abs(sc.scrollTop-st)>1)sc.scrollTop=st;requestAnimationFrame(chk)};
+  requestAnimationFrame(chk);
+},true);
 $('#kbf').addEventListener('blur',()=>{});
 
 /* ───────── 카테고리 빠른 변경(목록의 카테고리 누르기) ───────── */
@@ -794,9 +820,10 @@ function sheet(html,setup){
     if(dgClose)dgClose(null);
     sh.innerHTML=html;sqobs(sh);sh.scrollTop=0;g.classList.toggle('kbd',!!sh.querySelector('input'));sh.classList.toggle('fx',!!sh.querySelector('.scr'));sh.style.maxHeight='';requestAnimationFrame(sheetEdge);
     let done=false;
-    const end=v=>{if(done)return;done=true;dgClose=null;g.classList.remove('on');const a=document.activeElement;if(a&&sh.contains(a))a.blur();res(v)};
+    const end=v=>{if(done)return;done=true;dgClose=null;g.classList.remove('on');['header','#sc','#bar'].forEach(q=>{const n=$(q);if(n)n.inert=false});const a=document.activeElement;if(a&&sh.contains(a))a.blur();res(v)};
     dgClose=end;
     g.onclick=ev=>{if(ev.target===g)end(null)};
+    ['header','#sc','#bar'].forEach(q=>{const n=$(q);if(n)n.inert=true});
     setup&&setup(sh,end);
     g.classList.add('on');
   });
@@ -811,7 +838,7 @@ function menu(title,items){
 }
 function editCats(){
   let list=cats.map(k=>({...k}));
-  const rowH=k=>`<div class="ci" data-id="${k.id}"><div class="cir"><button class="dot" data-p style="--c:${k.c}">${T(esc(k.n)||'—')}</button><label class="fr"><input data-i value="${esc(k.n)}" maxlength="3" placeholder="이름"></label><button class="x" data-d aria-label="삭제">${ICO.x}</button></div>
+  const rowH=k=>`<div class="ci" data-id="${k.id}"><div class="cir"><button class="dot" data-p style="--c:${k.c}">${T(esc(k.n)||'—')}</button><label class="fr"><input data-i name="gb-c" value="${esc(k.n)}" maxlength="3" placeholder="이름" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"></label><button class="x" data-d aria-label="삭제">${ICO.x}</button></div>
     <div class="cpk"><div><div class="pal">${PAL.map(c=>`<button style="--c:${c}" class="${c===k.c?'on':''}" data-pc="${c}" aria-label="색"></button>`).join('')}</div></div></div></div>`;
   return sheet(`<div class="scr"><div class="cl">${list.map(rowH).join('')}</div>
     <div class="cadd"><button data-add aria-label="카테고리 추가">${ICO.plus}</button></div></div>
@@ -830,8 +857,15 @@ function editCats(){
       if(pc){const ci=pc.closest('.ci'),k=item(pc);k.c=pc.dataset.pc;ci.querySelector('.dot').style.setProperty('--c',k.c);
         ci.querySelectorAll('[data-pc]').forEach(x=>x.classList.toggle('on',x===pc));setTimeout(()=>ci.classList.remove('op'),220);return}
       if(d){const ci=d.closest('.ci'),k=item(d);list=list.filter(x=>x!==k);
+        const ae=document.activeElement;
+        if(ae&&sh.contains(ae)&&ae.matches('input')){const all=[...cl.querySelectorAll('.ci')].filter(x=>x!==ci&&!x._gone),idx=[...cl.querySelectorAll('.ci')].indexOf(ci);
+          const tgt=all.filter(x=>[...cl.querySelectorAll('.ci')].indexOf(x)<idx).pop()||all[0];
+          if(tgt)tgt.querySelector('[data-i]').focus({preventScroll:true})}
+        ci._gone=1;
         const h=ci.offsetHeight;ci.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:DUR,easing:EZ,fill:'forwards'}).onfinish=()=>{ci.remove();sheetEdge()}}
     });
+    /* 입력 중에 삭제·추가를 눌러도 커서(키보드)가 내려가지 않게: 버튼이 포커스를 가져가지 않도록 */
+    sh.addEventListener('mousedown',e=>{const a=document.activeElement;if(e.target.closest('[data-d],[data-add]')&&a&&a.matches('input')&&sh.contains(a))e.preventDefault()});
     sh.querySelector('[data-add]').onclick=()=>{
       const k={id:uid(),n:'',c:PAL[0]};list.push(k);
       cl.insertAdjacentHTML('beforeend',rowH(k));const ci=cl.lastElementChild;sqobs(ci);
@@ -878,7 +912,7 @@ SHD.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();clearTim
 SHD.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 async function editBudget(){
   const m=mon();if(!m)return;
-  await sheet(`<h3>${Number(cur.slice(5))}월 예산</h3><label class="fr am"><input id="bv" inputmode="numeric" value="${won(m.b||0)}"><span class="t sf">원</span></label>
+  await sheet(`<h3>${Number(cur.slice(5))}월 예산</h3><label class="fr am"><input id="bv" name="gb-b" inputmode="numeric" enterkeyhint="done" value="${won(m.b||0)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"><span class="t sf">원</span></label>
     <div class="db"><button data-x>${T('취소')}</button><button class="ok" data-o>${T('저장')}</button></div>`,
   (sh,end)=>{const i=sh.querySelector('#bv');
     i.addEventListener('input',()=>{const v=i.value.replace(/[^\d]/g,'').replace(/^0+(?=\d)/,'');i.value=v?won(Number(v)):''});
@@ -940,15 +974,25 @@ $('#udb').onclick=()=>{if(!undoData)return;const {ym,e}=undoData;undoData=null;c
 const REV=84;
 let G=null,D=null,openRow=null,noClick=0,lastTouch=0;
 const rcOf=r=>r.querySelector('.rc');
+/* 스와이프 삭제(iOS 방식)
+   - 빨간 영역은 오른쪽 끝에서 밀린 만큼만 생기고, '삭제' 글자는 영역이 좁을 땐 그 가운데, 버튼 폭(84)을 넘으면 오른쪽 버튼 자리에 머묾
+   - 폭의 절반을 넘기면 '끝까지 밀기'가 걸려 글자가 앞쪽 가장자리로 따라붙고, 손을 떼면 바로 삭제
+   - 손을 떼면 손가락 속도를 반영해 열림(84)/닫힘으로 스프링 복귀 */
+const SW_EASE='cubic-bezier(.2,.9,.25,1)';
 function setX(row,x,anim){
-  const rc=rcOf(row),rx=row.querySelector('.rx');if(!rc)return;
-  const tr=anim?'transform .34s '+EZ:'none';
+  const rc=rcOf(row),rx=row.querySelector('.rx'),bt=rx&&rx.firstElementChild;if(!rc)return;
+  const w=row.offsetWidth,r=Math.max(0,-x),armed=r>w*.5;
+  const dur=typeof anim==='number'?anim:anim?360:0,tr=dur?`transform ${dur}ms ${SW_EASE}`:'none';
   rc.style.transition=tr+',scale .25s';rx.style.transition=tr;
   rc.style.transform=x?`translate3d(${x}px,0,0)`:'';
-  /* 빨간 영역은 오른쪽 끝에서 밀린 만큼만 생겨남(삭제 버튼은 그 왼쪽 가장자리에 붙어 따라옴) */
-  const nx=Math.min(0,x),bt=rx.firstElementChild;rx.style.transform=`translate3d(calc(100% + ${nx}px),0,0)`;
-  if(bt){bt.style.transition=tr+',opacity .15s';bt.style.transform=`translate3d(${Math.min(0,-(84+nx))}px,0,0)`;bt.style.opacity=Math.min(1,Math.max(0,(-nx-24)/40))}
-  clearTimeout(row._sw);if(x)row.classList.add('swp');else row._sw=setTimeout(()=>{if(!rc.style.transform)row.classList.remove('swp')},anim?380:0);
+  rx.style.transform=`translate3d(${w-r}px,0,0)`;
+  if(bt){
+    const lab=armed?0:r<=REV?r/2-REV/2:r-REV;
+    const jump=armed!==!!row._armed;row._armed=armed;
+    bt.style.transition=jump?`transform .32s ${EZ},opacity .15s`:(dur?`transform ${dur}ms ${SW_EASE},opacity .15s`:'opacity .15s');
+    bt.style.transform=`translate3d(${lab}px,0,0)`;bt.style.opacity=Math.min(1,Math.max(0,(r-18)/34));
+  }
+  clearTimeout(row._sw);if(x)row.classList.add('swp');else row._sw=setTimeout(()=>{if(!rc.style.transform)row.classList.remove('swp')},dur+20);
 }
 function closeOpen(except){if(openRow&&openRow!==except){setX(openRow,0,1);openRow=null}}
 function gStart(x,y,t){
@@ -969,23 +1013,26 @@ function gMove(x,y,ev){
     else{if(G.base)closeOpen();G=null;return}
   }
   if(ev.cancelable)ev.preventDefault();
-  let nx=G.base+dx;if(nx>0)nx/=4;
-  G.x=nx;setX(G.row,nx,0);
+  let nx=G.base+dx;if(nx>0)nx=nx/(1+nx/40);
+  G.x=nx;const t=performance.now();(G.vs||(G.vs=[])).push([t,nx]);while(G.vs.length>1&&t-G.vs[0][0]>90)G.vs.shift();
+  setX(G.row,nx,0);
 }
 function gEnd(){
   if(!G)return;clearTimeout(G.tm);const g=G;G=null;
   if(g.mode==='drag'){dragEnd();noClick=Date.now();return}
   if(g.mode==='swipe'){
-    noClick=Date.now();const w=g.row.offsetWidth;
-    if(-g.x>w*.55)swipeDelete(g.row);
-    else if(-g.x>REV*.5){setX(g.row,-REV,1);openRow=g.row}
-    else{setX(g.row,0,1);if(openRow===g.row)openRow=null}
+    noClick=Date.now();const w=g.row.offsetWidth,vs=g.vs||[];
+    const v=vs.length>1?(vs[vs.length-1][1]-vs[0][1])/Math.max(16,vs[vs.length-1][0]-vs[0][0]):0;  /* px/ms, 음수 = 왼쪽 */
+    if(-g.x>w*.5)swipeDelete(g.row);
+    else{const proj=g.x+v*140;
+      if(proj<-REV*.5){setX(g.row,-REV,Math.max(220,Math.min(420,Math.abs((g.x+REV)/(v||1)))));openRow=g.row}
+      else{setX(g.row,0,320);if(openRow===g.row)openRow=null}}
   }
 }
 function swipeDelete(row){
   if(openRow===row)openRow=null;
-  setX(row,-row.offsetWidth,1);
-  setTimeout(()=>removeEntry(row.dataset.id),180);
+  row._armed=false;setX(row,-row.offsetWidth,240);
+  setTimeout(()=>removeEntry(row.dataset.id),230);
 }
 LS.addEventListener('touchstart',e=>{lastTouch=Date.now();if(e.touches.length>1){gEnd();return}const t=e.touches[0];gStart(t.clientX,t.clientY,e.target)},{passive:true});
 LS.addEventListener('touchmove',e=>{const t=e.touches[0];gMove(t.clientX,t.clientY,e)},{passive:false});
@@ -1026,7 +1073,7 @@ function dragStart(){
   items.forEach(n=>{if(n!==row)n.style.transition='transform .42s '+EZ});
   const loop=()=>{if(!D)return;const top=SC.getBoundingClientRect().top+20,bot=$('#bar').getBoundingClientRect().top-10;
     let v=0;if(D.y<top+50)v=-Math.min(12,(top+50-D.y)/4);else if(D.y>bot-50)v=Math.min(12,(D.y-bot+50)/4);
-    if(v){const b=SC.scrollTop;SC.scrollTop+=v;if(SC.scrollTop!==b)dragLayout()}
+    if(v){const b=SC.scrollTop;ownScrollAt=performance.now();SC.scrollTop+=v;if(SC.scrollTop!==b)dragLayout()}
     D.raf=requestAnimationFrame(loop)};
   D.raf=requestAnimationFrame(loop);
 }
@@ -1179,7 +1226,7 @@ function liftOf(el){
 }
 let fTok=0;
 function focusInto(el,after){
-  const tok=++fTok,inSheet=!!el.closest('#dsh');
+  const tok=++fTok,inSheet=!!el.closest('#dsh'),wasKb=kbOn();
   const fin=()=>{if(tok!==fTok||!el.isConnected)return;el.focus({preventScroll:true});after&&after()};
   const go=()=>{
     if(tok!==fTok)return;
@@ -1188,7 +1235,7 @@ function focusInto(el,after){
       const dy=liftOf(el);
       if(dy>1){if(inSheet){const sc=sheetScr();animScroll(sc,sc.scrollTop+dy,300,fin)}else scrollToY(SC.scrollTop+dy,320,fin)}
       else fin();
-    },inSheet?380:0);
+    },inSheet&&!wasKb?380:0);
   };
   if(kbOn()){go();return}
   const k=$('#kbf');k.focus({preventScroll:true});
@@ -1205,6 +1252,7 @@ document.addEventListener('touchend',e=>{
 
   e.preventDefault();focusInto(i);
 },{passive:false,capture:true});
+let kboHold=0,panT=0;
 function fitVV(){
   if(!vv)return;
   const r=document.documentElement.style;
@@ -1212,7 +1260,11 @@ function fitVV(){
   const kb=innerHeight-vv.height>120;
   if(kb){kbH=Math.round(innerHeight-vv.height);try{localStorage.setItem('gb-kbh',kbH)}catch(e){}}
   const dg=$('#dg').style,vb=vv.offsetTop+vv.height;
-  dg.setProperty('--kbo',Math.max(0,Math.round(innerHeight-vb))+'px');dg.setProperty('--kbt',Math.max(0,Math.round(vv.offsetTop))+'px');
+  /* 키보드가 떠 있는 동안 추천 막대가 생겼다 사라져도 다이얼로그가 오르내리지 않게, 이번에 본 가장 큰 키보드 높이를 유지 */
+  const ov=Math.max(0,Math.round(innerHeight-vb));kboHold=!kb?0:(ov>kboHold||kboHold-ov>70)?ov:kboHold;
+  dg.setProperty('--kbo',kboHold+'px');dg.setProperty('--kbt',Math.max(0,Math.round(vv.offsetTop))+'px');
+  /* iOS가 화면 전체를 밀어 올렸으면(헤더가 잘림) 원위치 */
+  if(kb&&vv.offsetTop>1&&performance.now()-panT>300){panT=performance.now();requestAnimationFrame(()=>scrollTo(0,0))}
   if(document.documentElement.classList.contains('kb')!==kb){document.documentElement.classList.toggle('kb',kb);if(kb)keepSoon(document.activeElement,60);setTimeout(sheetEdge,400)}
 }
 if(vv){vv.addEventListener('resize',fitVV);vv.addEventListener('scroll',fitVV);fitVV()}
@@ -1237,23 +1289,49 @@ function sqobs(r){if(!sqro||!r.querySelectorAll)return;if(r.matches&&r.matches(S
 sqobs(document);
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)sqobs(n)}))).observe(document.body,{childList:true,subtree:true});
 
+/* ───────── 실행 즉시 보이기: 마지막으로 본 화면(달·카테고리·내역)을 기기에 저장해 두고 앱을 열자마자 그대로 그린 뒤,
+   서버 데이터가 오면 바뀐 부분만 맞춤. 저장된 화면이 없을 때(처음 실행)만 스켈레톤 표시 ───────── */
+let snapT=0;
+function snapSave(){if(!CLOUD)return;clearTimeout(snapT);snapT=setTimeout(()=>{try{localStorage.setItem('gb-snap',JSON.stringify({u:me.email||'',cur,months,cats,ent:entries}))}catch(e){}},400)}
+function bootFromSnap(){
+  let sn=null;try{sn=JSON.parse(localStorage.getItem('gb-snap')||'null')}catch(e){}
+  if(!sn||!sn.months||!sn.months.length){
+    document.documentElement.classList.add('sk');
+    LS.innerHTML=Array.from({length:6},()=>'<div class="skr"><i></i><i></i><i></i><i></i></div>').join('');
+    renderTabs();return;
+  }
+  me={email:sn.u||''};months=sn.months;cats=sn.cats&&sn.cats.length?sn.cats:cats;cur=sn.cur;entries=sn.ent||[];bootSnap={cur};loaded=true;
+  $('#rml').textContent=L().due;
+  setMode(mode,false);renderTabs();renderSum();renderList();first=true;
+}
 /* ───────── 시작 ───────── */
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.host)){
+  const hadCtl=!!navigator.serviceWorker.controller,bootAt=Date.now();let upd=false;
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl)return;if(Date.now()-bootAt<4000&&!edRow&&!dgClose)location.reload();else upd=true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&upd)location.reload()});
+}
 if(!CLOUD){S=localStore();start()}
 else{
+  bootFromSnap();
   try{
     S=await cloudStore();
     let started=false;
     S.auth.watch(u=>{
-      if(u){me=u;$('#lg').classList.add('hide');if(!started){started=true;start()}}
-      else{if(started){location.reload();return}$('#lg').classList.remove('hide');sqobs($('#lg'))}
+      /* 로그인 화면(비밀번호 칸)은 필요할 때만 문서에 넣고, 로그인되면 아예 제거 → 다른 입력칸에서 iOS 암호 자동완성 막대가 뜨지 않음 */
+      if(u){me=u;const l=$('#lg');if(l)l.remove();if(!started){started=true;start()}}
+      else{try{localStorage.removeItem('gb-snap')}catch(e){}if(started){location.reload();return}showLogin()}
     });
-    $('#lb').onclick=async()=>{
-      $('#lr').textContent='';
-      try{await S.auth.login($('#le').value.trim(),$('#lp').value)}
-      catch(e){$('#lr').textContent='이메일 또는 비밀번호를 확인하세요'}
-    };
-    $('#lp').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lb').click()});
+    function showLogin(){
+      if($('#lg'))return;
+      document.body.append($('#lgt').content.cloneNode(true));sqobs($('#lg'));
+      $('#lb').onclick=async()=>{
+        $('#lr').textContent='';
+        try{await S.auth.login($('#le').value.trim(),$('#lp').value)}
+        catch(e){$('#lr').textContent='이메일 또는 비밀번호를 확인하세요'}
+      };
+      $('#lp').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lb').click()});
+    }
   }catch(e){console.error(e);toast('서버에 연결하지 못했어요');}
 }
 </script>
