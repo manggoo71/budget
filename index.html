@@ -72,13 +72,15 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .psh{position:absolute;left:0;right:0;top:calc(var(--sat) + 10px);bottom:-40px;padding-bottom:40px;background:var(--bg);--r:16px;display:flex;flex-direction:column;transform:translate3d(0,calc(100% + 20px),0);transition:transform .52s var(--e);box-shadow:0 -2px 22px rgba(0,0,0,.10)}
 #ps.on .psh{transform:none}
 #ps.drag .psh,#ps.drag .psd{transition:none}
-.psn{flex:none;position:relative;display:flex;align-items:center;justify-content:space-between;height:58px;padding:0 6px;touch-action:none}
+.psn{position:absolute;top:0;left:0;right:0;z-index:2;background:var(--bg);display:flex;align-items:center;justify-content:space-between;height:58px;padding:0 6px;touch-action:none}
+#ps.kbx .psn{pointer-events:none}
+#ps.kbx .psn button{pointer-events:auto}
 .psn::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--ln);opacity:var(--nl,0)}
 .psn b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:17px;font-weight:800;pointer-events:none}
 .psn button{height:44px;padding:0 14px;font-size:17px;font-weight:600;color:var(--ac);transition:opacity .2s}
 .psn button:active{opacity:.45;transition-duration:.05s}
 .psn button.ok{font-weight:800}
-.pss{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px 12px calc(var(--kbp,0px) + 28px)}
+.pss{position:absolute;top:0;left:0;right:0;bottom:40px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:64px 12px calc(var(--kbp,0px) + 28px);scroll-padding-top:64px}
 .pss::-webkit-scrollbar{display:none}
 .psc{background:var(--cd);--r:22px;border-radius:var(--r);padding:12px 12px 4px}
 .padd{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:52px;margin-top:12px;--r:16px;border-radius:var(--r);background:var(--cd);color:var(--ac);font-size:16px;font-weight:700;transition:transform .55s var(--eb)}
@@ -890,26 +892,17 @@ let touching=0,ownScrollAt=0;
 document.addEventListener('touchstart',()=>touching=1,{passive:true,capture:true});
 document.addEventListener('touchend',()=>touching=0,{passive:true,capture:true});
 document.addEventListener('touchcancel',()=>touching=0,{passive:true,capture:true});
-/* 카테고리 시트: 지금 칸은 보이고, 바로 아래 칸이 안전선 위에 오도록 할 목록 스크롤 값 */
-function psTarget(el){
-  const sc=PSS(),ci=el.closest('.ci');if(!sc||!ci)return null;
-  const st=sc.scrollTop,max=sc.scrollHeight-sc.clientHeight,b=sc.getBoundingClientRect(),vo=vv?vv.offsetTop:0;
-  const ctr=n=>{const r=n.querySelector('.fr').getBoundingClientRect();return (r.top+r.bottom)/2-vo};
-  const S=panSafe();
-  let nx=ci.nextElementSibling;while(nx&&nx.classList.contains('gone'))nx=nx.nextElementSibling;
-  let pv=ci.previousElementSibling;while(pv&&pv.classList.contains('gone'))pv=pv.previousElementSibling;
-  const cr=ci.querySelector('.fr').getBoundingClientRect();
-  let dy=0;
-  if(nx)dy=ctr(nx)-S;else dy=ctr(ci)-S;                  /* 아래 칸(없으면 지금 칸)이 안전선 위로 */
-  const lo=(pv?pv.getBoundingClientRect().top:cr.top)-(b.top+6); /* 위 칸(없으면 지금 칸)은 가리지 않음 */
-  if(dy<0)dy=Math.max(dy,Math.min(0,lo));                 /* 내릴 필요는 없을 때 위 칸이 보이게만 */
-  return Math.max(0,Math.min(max,st+dy));
-}
+/* 카테고리 시트: 칸을 옮겨도 목록 위치는 그대로. 위쪽 막대 밑으로 숨은 칸에 포커스가 간 경우에만 그 칸이 보일 만큼 */
+const psNavB=()=>{const n=$('#psh .psn');return n?n.getBoundingClientRect().bottom:0};
+function psHidden(el){const r=el.getBoundingClientRect();return r.top<psNavB()+2||r.bottom>visBottom()-6}
+function psShowUnderBar(el){const sc=PSS();if(!sc)return;const r=el.getBoundingClientRect(),nb=psNavB();if(r.top<nb+2)animScroll(sc,Math.max(0,sc.scrollTop-(nb+8-r.top)),220)}
+/* 코드로 옮기는 포커스(엔터 '다음'·추가·삭제): 보이는 칸이면 화면을 전혀 움직이지 않고, 안 보이는 칸만 iOS 기본 동작에 맡김 */
+function psFocus(el){if(!el)return;if(psHidden(el))el.focus();else el.focus({preventScroll:true})}
 document.addEventListener('focusin',e=>{
   const i=e.target;if(!i.matches||!i.matches('input')||i.id==='kbf'||i.type==='checkbox')return;
   lastFocusAt=performance.now();
   if(touching)return;                                     /* 탭으로 옮긴 건 focusInto가 이미 자리를 잡음 */
-  if(i.closest('#psh')){const y=psTarget(i),sc=PSS();if(y!=null&&Math.abs(y-sc.scrollTop)>1)animScroll(sc,y,220);return}
+  if(i.closest('#psh')){requestAnimationFrame(()=>requestAnimationFrame(()=>{if(document.activeElement===i)psShowUnderBar(i)}));return}
   const sc=i.closest('#dsh')?sheetScr():LS.contains(i)?SC:null;if(!sc)return;
   /* 목록·다이얼로그: ∧∨로 옮겨도 스크롤은 그대로(iOS가 안쪽을 제멋대로 움직이면 되돌림) */
   const st=sc.scrollTop,t0=performance.now();
@@ -987,7 +980,7 @@ function editCats(){
     let done=false;
     const end=v=>{if(done)return;done=true;psEnd=null;
       const a=document.activeElement;if(a&&sh.contains(a))a.blur();
-      P.classList.remove('on','drag');sh.style.transform='';P.querySelector('.psd').style.opacity='';
+      P.classList.remove('on','drag','kbx');sh.style.transform='';P.querySelector('.psd').style.opacity='';
       document.body.classList.remove('sheet');$('#app').inert=false;
       setTimeout(()=>{if(!P.classList.contains('on'))sh.innerHTML=''},560);
       res(v)};
@@ -997,7 +990,7 @@ function editCats(){
     cl.addEventListener('input',e=>{const i=e.target.closest('[data-i]');if(!i)return;i.value=i.value.slice(0,3);const k=item(i);k.n=i.value;i.closest('.ci').querySelector('.dot').innerHTML=T(esc(k.n)||'—')});
     /* 칸에서 '다음'(엔터): 다음 칸으로, 마지막이면 키보드 닫기 */
     cl.addEventListener('keydown',e=>{const i=e.target.closest('[data-i]');if(!i||e.key!=='Enter')return;e.preventDefault();
-      const all=[...cl.querySelectorAll('.ci:not(.gone) [data-i]')],n=all[all.indexOf(i)+1];if(n)focusInto(n);else i.blur()});
+      const all=[...cl.querySelectorAll('.ci:not(.gone) [data-i]')],n=all[all.indexOf(i)+1];if(n)psFocus(n);else i.blur()});
     cl.addEventListener('click',e=>{
       const p=e.target.closest('[data-p]'),pc=e.target.closest('[data-pc]'),d=e.target.closest('[data-d]');
       if(p){const ci=p.closest('.ci');closeAll(ci);ci.classList.toggle('op');
@@ -1010,17 +1003,22 @@ function editCats(){
         const ae=document.activeElement;
         if(ae&&sh.contains(ae)&&ae.matches('input')){const all=[...cl.querySelectorAll('.ci')].filter(x=>x!==ci&&!x.classList.contains('gone')),idx=[...cl.querySelectorAll('.ci')].indexOf(ci);
           const tgt=all.filter(x=>[...cl.querySelectorAll('.ci')].indexOf(x)<idx).pop()||all[0];
-          if(tgt)tgt.querySelector('[data-i]').focus({preventScroll:true});else ae.blur()}
+          if(tgt)psFocus(tgt.querySelector('[data-i]'));else ae.blur()}
         ci.classList.add('gone');
         const h=ci.offsetHeight;ci.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:DUR,easing:EZ,fill:'forwards'}).onfinish=()=>ci.remove()}
     });
     /* 입력 중에 삭제·추가·색 고르기를 눌러도 커서(키보드)가 내려가지 않게: 버튼이 포커스를 가져가지 않도록 */
-    sh.addEventListener('mousedown',e=>{const a=document.activeElement;if(e.target.closest('[data-d],[data-add],[data-p],[data-pc]')&&a&&a.matches('input')&&sh.contains(a))e.preventDefault()});
+    /* 입력 중(키보드가 떠 있을 때)에는 위쪽 막대가 터치를 막지 않음: iOS는 '가려진 칸'을 ∧ 이동 대상에서 빼 버리기 때문.
+       대신 막대 영역(버튼 제외)을 누른 건 아래 목록에 전달하지 않음 */
+    const kbx=()=>{const a=document.activeElement;P.classList.toggle('kbx',!!(a&&a.matches&&a.matches('input')&&sh.contains(a)))};
+    sh.addEventListener('focusin',kbx);sh.addEventListener('focusout',()=>setTimeout(kbx,0));
+    sh.addEventListener('click',e=>{if(P.classList.contains('kbx')&&!e.target.closest('.psn')&&e.clientY<psNavB()){e.preventDefault();e.stopPropagation()}},true);
+    sh.addEventListener('mousedown',e=>{if(P.classList.contains('kbx')&&!e.target.closest('.psn button')&&e.clientY<psNavB()){e.preventDefault();return}const a=document.activeElement;if(e.target.closest('[data-d],[data-add],[data-p],[data-pc]')&&a&&a.matches('input')&&sh.contains(a))e.preventDefault()});
     sh.querySelector('[data-add]').onclick=()=>{
       const k={id:uid(),n:'',c:PAL[list.length%PAL.length]};list.push(k);
       cl.insertAdjacentHTML('beforeend',rowH(k));const ci=cl.lastElementChild;sqobs(ci);
       const h=ci.offsetHeight;ci.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:DUR,easing:EZ});
-      requestAnimationFrame(()=>focusInto(ci.querySelector('[data-i]')));
+      requestAnimationFrame(()=>{const i=ci.querySelector('[data-i]');if(kbOn())psFocus(i);else focusInto(i)});
     };
     sh.querySelector('[data-x]').onclick=()=>end(null);
     sh.querySelector('[data-o]').onclick=async()=>{
@@ -1436,7 +1434,6 @@ function liftOf(el){
   const r=(el.closest('.ci')||el.closest('.fr')||el).getBoundingClientRect();let dy=r.bottom-(visBottom()-(el.closest('#psh')?20:14));
   /* 사용 내역 칸은 안전선 위에 둠 → 키보드 ∧∨로 내역↔금액을 오가도 iOS가 화면을 밀지 않음 */
   if(LS.contains(el)){const ir=el.getBoundingClientRect(),c=(ir.top+ir.bottom)/2-(vv?vv.offsetTop:0);dy=Math.max(dy,c-panSafe())}
-  if(el.closest('#psh')){const y=psTarget(el);if(y!=null)return y-PSS().scrollTop}
   if(!el.closest('#dsh,#psh')&&edRow){const st=SC.getBoundingClientRect().top,rc=edRow.querySelector('.rc'),ef=edRow.querySelector('.ef');
     /* 펼친 줄의 맨 윗줄(기존 항목은 요약 줄, 새 항목은 내역·금액 줄)은 헤더 밑으로 숨기지 않음 */
     if(rc&&rc.offsetHeight)dy=Math.min(dy,rc.getBoundingClientRect().top-st);else if(ef)dy=Math.min(dy,ef.getBoundingClientRect().top-(st+8))}
@@ -1454,7 +1451,7 @@ function focusInto(el,after){
     setTimeout(()=>{
       if(tok!==fTok)return;
       const dy=liftOf(el);
-      if(inPs&&Math.abs(dy)>1){const sc=PSS();animScroll(sc,Math.max(0,Math.min(sc.scrollHeight-sc.clientHeight,sc.scrollTop+dy)),300,fin)}
+      if(inPs){if(dy>1){const sc=PSS();animScroll(sc,Math.min(sc.scrollHeight-sc.clientHeight,sc.scrollTop+dy),300,fin)}else fin()}
       else if(dy>1){if(inSheet){const sc=sheetScr();animScroll(sc,Math.min(sc.scrollHeight-sc.clientHeight,sc.scrollTop+dy),300,fin)}else scrollToY(SC.scrollTop+dy,320,fin)}
       else fin();
     },inSheet&&!wasKb?380:0);
@@ -1470,7 +1467,7 @@ document.addEventListener('touchend',e=>{
   const i=e.target.closest&&e.target.closest('input');
   if(!i||i.id==='kbf'||document.activeElement===i)return;
   const inSheet=!!i.closest('#dsh,#psh');if(!inSheet&&!LS.contains(i))return;
-  const dy=liftOf(i);
+  if(i.closest('#psh')&&e.changedTouches[0].clientY<psNavB()){e.preventDefault();return}
 
   e.preventDefault();focusInto(i);
 },{passive:false,capture:true});
@@ -1505,8 +1502,8 @@ function fitVV(){
   /* 키보드가 떠 있는 동안 추천 막대가 생겼다 사라져도 다이얼로그가 오르내리지 않게, 이번에 본 가장 큰 키보드 높이를 유지 */
   const ov=Math.max(0,Math.round(innerHeight-vv.height));kboHold=!kb?0:(ov>kboHold||kboHold-ov>70)?ov:kboHold;
   dg.setProperty('--kbo',kboHold+'px');
-  /* 카테고리 시트 아래 여백: 키보드가 떠 있으면 맨 아래 칸까지 안전선 위로 올릴 수 있을 만큼. 시트가 열려 있는 동안은 줄이지 않음(키보드가 내려가도 목록이 움직이지 않게) */
-  {const P=$('#ps'),k=kb?Math.max(Math.round(innerHeight-vv.height),Math.round(innerHeight-panSafe()-60)):0;if(k>(P._kbp||0)||!P.classList.contains('on')){P._kbp=k;P.style.setProperty('--kbp',k+'px')}}
+  /* 카테고리 시트 아래 여백 = 키보드 높이. 시트가 열려 있는 동안은 줄이지 않음(키보드가 내려가도 목록이 움직이지 않게) */
+  {const P=$('#ps'),k=kb?Math.round(innerHeight-vv.height):0;if(k>(P._kbp||0)||!P.classList.contains('on')){P._kbp=k;P.style.setProperty('--kbp',k+'px')}}
   vvSync();vvWatch(700);if(!kb)vvSettle();
   if(document.documentElement.classList.contains('kb')!==kb){document.documentElement.classList.toggle('kb',kb);if(kb)keepSoon(document.activeElement,60);setTimeout(sheetEdge,400)}
 }
