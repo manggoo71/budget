@@ -59,8 +59,7 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 #in{min-height:calc(100% + 1px);display:flow-root}  /* 첫 줄 여백이 밖으로 새지 않게 → 짧은 목록은 스크롤 범위 1px(바운스만) */
 /* 목록 위·아래 흐림: 스크롤 영역에 마스크를 씌우지 않고 배경색 그라데이션 덮개를 올림(투명도만 바뀌어 매 프레임 다시 그리지 않음) */
 #ft,#fbm{position:absolute;left:0;right:0;pointer-events:none}
-#ft{z-index:2;height:22px;background:linear-gradient(var(--bg),color-mix(in srgb,var(--bg) 0%,transparent));opacity:0;transition:opacity .25s;will-change:opacity}
-#ft.on{opacity:1}
+#ft{top:100%;height:24px;background:linear-gradient(var(--bg),color-mix(in srgb,var(--bg) 0%,transparent));opacity:0;will-change:opacity}
 #fbm{z-index:3;bottom:0;background:linear-gradient(color-mix(in srgb,var(--bg) 0%,transparent) 0,var(--bg) 34px)}
 #sc::-webkit-scrollbar{display:none}
 #sp{height:0}
@@ -70,8 +69,8 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 #ls:empty{display:none}
 .emp{text-align:center;color:var(--mu);font-weight:600;padding:40px 0;font-size:15px}
 .row{position:relative;overflow:hidden;background:var(--cd);touch-action:pan-y;transition:transform .3s var(--e)}
-.rc::before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:var(--ln);pointer-events:none}
-#ls>.row:first-child .rc::before,.dv+.row .rc::before,.row.drg .rc::before,.row.drg+.row .rc::before,.row.drp .rc::before,.row.drp+.row .rc::before{display:none}
+.rc::before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:var(--ln);pointer-events:none;transition:opacity .16s linear}
+.row.ns .rc::before{opacity:0}
 .rm{position:relative;z-index:1;will-change:transform}
 .rc{position:relative;display:flex;align-items:center;gap:10px;height:56px;padding:0 16px 0 12px;background:var(--cd);transition:background-color .2s,scale .25s var(--e)}
 .row:not(.drg) .rc{transition:background-color .25s,scale .6s var(--eb)}
@@ -79,7 +78,8 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .rc .chip:active{transform:scale(.88);transition-duration:.12s}
 .row:not(.drg):not(.swp) .rc:active:not(:has(.chip:active)){scale:.975;transition-duration:.12s;transition-delay:.09s}  /* 가로로 밀기 시작하는 순간엔 눌림 효과가 끼어들지 않게 살짝 늦춤(iOS 목록처럼) */
 .row.swp .rc{scale:1;transition:scale .18s var(--e)}
-.rx{position:absolute;left:100%;top:0;width:100%;height:56px;background:var(--dg);overflow:hidden}
+.rx{position:absolute;left:100%;top:0;width:100%;height:56px;background:var(--dg);overflow:hidden;visibility:hidden}
+.row.swp .rx{visibility:visible}  /* 밀지 않을 땐 빨간 영역을 아예 그리지 않음(펼침·접힘 중 가장자리 붉은 선 방지) */
 .rxb{position:absolute;left:0;top:0;width:84px;height:56px;color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center}
 .row.drg,.row.drp{z-index:5}
 .row.drg{box-shadow:0 14px 34px var(--sh);transition:box-shadow .35s var(--e)}
@@ -100,7 +100,9 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .row{contain:layout style}
 /* 접히는 동안 편집 칸은 그대로 보이고, 아래 줄·덮개가 그 위로 덮으며 올라감 */
 .row.cls{overflow:visible}
-.row.cls .edi{overflow:visible;background:var(--cd);transition:opacity .36s var(--e)}
+.row.cls .edi{overflow:visible;opacity:1;transition:none}
+.row.cls::before{content:"";position:absolute;left:0;right:0;top:56px;height:var(--eh,0px);background:var(--cd)}
+.row.cls .edi>.ef{opacity:0;transition:opacity .24s var(--e),transform .3s var(--e)}  /* 닫힐 때 흰 카드 배경은 그대로, 안의 내용만 사라짐 → 아래 둥근 모서리 안이 비어 보이지 않음 */
 #ls.anim{overflow:visible;--h:calc(100% + 4000px)!important}
 #in{position:relative}
 #lcov{position:absolute;display:none;z-index:6;background:var(--bg);pointer-events:none;will-change:transform}
@@ -317,6 +319,7 @@ html.sk #cnt{opacity:0}
     <button id="mcur"><span class="t" id="mlb"></span></button>
     <button class="nv" id="mnext" aria-label="다음 달"></button>
   </div>
+  <div id="ft" aria-hidden="true"></div>
 </header>
 <div id="sc"><div id="in">
   <div class="gt"><span class="t">사용 내역</span><span class="t" id="cnt"></span></div>
@@ -325,7 +328,7 @@ html.sk #cnt{opacity:0}
   <div id="cv" class="hide"></div>
   <div id="sp"></div>
 </div></div>
-<div id="ft" aria-hidden="true"></div><div id="fbm" aria-hidden="true"></div>
+<div id="fbm" aria-hidden="true"></div>
 <div id="bar">
   <div class="bsh"></div><div class="bbg"></div>
   <div id="ud"><span class="t">삭제했어요</span><button id="udb"><span class="t">되돌리기</span></button></div>
@@ -596,6 +599,13 @@ function renderList(){
   if(flip&&!flipAnims.length&&!SC._run){flipRun(()=>{reconcile(want,gone,'pin',have);return SC.scrollTop});return}
   reconcile(want,gone,first?'now':'height',have);
 }
+/* 줄 위 구분선: 화면에 보이는 순서 기준으로 첫 줄·정산 구분선 바로 아래·들어 올린 줄과 그 바로 아래 줄은 숨김(빠른 페이드) */
+function sepSync(order,lifted){
+  order=order||[...LS.children].filter(n=>!n.classList.contains('out'));
+  if(lifted===undefined)lifted=D?D.row:null;
+  order.forEach((n,i)=>{if(!n.classList.contains('row'))return;const p=order[i-1];
+    n.classList.toggle('ns',!p||p.classList.contains('dv')||n===lifted||p===lifted)});
+}
 function reconcile(want,gone,how,have){
   if(how==='pin'){
     const at=gone.map(n=>[n,n.offsetTop,n.offsetLeft,n.offsetWidth]);
@@ -622,7 +632,7 @@ function reconcile(want,gone,how,have){
   const nr=LS.querySelector('.row.new');if(nr&&nr!==LS.lastElementChild)LS.appendChild(nr);
   if(how!=='now')added.forEach(n=>{if(noExp.has(n.dataset.id))noExp.delete(n.dataset.id);else if(how==='pin')n.animate([{opacity:0},{opacity:1}],{duration:300,easing:'cubic-bezier(.2,.7,.3,1)'});else expand(n)});
   $('#emp').classList.toggle('hide',!loaded||!!entries.length||!!nr||mode==='cat');
-  sqobs(LS);
+  sqobs(LS);sepSync();
   renderCats();
 }
 let mode=localStorage.getItem('gb-view')==='cat'?'cat':'all';const fold=new Set();
@@ -740,6 +750,7 @@ function flipRun(mutate){
   return T2;
 }
 function closeLayout(row){
+  {const e=row.querySelector('.edi');if(e)row.style.setProperty('--eh',e.offsetHeight+'px')}
   row.classList.add('cls');row.classList.remove('o');
   clearTimeout(row._ct);
   row._ct=setTimeout(()=>{
@@ -899,7 +910,7 @@ function sheet(html,setup){
   return new Promise(res=>{
     const g=$('#dg'),sh=$('#dsh');
     if(dgClose)dgClose(null);
-    sh.innerHTML=html;sqobs(sh);sh.scrollTop=0;g.classList.toggle('kbd',!!sh.querySelector('input'));sh.classList.toggle('fx',!!sh.querySelector('.scr'));sh.style.maxHeight='';requestAnimationFrame(sheetEdge);
+    sh.innerHTML=html;sqobs(sh);sh.scrollTop=0;if(sheetRO){sheetRO.disconnect();const sc=sh.querySelector('.scr');if(sc){sheetRO.observe(sc);if(sc.firstElementChild)sheetRO.observe(sc.firstElementChild)}}g.classList.toggle('kbd',!!sh.querySelector('input'));sh.classList.toggle('fx',!!sh.querySelector('.scr'));sh.style.maxHeight='';requestAnimationFrame(sheetEdge);
     let done=false;
     const end=v=>{if(done)return;done=true;dgClose=null;g.classList.remove('on');['header','#sc','#bar'].forEach(q=>{const n=$(q);if(n)n.inert=false});const a=document.activeElement;if(a&&sh.contains(a))a.blur();res(v)};
     dgClose=end;
@@ -946,7 +957,7 @@ function editCats(){
         const h=ci.offsetHeight;ci.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:DUR,easing:EZ,fill:'forwards'}).onfinish=()=>{ci.remove();sheetEdge()}}
     });
     /* 입력 중에 삭제·추가를 눌러도 커서(키보드)가 내려가지 않게: 버튼이 포커스를 가져가지 않도록 */
-    sh.addEventListener('mousedown',e=>{const a=document.activeElement;if(e.target.closest('[data-d],[data-add]')&&a&&a.matches('input')&&sh.contains(a))e.preventDefault()});
+    sh.addEventListener('mousedown',e=>{const a=document.activeElement;if(e.target.closest('[data-d],[data-add],[data-p],[data-pc]')&&a&&a.matches('input')&&sh.contains(a))e.preventDefault()});  /* 색 고르기 열고 닫을 때도 키보드 유지 */
     sh.querySelector('[data-add]').onclick=()=>{
       const k={id:uid(),n:'',c:PAL[0]};list.push(k);
       cl.insertAdjacentHTML('beforeend',rowH(k));const ci=cl.lastElementChild;sqobs(ci);
@@ -1197,7 +1208,7 @@ function dragStart(){
   for(let i=from-1;i>=0;i--)if(items[i].classList.contains('dv')){lo=i+1;break}
   for(let i=from+1;i<items.length;i++)if(items[i].classList.contains('dv')){hi=i-1;break}
   D={row,items,from,to:from,lo,hi,tops:items.map(n=>n.offsetTop),hs:items.map(n=>n.offsetHeight),y0:G.y0,y:G.y0,st0:SC.scrollTop,raf:0};
-  row.classList.remove('drp');row.classList.add('drg');SC.style.overflowY='hidden';
+  row.classList.remove('drp');row.classList.add('drg');SC.style.overflowY='hidden';D.sto=-1;sepSync(items,row);
   if(navigator.vibrate)navigator.vibrate(8);
   items.forEach(n=>{if(n!==row)n.style.transition='transform .42s '+EZ});
   const loop=()=>{if(!D)return;const top=SC.getBoundingClientRect().top+20,bot=$('#bar').getBoundingClientRect().top-10;
@@ -1217,6 +1228,7 @@ function dragLayout(){
   for(let i=from-1;i>=lo;i--)if(c<tops[i]+hs[i]/2+1)to=i;
   for(let i=from+1;i<=hi;i++)if(c>tops[i]+hs[i]/2-1)to=i;
   D.to=to;
+  if(D.sto!==to){D.sto=to;const o=items.slice();o.splice(from,1);o.splice(to,0,row);sepSync(o,row)}
   items.forEach((el,i)=>{if(i===from)return;let s=0;
     if(to>from&&i>from&&i<=to)s=-hs[from];if(to<from&&i>=to&&i<from)s=hs[from];
     el.style.transform=s?`translate3d(0,${s}px,0)`:''});
@@ -1243,7 +1255,8 @@ function dragEnd(){
       S.updEntry(cur,row.dataset.id,{o:no});
     }
     if(pend)renderList();
-    requestAnimationFrame(()=>{items.forEach(n=>n.style.transition='');setTimeout(()=>row.classList.remove('drp'),400)});
+    row.classList.remove('drp');sepSync([...LS.children].filter(n=>!n.classList.contains('out')),null);
+    requestAnimationFrame(()=>items.forEach(n=>n.style.transition=''));
   },430);
 }
 
@@ -1329,7 +1342,9 @@ $('#ti').onclick=appMenu;
 SC.addEventListener('click',e=>{if(!edRow||Date.now()-noClick<350)return;if(e.target.closest('.row,.dv,#cv,#dp,#cp'))return;closeEditor()});
 $('header').addEventListener('click',e=>{if(edRow&&!e.target.closest('button'))closeEditor()});
 const FT=$('#ft');
-SC.addEventListener('scroll',()=>{const d=SC.scrollTop>2&&SC.scrollHeight-SC.clientHeight>24;if(d!==SC._d){SC._d=d;SC.classList.toggle('scd',d);FT.classList.toggle('on',d)}if(openRow&&!G)closeOpen();if(popFor)hidePop()},{passive:true});
+/* 위쪽 흐림: 목록이 밀려 올라가는 만큼(처음 24px 동안) 서서히 진해짐. 짧은 목록(바운스만)에서는 안 생김 */
+function ftSync(){const st=SC.scrollTop,o=SC.scrollHeight-SC.clientHeight>24?Math.min(1,Math.max(0,(st-1)/24)):0;if(o!==SC._fo){SC._fo=o;FT.style.opacity=o}}
+SC.addEventListener('scroll',()=>{ftSync();if(openRow&&!G)closeOpen();if(popFor)hidePop()},{passive:true});
 
 /* ───────── 화면 맞춤: 키보드·안전 영역 ───────── */
 const kbOn=()=>document.documentElement.classList.contains('kb');
@@ -1345,7 +1360,10 @@ function fitSheetOld(){
   sh.style.maxHeight=Math.max(180,Math.round(vb-top-12))+'px';
   setTimeout(sheetEdge,340);
 }
-function sheetEdge(){const sc=$('#dsh').querySelector('.scr');if(!sc)return;sc.style.setProperty('--ft',sc.scrollTop>2?0:1);sc.style.setProperty('--fbt',sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2?1:0)}
+/* 다이얼로그 안쪽 위·아래 흐림: 스크롤 위치와 내용 크기에 맞춰 연속으로(넘치기 시작하면 서서히 생김) */
+function sheetEdge(){const sc=$('#dsh').querySelector('.scr');if(!sc)return;const st=sc.scrollTop,rest=sc.scrollHeight-sc.clientHeight-st;
+  sc.style.setProperty('--ft',1-Math.min(1,Math.max(0,st/28)));sc.style.setProperty('--fbt',1-Math.min(1,Math.max(0,rest/28)))}
+const sheetRO=window.ResizeObserver?new ResizeObserver(()=>sheetEdge()):null;
 $('#dsh').addEventListener('scroll',sheetEdge,{passive:true,capture:true});
 /* 칸이 키보드에 가려질 자리면: 키보드가 없을 땐 화면 위쪽의 보이지 않는 칸으로 키보드를 먼저 올리고(iOS가 앱 전체를 밀지 않게),
    목록·다이얼로그를 칸이 보이도록 옮긴 뒤 커서를 넘긴다 */
@@ -1404,7 +1422,7 @@ function fitVV(){
 if(vv){vv.addEventListener('resize',fitVV);vv.addEventListener('scroll',fitVV);fitVV()}
 /* iOS가 입력칸을 보이려고 문서 자체를 밀어 올리면 바로 원위치(스크롤은 목록·다이얼로그 안에서만) */
 addEventListener('scroll',()=>{if(!kbOn()&&(scrollY||scrollX))scrollTo(0,0);vvSync()},{passive:true});
-function syncPb(){const b=$('#bar'),f=b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0);SC.style.setProperty('--pb',(f+24)+'px');$('#fbm').style.height=(f+30)+'px';$('#ft').style.top=SC.offsetTop+'px'}
+function syncPb(){const b=$('#bar'),f=b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0);SC.style.setProperty('--pb',(f+24)+'px');$('#fbm').style.height=(f+30)+'px';ftSync()}
 addEventListener('resize',syncPb);
 if(window.ResizeObserver)new ResizeObserver(syncPb).observe($('#bar'));syncPb();
 setTimeout(()=>{try{const p=document.createElement('div');p.style.cssText='position:fixed;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom)';document.body.appendChild(p);const cs=getComputedStyle(p),t=parseFloat(cs.top)||0,b=parseFloat(cs.bottom)||0;p.remove();if(b>0)localStorage.setItem('gsa',JSON.stringify({t,b}))}catch(e){}},800);
