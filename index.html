@@ -80,6 +80,7 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .psn button{height:44px;padding:0 14px;font-size:17px;font-weight:600;color:var(--ac);transition:opacity .2s}
 .psn button:active{opacity:.45;transition-duration:.05s}
 .psn button.ok{font-weight:800}
+.psn button:disabled{opacity:.3;transition:opacity .25s}
 .pss{position:absolute;top:0;left:0;right:0;bottom:40px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:64px 12px calc(var(--kbp,0px) + 28px);scroll-padding-top:64px}
 .pss::-webkit-scrollbar{display:none}
 .psc{background:var(--cd);--r:22px;border-radius:var(--r);padding:12px 12px 4px}
@@ -300,13 +301,18 @@ html.sk #cnt{opacity:0}
 .mn button.red{color:var(--dg)}
 .mn button.add{color:var(--ac);font-weight:700}
 .mn button:active{opacity:.7}
-.cl .ci{overflow:hidden}
+.cl .ci{overflow:hidden;position:relative;background:var(--cd);-webkit-touch-callout:none}
+.cl.drag .ci{transition:transform .42s var(--e)}
+.cl .ci.drg{z-index:5;transition:box-shadow .35s var(--e);box-shadow:0 10px 26px var(--sh);border-radius:14px}
+.cl .ci.drg .cir{scale:1.02;transition:scale .5s var(--eb)}
+.cl .ci.drp{z-index:5;transition:transform .42s var(--e),box-shadow .4s}
+.cl.nt .cpk{transition:none}
 .cl .cir{display:flex;align-items:center;gap:8px;padding-bottom:8px}
 .cl .ci .fr{margin:0;flex:1}
 .cl .dot{flex:none;width:62px;height:50px;--r:14px;border-radius:var(--r);background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:background-color .3s,color .3s,transform .55s var(--eb),box-shadow .3s}
 .cl .dot:active{transform:scale(.94);transition-duration:.12s}
 .cl .ci.op .dot{background:var(--c);color:#fff}
-.cl .x{flex:none;width:40px;height:50px;color:var(--dg);display:flex;align-items:center;justify-content:center;transition:transform .55s var(--eb)}
+.cl .x{flex:none;width:40px;height:50px;color:var(--mu);display:flex;align-items:center;justify-content:center;transition:transform .55s var(--eb)}
 .cl .x:active{transform:scale(.88);transition-duration:.12s}
 .cpk{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--d) var(--e)}
 .ci.op .cpk{grid-template-rows:1fr}
@@ -892,7 +898,7 @@ document.addEventListener('focusout',e=>{const i=e.target;if(i._ph0===undefined)
    - 사용 내역 편집: 내역·금액 칸이 한 줄에 있어서, 칸을 누를 때 그 줄을 안전한 높이에 두면 ∧∨로 오가도 화면이 전혀 움직이지 않음
    - 카테고리 시트: 칸을 옮길 때마다 다음 칸까지 안전한 높이 안에 들어오도록 목록만 부드럽게 맞춤(앱 전체는 그대로)
    - 키보드를 내려도 스크롤 위치는 그대로 */
-let touching=0,ownScrollAt=0;
+let touching=0,ownScrollAt=0,psNoTap=0;
 document.addEventListener('touchstart',()=>touching=1,{passive:true,capture:true});
 document.addEventListener('touchend',()=>touching=0,{passive:true,capture:true});
 document.addEventListener('touchcancel',()=>touching=0,{passive:true,capture:true});
@@ -966,6 +972,7 @@ const PSS=()=>$('#psh .pss');
 function editCats(){
   if(psEnd)return Promise.resolve(null);
   let list=cats.map(k=>({...k}));
+  const sig=l=>JSON.stringify(l.filter(k=>k.n.trim()).map(k=>[k.id,k.n.trim(),k.c])),sig0=sig(list);
   const rowH=k=>`<div class="ci" data-id="${k.id}"><div class="cir"><button class="dot" data-p style="--c:${k.c}">${T(esc(k.n)||'—')}</button><label class="fr"><input data-i name="gb-search-c" value="${esc(k.n)}" maxlength="3" placeholder="카테고리" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"></label><button class="x" data-d aria-label="삭제">${ICO.x}</button></div>
     <div class="cpk"><div><div class="pal">${PAL.map(c=>`<button style="--c:${c}" class="${c===k.c?'on':''}" data-pc="${c}" aria-label="색"></button>`).join('')}</div></div></div></div>`;
   const P=$('#ps'),sh=$('#psh');
@@ -989,9 +996,11 @@ function editCats(){
       setTimeout(()=>{if(!P.classList.contains('on'))sh.innerHTML=''},560);
       res(v)};
     psEnd=end;
+    /* 바뀐 게 있을 때만 저장 활성화 */
+    const okB=sh.querySelector('[data-o]'),dirty=()=>{okB.disabled=sig(list)===sig0};dirty();
     const item=el=>list.find(k=>k.id===el.closest('.ci').dataset.id);
     const closeAll=except=>cl.querySelectorAll('.ci.op').forEach(c=>{if(c!==except)c.classList.remove('op')});
-    cl.addEventListener('input',e=>{const i=e.target.closest('[data-i]');if(!i)return;i.value=i.value.slice(0,3);const k=item(i);k.n=i.value;i.closest('.ci').querySelector('.dot').innerHTML=T(esc(k.n)||'—')});
+    cl.addEventListener('input',e=>{const i=e.target.closest('[data-i]');if(!i)return;i.value=i.value.slice(0,3);const k=item(i);k.n=i.value;i.closest('.ci').querySelector('.dot').innerHTML=T(esc(k.n)||'—');dirty()});
     /* 칸에서 '다음'(엔터): 다음 칸으로, 마지막이면 키보드 닫기 */
     cl.addEventListener('keydown',e=>{const i=e.target.closest('[data-i]');if(!i||e.key!=='Enter')return;e.preventDefault();
       const all=[...cl.querySelectorAll('.ci:not(.gone) [data-i]')],n=all[all.indexOf(i)+1];if(n)psFocus(n);else i.blur()});
@@ -1002,8 +1011,8 @@ function editCats(){
           const dy=r.bottom+ph-(visBottom()-16);if(dy>0)animScroll(sc,sc.scrollTop+dy,DUR)}
         return}
       if(pc){const ci=pc.closest('.ci'),k=item(pc);k.c=pc.dataset.pc;ci.querySelector('.dot').style.setProperty('--c',k.c);
-        ci.querySelectorAll('[data-pc]').forEach(x=>x.classList.toggle('on',x===pc));setTimeout(()=>ci.classList.remove('op'),220);return}
-      if(d){const ci=d.closest('.ci'),k=item(d);list=list.filter(x=>x!==k);
+        ci.querySelectorAll('[data-pc]').forEach(x=>x.classList.toggle('on',x===pc));dirty();setTimeout(()=>ci.classList.remove('op'),220);return}
+      if(d){if(cl.classList.contains('drag'))return;const ci=d.closest('.ci'),k=item(d);list=list.filter(x=>x!==k);dirty();
         const ae=document.activeElement;
         if(ae&&sh.contains(ae)&&ae.matches('input')){const all=[...cl.querySelectorAll('.ci')].filter(x=>x!==ci&&!x.classList.contains('gone')),idx=[...cl.querySelectorAll('.ci')].indexOf(ci);
           const tgt=all.filter(x=>[...cl.querySelectorAll('.ci')].indexOf(x)<idx).pop()||all[0];
@@ -1025,11 +1034,64 @@ function editCats(){
       requestAnimationFrame(()=>{const i=ci.querySelector('[data-i]');if(kbOn())psFocus(i);else focusInto(i)});
     };
     sh.querySelector('[data-x]').onclick=()=>end(null);
-    sh.querySelector('[data-o]').onclick=async()=>{
+    sh.querySelector('[data-o]').onclick=async()=>{if(okB.disabled)return;
       const out=list.filter(k=>k.n.trim()).map(k=>({...k,n:k.n.trim().slice(0,3)}));
       if(!out.length){toast('카테고리를 하나 이상 남겨 주세요');return}
       cats=out;S.setCats(out);end(true);renderList();
     };
+    /* 길게 눌러 순서 바꾸기(사용 내역 목록과 같은 방식): 0.38초 누르면 줄이 떠오르고, 끌면 다른 줄이 비켜남. 위·아래 끝에선 자동 스크롤 */
+    let L=null;
+    const hap=()=>{const a=document.activeElement;haptic();if(a&&a!==document.activeElement&&a.matches&&a.matches('input')&&sh.contains(a))a.focus({preventScroll:true})};
+    const lpCancel=()=>{if(L&&!L.on){clearTimeout(L.tm);L=null}};
+    cl.addEventListener('touchstart',e=>{
+      if(e.touches.length>1){lpCancel();return}
+      const ci=e.target.closest('.ci');if(!ci||ci.classList.contains('gone')||cl.querySelector('.gone')||e.target===document.activeElement||e.target.closest('.cpk'))return;
+      const t=e.touches[0];L={ci,x0:t.clientX,y0:t.clientY,y:t.clientY,on:false,tm:setTimeout(()=>lpStart(),380)};
+    },{passive:true});
+    function lpStart(){
+      if(!L)return;L.on=true;psNoTap=Infinity;
+      if(cl.querySelector('.ci.op')){cl.classList.add('nt');closeAll(null);cl.offsetHeight;cl.classList.remove('nt')}
+      const items=[...cl.querySelectorAll('.ci')],from=items.indexOf(L.ci);
+      Object.assign(L,{items,from,to:from,tops:items.map(n=>n.offsetTop),hs:items.map(n=>n.offsetHeight),st0:sc.scrollTop});
+      sc.style.overflowY='hidden';cl.classList.add('drag');L.ci.classList.add('drg');hap();
+      const loop=()=>{if(!L||!L.on)return;const top=psNavB()+10,bot=visBottom()-10;
+        let v=0;if(L.y<top+44)v=-Math.min(10,(top+44-L.y)/4);else if(L.y>bot-44)v=Math.min(10,(L.y-bot+44)/4);
+        if(v){const b=sc.scrollTop;sc.scrollTop+=v;if(sc.scrollTop!==b)lpLayout()}
+        L.raf=requestAnimationFrame(loop)};
+      L.raf=requestAnimationFrame(loop);
+    }
+    function lpLayout(){
+      const {items,from,tops,hs,ci}=L,n=items.length-1;
+      const dy=L.y-L.y0+(sc.scrollTop-L.st0),mn=tops[0]-tops[from],mx=tops[n]+hs[n]-hs[from]-tops[from];
+      const cdy=dy<mn?mn-Math.min(24,(mn-dy)/3):dy>mx?mx+Math.min(24,(dy-mx)/3):dy;
+      ci.style.transform=`translate3d(0,${cdy}px,0)`;
+      const c=tops[from]+Math.max(mn,Math.min(mx,cdy))+hs[from]/2;let to=from;
+      for(let i=from-1;i>=0;i--)if(c<tops[i]+hs[i]/2+1)to=i;
+      for(let i=from+1;i<=n;i++)if(c>tops[i]+hs[i]/2-1)to=i;
+      if(to!==L.to){L.to=to;hap()}
+      items.forEach((el,i)=>{if(i===from)return;let s=0;
+        if(to>from&&i>from&&i<=to)s=-hs[from];if(to<from&&i>=to&&i<from)s=hs[from];
+        el.style.transform=s?`translate3d(0,${s}px,0)`:''});
+    }
+    cl.addEventListener('touchmove',e=>{if(!L)return;const t=e.touches[0];
+      if(!L.on){if(Math.abs(t.clientX-L.x0)>8||Math.abs(t.clientY-L.y0)>8)lpCancel();return}
+      if(e.cancelable)e.preventDefault();L.y=t.clientY;lpLayout()},{passive:false});
+    const lpEnd=()=>{if(!L)return;if(!L.on){lpCancel();return}
+      cancelAnimationFrame(L.raf);psNoTap=Date.now()+400;
+      const {ci,items,from,to,tops,hs}=L;L=null;
+      const off=to>from?tops[to]+hs[to]-tops[from]-hs[from]:to<from?tops[to]-tops[from]:0;
+      ci.classList.remove('drg');ci.classList.add('drp');ci.style.transform=`translate3d(0,${off}px,0)`;
+      setTimeout(()=>{
+        cl.classList.remove('drag');items.forEach(n=>{n.style.transition='none';n.style.transform=''});
+        if(to!==from){const arr=items.slice();arr.splice(from,1);arr.splice(to,0,ci);
+          const ae=document.activeElement,keep=ae&&ci.contains(ae);cl.insertBefore(ci,arr[to+1]||null);if(keep&&document.activeElement!==ae)ae.focus({preventScroll:true});
+          const ids=arr.map(n=>n.dataset.id);list.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));dirty()}
+        ci.classList.remove('drp');sc.style.overflowY='';
+        requestAnimationFrame(()=>items.forEach(n=>n.style.transition=''));
+      },430)};
+    cl.addEventListener('touchend',lpEnd);cl.addEventListener('touchcancel',lpEnd);
+    cl.addEventListener('contextmenu',e=>e.preventDefault());
+    cl.addEventListener('click',e=>{if(Date.now()<psNoTap){e.preventDefault();e.stopPropagation()}},true);
     /* 위쪽 막대를 아래로 끌어 닫기(놓을 때 충분히 내렸거나 빠르게 내리면 닫힘 = 취소) */
     let dy0=null,dyL=0,vT=0,vY=0;const H=()=>sh.offsetHeight;
     nav.addEventListener('touchstart',e=>{if(e.target.closest('button'))return;dy0=e.touches[0].clientY;dyL=0;vT=performance.now();vY=0;P.classList.add('drag')},{passive:true});
@@ -1471,7 +1533,7 @@ document.addEventListener('touchend',e=>{
   const i=e.target.closest&&e.target.closest('input');
   if(!i||i.id==='kbf'||document.activeElement===i)return;
   const inSheet=!!i.closest('#dsh,#psh');if(!inSheet&&!LS.contains(i))return;
-  if(i.closest('#psh')&&e.changedTouches[0].clientY<psNavB()){e.preventDefault();return}
+  if(i.closest('#psh')&&(e.changedTouches[0].clientY<psNavB()||Date.now()<psNoTap)){e.preventDefault();return}
 
   e.preventDefault();focusInto(i);
 },{passive:false,capture:true});
