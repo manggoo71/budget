@@ -146,14 +146,17 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .dv:active{opacity:.6}
 
 /* 입력 폼(목록 안) */
-.cr{display:flex;align-items:center;gap:8px;margin:4px 0 12px}
+.cr{display:flex;align-items:center;gap:8px;margin:4px 0 14px}
 .cs{--fl:1;--fr:0;flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px 0;padding:4px 0;-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,var(--fl)) 0,#000 18px,#000 calc(100% - 18px),rgba(0,0,0,var(--fr)) 100%);mask-image:linear-gradient(to right,rgba(0,0,0,var(--fl)) 0,#000 18px,#000 calc(100% - 18px),rgba(0,0,0,var(--fr)) 100%)}
 .cs::-webkit-scrollbar{display:none}
 .cs .chip:last-child{margin-right:14px}
 .cs .chip{width:62px;height:40px;font-size:15px;--r:12px;color:var(--mu);background:var(--in);transition:color .2s,background-color .2s}
 .cs .chip.on{color:#fff;background:var(--c)}
 .cs .ced{width:40px;color:var(--mu)}
-.dtb{flex:none;min-width:64px;height:40px;padding:0 12px;--r:12px;border-radius:var(--r);background:var(--ac2);color:var(--ac);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.dtb{flex:1;min-width:0;height:50px;padding:0 16px;--r:14px;border-radius:var(--r);background:var(--in);color:var(--tx);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.dtb>span{color:var(--mu);font-size:15px;transition:color .2s}.dtb b{font-weight:600}.r3 .tg span{color:var(--mu);font-size:15px;transition:color .2s}.r3 .tg:has(.sw.on) span{color:var(--tx)}
+.r3{display:grid;grid-template-columns:1fr 1fr;gap:8px}.r3>:only-child{grid-column:1/-1}
+.r3 .tg{min-width:0;width:auto}
 .dtb:active{opacity:.7}
 .r2{display:flex;gap:8px}
 .r2 .fr{flex:1;min-width:0}
@@ -712,10 +715,10 @@ function defaultDate(){const t=today();return t.slice(0,7)===cur?t:(cur<t.slice(
 function lastDay(ym){const [y,m]=ym.split('-').map(Number);return ym+'-'+pad(new Date(y,m,0).getDate())}
 function editorHTML(d,isNew){
   return `<div class="ef">
-    <div class="r2"><label class="fr"><input class="fn" name="gb-search-n" placeholder="사용 내역" value="${esc(d.n)}" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"></label>
-    <label class="fr am"><input class="fa" name="gb-search-a" inputmode="numeric" placeholder="금액" value="${d.a?won(d.a):''}" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"><span class="t sf">원</span></label></div>
-    <div class="cr"><div class="cs"></div><button class="dtb" data-dt aria-label="날짜">${T(md(d.d||defaultDate()))}</button></div>
-    ${isMe()?`<button class="tg" data-m><span class="t">다른 카드로 결제</span><i class="sw ${d.m?'on':''}"></i></button>`:''}
+    <label class="fr"><input class="fn" name="gb-search-n" placeholder="사용 내역" value="${esc(d.n)}" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"></label>
+    <label class="fr am"><input class="fa" name="gb-search-a" inputmode="numeric" placeholder="금액" value="${d.a?won(d.a):''}" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"><span class="t sf">원</span></label>
+    <div class="r3"><button class="dtb" data-dt aria-label="날짜"><span class="t">날짜</span><b class="t dv2">${md(d.d||defaultDate())}</b></button>${isMe()?`<button class="tg" data-m><span class="t">합산 제외</span><i class="sw ${d.m?'on':''}"></i></button>`:''}</div>
+    <div class="cr"><div class="cs"></div></div>
     <div class="db"><button data-x>${T('취소')}</button><button class="ok" data-o>${T(isNew?'추가':'저장')}</button></div>
   </div>`;
 }
@@ -728,7 +731,7 @@ function bindEditor(row,d,isNew){
   valid();
   fn.addEventListener('input',valid);
   fa.addEventListener('input',()=>{const v=fa.value.replace(/[^\d]/g,'').replace(/^0+(?=\d)/,'');fa.value=v?won(Number(v)):'';valid()});
-  q('[data-dt]').onclick=ev=>{ev.stopPropagation();if(dpOpen){hideDp();return}dayWheel(q('[data-dt]'),st.d,v=>{st.d=v;q('[data-dt]').innerHTML=T(md(v));valid()})};
+  q('[data-dt]').onclick=ev=>{ev.stopPropagation();if(dpOpen){hideDp();return}dayWheel(q('[data-dt]'),st.d,v=>{st.d=v;q('[data-dt] .dv2').textContent=md(v);valid()})};
   fn.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();fa.focus({preventScroll:true})}});
   fa.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();fa.blur()}});
   const chips=()=>{
@@ -870,9 +873,11 @@ const maxScroll=()=>Math.max(0,IN.offsetTop+$('#sp').offsetTop+padB()-SC.clientH
 /* 펼친 줄을 위로 올릴 만큼만 아래 여백을 둠(레이아웃 확정 후 계산) */
 function growSpacer(row){const sp=$('#sp');sp.style.height='0px';const need=rowTop(row)+SC.clientHeight-(IN.offsetTop+sp.offsetTop+padB());sp.style.height=Math.max(0,Math.ceil(need))+'px'}
 /* 펼친 줄의 위치: 보통은 헤더 아래 48px. 다만 내역·금액 칸이 키보드가 올라와도 안전한 높이에 미리 오도록 필요하면 더 위로 → 칸을 눌러도 목록이 움직이지 않음 */
-function rowTop(row){let off=48;const fn=row.classList.contains('o')&&row.querySelector('.fn');
+/* 내역·금액이 위아래 두 줄이라, 아래쪽(금액) 칸까지 안전선 위에 오게 함. 그래도 모자라면 요약 줄이 헤더 페이드 밑으로 최대 RCUP만큼 들어감 */
+const RCUP=40;
+function rowTop(row){let off=48;const fn=row.classList.contains('o')&&row.querySelector('.fa');
   if(fn){const at=n=>{let y=0;for(;n;n=n.offsetParent)y+=n.offsetTop;return y};  /* 펼침 애니메이션 중이라 변형(transform)이 걸려 있으니 레이아웃 기준으로 잼 */
-    off=Math.max(0,Math.min(48,Math.floor(panSafe()-SC.getBoundingClientRect().top-(at(fn)+fn.offsetHeight/2-at(row)))))}
+    off=Math.max(-RCUP,Math.min(48,Math.floor(panSafe()-SC.getBoundingClientRect().top-(at(fn)+fn.offsetHeight/2-at(row)))))}
   return Math.max(0,IN.offsetTop+LS.offsetTop+row.offsetTop-off)}
 /* 입력칸을 누르면 키보드 바로 위에 보이게(카테고리 줄은 위로 넘기지 않음) */
 function keepVisible(el){
@@ -881,7 +886,7 @@ function keepVisible(el){
   const vb=vv?vv.offsetTop+vv.height:innerHeight,top=Math.max(SC.getBoundingClientRect().top,vv?vv.offsetTop:0)+8;
   let dy=0;
   if(r.bottom>vb-12)dy=r.bottom-(vb-12);
-  if(edRow){const rc=edRow.querySelector('.rc'),t=rc&&rc.offsetHeight?rc:edRow.querySelector('.ef');if(t)dy=Math.min(dy,t.getBoundingClientRect().top-top)}
+  if(edRow){const rc=edRow.querySelector('.rc'),t=rc&&rc.offsetHeight?rc:edRow.querySelector('.ef');if(t)dy=Math.min(dy,t.getBoundingClientRect().top+(t===rc?RCUP:0)-top)}
   if(r.top-dy<top)dy=r.top-top;
   if(Math.abs(dy)>1)scrollToY(SC.scrollTop+dy,420);
 }
@@ -1108,12 +1113,13 @@ function dayWheel(btn,dstr,onPick){
   const p=$('#dp'),[y,m,d]=dstr.split('-').map(Number),last=new Date(y,m,0).getDate();
   p.innerHTML=`<div class="dpbg"><div class="dph">${T(m+'월')}</div><div class="dpw"><div class="dpb"></div><div class="dps"><div class="dpp"></div>${Array.from({length:last},(_,i)=>`<div class="dpi" data-d="${i+1}">${T((i+1)+'일')}</div>`).join('')}<div class="dpp"></div></div></div></div>`;
   sqobs(p);
-  const r=btn.getBoundingClientRect(),pw=128;
+  const r=btn.getBoundingClientRect(),pw=Math.max(128,Math.round(r.width));
   p.style.width=pw+'px';
   const ph=p.offsetHeight,vb=(vv?vv.offsetTop+vv.height:innerHeight)-8;
   let top=r.bottom+8;if(top+ph>vb)top=Math.max(8,r.top-ph-8);
   const mg=Math.max(10,LS.getBoundingClientRect().left+12-8);
-  p.style.left=Math.max(mg,innerWidth-mg-pw)+'px';p.style.top=top+'px';p.style.transformOrigin=`100% ${top>r.top?0:100}%`;
+  /* 날짜 칸 바로 아래(공간이 없으면 위)에 같은 너비로 */
+  p.style.left=Math.max(mg,Math.min(innerWidth-mg-pw,r.left))+'px';p.style.top=top+'px';p.style.transformOrigin=`50% ${top>r.top?0:100}%`;
   const sc=p.querySelector('.dps'),items=[...p.querySelectorAll('.dpi')];
   sc.scrollTop=(d-1)*IH;
   let cur=d,raf=0,tm=0;
@@ -1499,10 +1505,10 @@ $('#dsh').addEventListener('scroll',sheetEdge,{passive:true,capture:true});
 function liftOf(el){
   const r=(el.closest('.ci')||el.closest('.fr')||el).getBoundingClientRect();let dy=r.bottom-(visBottom()-(el.closest('#psh')?20:14));
   /* 사용 내역 칸은 안전선 위에 둠 → 키보드 ∧∨로 내역↔금액을 오가도 iOS가 화면을 밀지 않음 */
-  if(LS.contains(el)){const ir=el.getBoundingClientRect(),c=(ir.top+ir.bottom)/2-(vv?vv.offsetTop:0);dy=Math.max(dy,c-panSafe())}
+  if(LS.contains(el)){const lo=(edRow&&edRow.contains(el)&&edRow.querySelector('.fa'))||el,ir=lo.getBoundingClientRect(),c=(ir.top+ir.bottom)/2-(vv?vv.offsetTop:0);dy=Math.max(dy,c-panSafe())}
   if(!el.closest('#dsh,#psh')&&edRow){const st=SC.getBoundingClientRect().top,rc=edRow.querySelector('.rc'),ef=edRow.querySelector('.ef');
     /* 펼친 줄의 맨 윗줄(기존 항목은 요약 줄, 새 항목은 내역·금액 줄)은 헤더 밑으로 숨기지 않음 */
-    if(rc&&rc.offsetHeight)dy=Math.min(dy,rc.getBoundingClientRect().top-st);else if(ef)dy=Math.min(dy,ef.getBoundingClientRect().top-(st+8))}
+    if(rc&&rc.offsetHeight)dy=Math.min(dy,rc.getBoundingClientRect().top+RCUP-st);else if(ef)dy=Math.min(dy,ef.getBoundingClientRect().top-(st+8))}
   return dy;
 }
 let fTok=0;
