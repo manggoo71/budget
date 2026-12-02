@@ -318,6 +318,7 @@ html.sk #cnt{opacity:0}
 .cl .ci.op .dot{background:var(--c);color:#fff}
 .cl .hd{flex:none;width:36px;height:50px;color:var(--mu);display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
 .cl .ci.drg .hd{color:var(--tx)}
+.cl .x:disabled,.cl .hd:disabled{opacity:.25}
 .cl .x{flex:none;width:36px;height:50px;color:var(--mu);display:flex;align-items:center;justify-content:center;transition:transform .55s var(--eb)}
 .cl .x:active{transform:scale(.88);transition-duration:.12s}
 .hidw:empty{display:none}
@@ -940,10 +941,13 @@ document.addEventListener('touchend',()=>touching=0,{passive:true,capture:true})
 document.addEventListener('touchcancel',()=>touching=0,{passive:true,capture:true});
 /* 카테고리 시트: 칸을 옮겨도 목록 위치는 그대로. 위쪽 막대 밑으로 숨은 칸에 포커스가 간 경우에만 그 칸이 보일 만큼 */
 const psNavB=()=>{const n=$('#psh .psn');return n?n.getBoundingClientRect().bottom:0};
-function psHidden(el){const r=el.getBoundingClientRect();return r.top<psNavB()+2||r.bottom>visBottom()-6}
+function psHidden(el){const ci=el.closest('.ci'),r=el.getBoundingClientRect(),b=ci&&ci._fullH?ci.getBoundingClientRect().top+ci._fullH:r.bottom;return r.top<psNavB()+2||b>visBottom()-6}
 function psShowUnderBar(el){const sc=PSS();if(!sc)return;const r=el.getBoundingClientRect(),nb=psNavB();if(r.top<nb+2)animScroll(sc,Math.max(0,sc.scrollTop-(nb+8-r.top)),220)}
 /* 코드로 옮기는 포커스(엔터 '다음'·추가·삭제): 보이는 칸이면 화면을 전혀 움직이지 않고, 안 보이는 칸만 iOS 기본 동작에 맡김 */
-function psFocus(el){if(!el)return;if(psHidden(el))el.focus();else el.focus({preventScroll:true})}
+function psFocus(el){if(!el)return;el.focus({preventScroll:true});if(!psHidden(el))return;
+  /* 키보드 뒤나 위쪽 막대 밑에 있으면 목록만 필요한 만큼 부드럽게(iOS가 화면 전체를 밀어 올리면 시트가 위로 밀려 막대가 사라졌음) */
+  const sc=PSS(),ci=el.closest('.ci')||el,r0=ci.getBoundingClientRect(),r={top:r0.top,bottom:r0.top+(ci._fullH||r0.height)},nb=psNavB(),vb=visBottom()-12;  /* 막 펼쳐지는 줄은 다 펼쳐진 높이로 */
+  let dy=r.bottom>vb?r.bottom-vb:r.top<nb+6?r.top-(nb+6):0;if(Math.abs(dy)>1)animScroll(sc,Math.max(0,Math.min(sc.scrollHeight-sc.clientHeight,sc.scrollTop+dy)),300)}
 document.addEventListener('focusin',e=>{
   const i=e.target;if(!i.matches||!i.matches('input')||i.id==='kbf'||i.type==='checkbox')return;
   lastFocusAt=performance.now();
@@ -1040,12 +1044,14 @@ function editCats(){
       res(v)};
     psEnd=end;
     /* 바뀐 게 있을 때만 저장 활성화 */
-    const okB=sh.querySelector('[data-o]'),dirty=()=>{okB.disabled=sig()===sig0};dirty();
+    /* 카테고리가 하나만 남으면 숨기기(−)·순서 손잡이 비활성 */
+    const lockLast=()=>{const rows=[...cl.querySelectorAll('.ci:not(.gone)')],one=rows.length<=1;cl.querySelectorAll('.ci [data-d],.ci [data-h]').forEach(b=>b.disabled=one)};
+    const okB=sh.querySelector('[data-o]'),dirty=()=>{okB.disabled=sig()===sig0;lockLast()};dirty();
     const item=el=>list.find(k=>k.id===el.closest('.ci').dataset.id);
     /* 줄이 생기고 없어질 때 높이와 함께 위아래 여백까지 0으로(여백만 남았다가 마지막에 툭 사라지며 덜컹이던 것) */
-    const sizeAnim=(el,show,done)=>{const cs=getComputedStyle(el),pt=cs.paddingTop,pb=cs.paddingBottom,h=el.offsetHeight,
+    const sizeAnim=(el,show,done)=>{const cs=getComputedStyle(el),pt=cs.paddingTop,pb=cs.paddingBottom,h=el.offsetHeight;el._fullH=show?h:0;const 
       full={height:h+'px',paddingTop:pt,paddingBottom:pb,opacity:1},none={height:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0};
-      const an=el.animate(show?[none,full]:[full,none],{duration:DUR,easing:EZ,fill:show?'none':'forwards'});if(done)an.onfinish=done;sqFollow(el.closest('.psc,.hidc'),DUR+40);return an};
+      const an=el.animate(show?[none,full]:[full,none],{duration:DUR,easing:EZ,fill:show?'none':'forwards'});an.onfinish=()=>{el._fullH=0;done&&done()};sqFollow(el.closest('.psc,.hidc'),DUR+40);return an};
     const closeAll=except=>cl.querySelectorAll('.ci.op').forEach(c=>{if(c!==except)c.classList.remove('op')});
     cl.addEventListener('input',e=>{const i=e.target.closest('[data-i]');if(!i)return;clearTimeout(hidT);hidT=setTimeout(renderHid,250);i.value=i.value.slice(0,3);const k=item(i);k.n=i.value;i.closest('.ci').querySelector('.dot').innerHTML=T(esc(k.n)||'—');dirty()});
     /* 칸에서 '다음'(엔터): 다음 칸으로, 마지막이면 키보드 닫기 */
@@ -1059,14 +1065,14 @@ function editCats(){
         return}
       if(pc){const ci=pc.closest('.ci'),k=item(pc);k.c=pc.dataset.pc;ci.querySelector('.dot').style.setProperty('--c',k.c);
         ci.querySelectorAll('[data-pc]').forEach(x=>x.classList.toggle('on',x===pc));dirty();setTimeout(()=>ci.classList.remove('op'),220);return}
-      if(d){if(cl.classList.contains('drag'))return;const ci=d.closest('.ci'),k=item(d);list=list.filter(x=>x!==k);
+      if(d){if(cl.classList.contains('drag')||d.disabled||cl.querySelectorAll('.ci:not(.gone)').length<=1)return;const ci=d.closest('.ci'),k=item(d);list=list.filter(x=>x!==k);
         if(orig.has(k.id)){const o=cats.find(x=>x.id===k.id);arch.push({...o,off:true})}
         dirty();renderHid();
         const ae=document.activeElement;
         if(ae&&sh.contains(ae)&&ae.matches('input')){const all=[...cl.querySelectorAll('.ci')].filter(x=>x!==ci&&!x.classList.contains('gone')),idx=[...cl.querySelectorAll('.ci')].indexOf(ci);
           const tgt=all.filter(x=>[...cl.querySelectorAll('.ci')].indexOf(x)<idx).pop()||all[0];
           if(tgt)psFocus(tgt.querySelector('[data-i]'));else ae.blur()}
-        ci.classList.add('gone');
+        ci.classList.add('gone');lockLast();
         sizeAnim(ci,false,()=>ci.remove())}
     });
     /* 입력 중에 삭제·추가·색 고르기를 눌러도 커서(키보드)가 내려가지 않게: 버튼이 포커스를 가져가지 않도록 */
@@ -1079,7 +1085,7 @@ function editCats(){
     sh.querySelector('[data-add]').onclick=()=>{
       const k={id:uid(),n:'',c:PAL[list.length%PAL.length]};list.push(k);
       cl.insertAdjacentHTML('beforeend',rowH(k));const ci=cl.lastElementChild;sqobs(ci);
-      sizeAnim(ci,true);
+      sizeAnim(ci,true);lockLast();
       const i=ci.querySelector('[data-i]');if(kbOn())psFocus(i);else focusInto(i);
     };
     sh.querySelector('[data-x]').onclick=()=>end(null);
@@ -1103,13 +1109,23 @@ function editCats(){
       (hw._ans||[]).forEach(a=>a.cancel());hw._ans=[];
       const h0=hw.offsetHeight;
       /* 숨긴 목록이 통째로 생기고 없어질 때: 제목은 페이드, 카드는 높이가 줄고 늘며 모서리 둥글기도 높이에 맞춰 자연스럽게(잘려 보이지 않게) */
+      /* 숨긴 목록이 통째로 생기고 없어질 때(iOS 검색창이 접히는 방식): 사라질 땐 글자·줄 내용이 먼저 빠르게 흐려진 뒤 카드가 납작해지며(둥글기도 높이에 맞춰) 없어지고,
+         생길 땐 카드가 먼저 커진 뒤 내용이 나타남. 내용이 잘려 보이는 순간이 없음 */
       const sect=(show,done)=>{const hh=hw.querySelector('.hidh'),hc=hw.querySelector('.hidc');if(!hh||!hc){done&&done();return}
-        const hs=getComputedStyle(hh),H={height:hh.offsetHeight+'px',marginTop:hs.marginTop,marginBottom:hs.marginBottom,opacity:1},H0={height:'0px',marginTop:'0px',marginBottom:'0px',opacity:0};
-        const cs=getComputedStyle(hc),C={height:hc.offsetHeight+'px',paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom},C0={height:'0px',paddingTop:'0px',paddingBottom:'0px'};
-        const o={duration:DUR,easing:EZ,fill:show?'none':'forwards'};
-        hw._ans=[hh.animate(show?[H0,H]:[H,H0],{...o,easing:'cubic-bezier(.3,0,.2,1)'}),hc.animate(show?[C0,C]:[C,C0],o)];
-        hw.querySelectorAll('.hidr').forEach(r=>hw._ans.push(r.animate(show?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],{duration:DUR*.7,easing:'ease',fill:'both',delay:show?DUR*.3:0})));
-        sqFollow(hc,DUR+40);hw._ans[1].onfinish=()=>{hw._ans=[];done&&done()}};
+        const hs=getComputedStyle(hh),cs=getComputedStyle(hc),SZ='cubic-bezier(.32,.72,0,1)',D=420;
+        const H={height:hh.offsetHeight+'px',marginTop:hs.marginTop,marginBottom:hs.marginBottom},H0={height:'0px',marginTop:'0px',marginBottom:'0px'};
+        const C={height:hc.offsetHeight+'px',paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom},C0={height:'0px',paddingTop:'0px',paddingBottom:'0px'};
+        const content=[hh,...hw.querySelectorAll('.hidr')],A=[];
+        if(show){
+          A.push(hh.animate([H0,H],{duration:D,easing:SZ}));
+          A.push(hc.animate([{...C0,opacity:0},{opacity:1,offset:.3},{...C,opacity:1}],{duration:D,easing:SZ}));
+          content.forEach(n=>A.push(n.animate([{opacity:0},{opacity:1}],{duration:180,delay:D-150,easing:'ease-out',fill:'backwards'})));
+        }else{
+          content.forEach(n=>A.push(n.animate([{opacity:1},{opacity:0}],{duration:130,easing:'ease-out',fill:'forwards'})));
+          A.push(hh.animate([H,H0],{duration:D,delay:60,easing:SZ,fill:'forwards'}));
+          A.push(hc.animate([{...C,opacity:1},{opacity:1,offset:.75},{...C0,opacity:0}],{duration:D,delay:60,easing:SZ,fill:'forwards'}));
+        }
+        hw._ans=A;sqFollow(hc,D+120);A[show?1:A.length-1].onfinish=()=>{hw._ans=[];done&&done()}};
       if(!html){if(anim&&h0)sect(false,()=>{if(!hw._html)hw.innerHTML=''});else hw.innerHTML='';return}
       const had=new Set([...hw.querySelectorAll('.hidr')].map(r=>r.dataset.id));
       hw.innerHTML=html;sqobs(hw);if(!anim)return;
@@ -1134,7 +1150,7 @@ function editCats(){
     const lpCancel=()=>{L=null};
     cl.addEventListener('touchstart',e=>{
       if(e.touches.length>1||L)return;
-      const hd=e.target.closest('[data-h]');if(!hd)return;
+      const hd=e.target.closest('[data-h]');if(!hd||hd.disabled)return;
       const ci=hd.closest('.ci');if(!ci||ci.classList.contains('gone')||cl.querySelector('.gone'))return;
       const t=e.touches[0];L={ci,x0:t.clientX,y0:t.clientY,y:t.clientY,on:false};lpStart();
     },{passive:true});
@@ -1691,9 +1707,13 @@ const sqro=window.ResizeObserver?new ResizeObserver(es=>es.forEach(e=>{
   t.style.setProperty('--h',(b?b.blockSize:t.offsetHeight)+'px');
 })):null;
 /* 높이가 움직이는 카드: 애니메이션 동안 매 프레임 스쿼클 크기를 맞추고, 둥글기는 높이의 절반을 넘지 않게 */
-function sqFollow(el,ms){if(!el)return;const R=parseFloat(getComputedStyle(el).getPropertyValue('--r'))||22,end=performance.now()+ms;el._sqR=el._sqR||R;
-  const f=()=>{if(!el.isConnected)return;const w=el.offsetWidth,h=el.getBoundingClientRect().height;el.style.setProperty('--w',w+'px');el.style.setProperty('--h',h+'px');el.style.setProperty('--r',Math.min(el._sqR,h/2)+'px');
-    if(performance.now()<end)requestAnimationFrame(f);else{el.style.removeProperty('--r');el._sqR=0}};f()}
+/* 여러 애니메이션이 겹쳐도 요소마다 루프는 하나(겹친 루프가 둥글기를 0으로 만들어 모서리가 각지게 '터지던' 문제) */
+function sqFollow(el,ms){if(!el)return;
+  if(!el._sqR){el.style.removeProperty('--r');el._sqR=parseFloat(getComputedStyle(el).getPropertyValue('--r'))||22}
+  el._sqEnd=Math.max(el._sqEnd||0,performance.now()+ms);if(el._sqLoop)return;el._sqLoop=1;
+  const f=()=>{if(!el.isConnected){el._sqLoop=0;return}const w=el.offsetWidth,h=el.getBoundingClientRect().height;
+    el.style.setProperty('--w',w+'px');el.style.setProperty('--h',h+'px');el.style.setProperty('--r',Math.min(el._sqR,h/2)+'px');
+    if(performance.now()<el._sqEnd)requestAnimationFrame(f);else{el._sqLoop=0;el.style.removeProperty('--r');el._sqR=0}};f()}
 function sqobs(r){if(!sqro||!r.querySelectorAll)return;if(r.matches&&r.matches(SQ))sqro.observe(r);r.querySelectorAll(SQ).forEach(n=>sqro.observe(n))}
 sqobs(document);
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)sqobs(n)}))).observe(document.body,{childList:true,subtree:true});
