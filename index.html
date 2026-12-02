@@ -311,24 +311,24 @@ html.sk #cnt{opacity:0}
 .cl .ci.drp{z-index:5;transition:transform .42s var(--e),box-shadow .4s}
 .cl.nt .cpk{transition:none}
 .cl .cir{display:flex;align-items:center;gap:8px}
-.cl .ci{padding:4px 6px 4px 12px}
+.cl .ci{padding:4px 6px}
 .cl .ci .fr{margin:0;flex:1}
 .cl .dot{flex:none;width:62px;height:50px;--r:14px;border-radius:var(--r);background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:background-color .3s,color .3s,transform .55s var(--eb),box-shadow .3s}
 .cl .dot:active{transform:scale(.94);transition-duration:.12s}
 .cl .ci.op .dot{background:var(--c);color:#fff}
 .cl .hd{flex:none;width:36px;height:50px;color:var(--mu);display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
 .cl .ci.drg .hd{color:var(--tx)}
-.cl .x{flex:none;width:34px;height:50px;color:var(--mu);display:flex;align-items:center;justify-content:center;transition:transform .55s var(--eb)}
+.cl .x{flex:none;width:36px;height:50px;color:var(--mu);display:flex;align-items:center;justify-content:center;transition:transform .55s var(--eb)}
 .cl .x:active{transform:scale(.88);transition-duration:.12s}
 .hidw:empty{display:none}
 .hidh{font-size:13px;font-weight:700;color:var(--mu);margin:22px 8px 8px}
 .hidc{background:var(--cd);--r:22px;border-radius:var(--r);padding:4px 0}
-.hidr{display:flex;align-items:center;gap:10px;width:100%;height:52px;padding:0 16px 0 12px;text-align:left}
+.hidr{display:flex;align-items:center;gap:8px;height:52px;padding:0 6px;overflow:hidden}
+.hpl{flex:none;width:36px;height:52px;color:var(--ac);display:flex;align-items:center;justify-content:center}
+.hdl{margin-left:auto;height:44px;padding:0 12px;font-size:15px;font-weight:700;color:var(--dg)}
+.hpl:active,.hdl:active{opacity:.5}
 .hidr+.hidr{box-shadow:inset 0 1px 0 var(--ln)}
 .hidr .dot{flex:none;width:52px;height:30px;--r:9px;border-radius:var(--r);background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;opacity:.7}
-.hidn{flex:1;font-size:13px;color:var(--mu)}
-.hidb{font-size:15px;font-weight:700;color:var(--ac)}
-.hidr:active{opacity:.6}
 .cpk{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--d) var(--e)}
 .ci.op .cpk{grid-template-rows:1fr}
 .cpk>div{overflow:hidden;min-height:0}
@@ -426,6 +426,8 @@ const ICO={
   pen:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1.2-4.2L15.5 5.5a2.1 2.1 0 0 1 3 3L9.2 17.8z"/><path d="M13.5 7.5l3 3"/></svg>',
   check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   x:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  minus:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8" stroke-linecap="round" stroke-width="2.4"/></svg>',
+  plusc:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8" stroke-linecap="round" stroke-width="2.4"/></svg>',
   grip:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg>'
 };
 
@@ -1010,15 +1012,15 @@ function editCats(){
   if(psEnd)return Promise.resolve(null);
   let list=actCats().map(k=>({...k})),arch=cats.filter(k=>k.off).map(k=>({...k}));
   const orig=new Set(cats.map(k=>k.id));
-  const sig=()=>JSON.stringify([list.filter(k=>k.n.trim()).map(k=>[k.id,k.n.trim(),k.c]),arch.map(k=>k.id).sort()]),sig0=sig();
+  const sig=()=>JSON.stringify([list.filter(k=>k.n.trim()).map(k=>[k.id,k.n.trim(),k.c]),arch.map(k=>k.id+(k.gone?'g':'')).sort()]),sig0=sig();
   /* 숨긴 카테고리 중 같은 이름이 지금 목록에 있으면 그쪽으로 이어지므로 따로 보여주지 않음 */
-  const hidList=()=>arch.filter(h=>!list.some(a=>a.n.trim()===h.n));
-  const rowH=k=>`<div class="ci" data-id="${k.id}"><div class="cir"><button class="dot" data-p style="--c:${k.c}">${T(esc(k.n)||'—')}</button><label class="fr"><input data-i name="gb-search-c" value="${esc(k.n)}" maxlength="3" placeholder="카테고리" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"></label><button class="x" data-d aria-label="삭제">${ICO.x}</button><button class="hd" data-h aria-label="순서 바꾸기">${ICO.grip}</button></div>
+  const hidList=()=>arch.filter(h=>!h.gone&&!list.some(a=>a.n.trim()===h.n));
+  const rowH=k=>`<div class="ci" data-id="${k.id}"><div class="cir"><button class="x" data-d aria-label="삭제">${ICO.minus}</button><button class="dot" data-p style="--c:${k.c}">${T(esc(k.n)||'—')}</button><label class="fr"><input data-i name="gb-search-c" value="${esc(k.n)}" maxlength="3" placeholder="카테고리" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"></label><button class="hd" data-h aria-label="순서 바꾸기">${ICO.grip}</button></div>
     <div class="cpk"><div><div class="pal">${PAL.map(c=>`<button style="--c:${c}" class="${c===k.c?'on':''}" data-pc="${c}" aria-label="색"></button>`).join('')}</div></div></div></div>`;
   const P=$('#ps'),sh=$('#psh');
   sh.innerHTML=`<div class="psn"><button data-x>${T('취소')}</button><b class="t">카테고리</b><button class="ok" data-o>${T('저장')}</button></div>
     <div class="pss"><div class="psi"><div class="psc"><div class="cl">${list.map(rowH).join('')}</div></div>
-    <button class="padd" data-add>${ICO.plus}${T('카테고리 추가')}</button><div class="hidw"></div></div></div>`;
+    <button class="padd" data-add>${T('카테고리 추가')}</button><div class="hidw"></div></div></div>`;
   sqobs(sh);
   const sc=sh.querySelector('.pss'),cl=sh.querySelector('.cl'),nav=sh.querySelector('.psn');
   const line=()=>nav.style.setProperty('--nl',Math.min(1,sc.scrollTop/12));
@@ -1083,18 +1085,22 @@ function editCats(){
       const hid=arch.filter(h=>!act.some(a=>a.id===h.id));
       list.forEach(k=>{if(orig.has(k.id)&&!k.n.trim()&&!hid.some(h=>h.id===k.id)){const o=cats.find(x=>x.id===k.id);hid.push({...o,off:true})}});
       /* 새로 만든 카테고리가 숨긴 것과 이름이 같으면 그 카테고리를 되살림(새 색으로) → 지난 기록이 그대로 이어짐 */
-      act=act.map(a=>{if(orig.has(a.id))return a;const i=hid.findIndex(h=>h.n===a.n);if(i<0)return a;const h=hid.splice(i,1)[0];return {...a,id:h.id}});
+      act=act.map(a=>{if(orig.has(a.id))return a;const i=hid.findIndex(h=>h.n===a.n&&!h.gone);if(i<0)return a;const h=hid.splice(i,1)[0];return {...a,id:h.id}});
       const out=[...act.map(({off,...k})=>k),...hid.map(h=>({...h,off:true}))];
       cats=out;S.setCats(out);end(true);renderList();
     };
     /* 숨긴 카테고리: 지운 카테고리는 지난 기록을 위해 보관. 탭하면 다시 목록으로 */
     const hw=sh.querySelector('.hidw');let hidT=0;
     function renderHid(){const h=hidList();
-      hw.innerHTML=h.length?`<div class="hidh t">${T('숨긴 카테고리')}</div><div class="hidc">${h.map(k=>`<button class="hidr" data-r="${k.id}"><span class="dot" style="--c:${k.c}">${T(esc(k.n))}</span><span class="hidn t">${T('지난 기록에만 표시')}</span><span class="hidb t">${T('다시 사용')}</span></button>`).join('')}</div>`:'';sqobs(hw)}
+      hw.innerHTML=h.length?`<div class="hidh t">${T('숨긴 카테고리')}</div><div class="hidc">${h.map(k=>`<div class="hidr" data-id="${k.id}"><button class="hpl" data-r aria-label="다시 사용">${ICO.plusc}</button><span class="dot" style="--c:${k.c}">${T(esc(k.n))}</span><button class="hdl t" data-g>${T('삭제')}</button></div>`).join('')}</div>`:'';sqobs(hw)}
     renderHid();
     hw.addEventListener('mousedown',e=>{const a=document.activeElement;if(a&&a.matches('input')&&sh.contains(a))e.preventDefault()});
-    hw.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const i=arch.findIndex(h=>h.id===b.dataset.r);if(i<0)return;
-      const k={...arch.splice(i,1)[0]};delete k.off;list.push(k);
+    hw.addEventListener('click',e=>{
+      /* 완전히 삭제: 숨긴 목록에서도 빼지만 지난 기록 표시용 정보는 남겨 둠(gone) */
+      const g=e.target.closest('[data-g]');if(g){const r=g.closest('.hidr'),h=arch.find(x=>x.id===r.dataset.id);if(!h)return;h.gone=true;
+        const ht=r.offsetHeight;r.animate([{height:ht+'px',opacity:1},{height:'0px',opacity:0}],{duration:DUR,easing:EZ,fill:'forwards'}).onfinish=()=>{renderHid()};dirty();return}
+      const b=e.target.closest('[data-r]');if(!b)return;const i=arch.findIndex(h=>h.id===b.closest('.hidr').dataset.id);if(i<0)return;
+      const k={...arch.splice(i,1)[0]};delete k.off;delete k.gone;list.push(k);
       cl.insertAdjacentHTML('beforeend',rowH(k));const ci=cl.lastElementChild;sqobs(ci);
       const h=ci.offsetHeight;ci.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:DUR,easing:EZ});
       renderHid();dirty()});
