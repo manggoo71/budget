@@ -90,7 +90,7 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 #sp{height:0}
 .gt{display:flex;align-items:center;height:18px;margin:12px 8px 0;font-size:14px;font-weight:700;color:var(--mu)}
 .gt #cnt{margin-left:auto;font-weight:600;font-size:13px}
-.gt{transition:opacity .3s}
+.gt{transition:opacity .3s;position:relative;z-index:7}
 #in.adding .gt{opacity:0;transition:none}
 #ls{--w:100%!important;--h:100%!important;position:relative;background:var(--cd);--r:24px;border-radius:var(--r);overflow:hidden}
 #ls:empty{display:none}
@@ -809,7 +809,8 @@ function flipRun(mutate){
   const dh=oldH-newH;
   /* 펼침·접힘 중엔 목록 잘라내기를 풀어 두므로, 높이가 그대로여도(한 줄 닫히고 마지막 줄 열림) 아래 둥근 모서리 덮개는 항상 둠 */
   COV.style.cssText=`display:block;left:${LS.offsetLeft}px;width:${LS.offsetWidth}px;top:${LS.offsetTop+newH}px;height:${Math.max(Math.abs(dh),600)+80}px`;
-  if(Math.abs(dh)>.5)add(COV,`translate3d(0,${dh}px,0)`);
+  /* 아래 건수 표시는 덮개 위에 두고 목록 아래 끝과 같이 움직임 → 펼치고 접을 때 깜빡이지 않음 */
+  if(Math.abs(dh)>.5){add(COV,`translate3d(0,${dh}px,0)`);add($('.gt'),`translate3d(0,${dh}px,0)`)}
   clearTimeout(flipT);
   flipT=setTimeout(()=>{LS.classList.remove('anim');COV.style.display='none';flipAnims=[]},DUR+30);
   return T2;
