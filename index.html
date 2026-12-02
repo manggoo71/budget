@@ -318,7 +318,8 @@ html.sk #cnt{opacity:0}
 .cl .ci.op .dot{background:var(--c);color:#fff}
 .cl .hd{flex:none;width:36px;height:50px;color:var(--mu);display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
 .cl .ci.drg .hd{color:var(--tx)}
-.cl .x:disabled,.cl .hd:disabled{opacity:.25}
+.cl .x:disabled,.cl .hd:disabled,#ps.kbx .cl .hd{opacity:.25}
+.cl .hd{transition:opacity .25s}
 .cl .x{flex:none;width:36px;height:50px;color:var(--mu);display:flex;align-items:center;justify-content:center;transition:transform .55s var(--eb)}
 .cl .x:active{transform:scale(.88);transition-duration:.12s}
 .hidw:empty{display:none}
@@ -941,13 +942,18 @@ document.addEventListener('touchend',()=>touching=0,{passive:true,capture:true})
 document.addEventListener('touchcancel',()=>touching=0,{passive:true,capture:true});
 /* 카테고리 시트: 칸을 옮겨도 목록 위치는 그대로. 위쪽 막대 밑으로 숨은 칸에 포커스가 간 경우에만 그 칸이 보일 만큼 */
 const psNavB=()=>{const n=$('#psh .psn');return n?n.getBoundingClientRect().bottom:0};
-function psHidden(el){const ci=el.closest('.ci'),r=el.getBoundingClientRect(),b=ci&&ci._fullH?ci.getBoundingClientRect().top+ci._fullH:r.bottom;return r.top<psNavB()+2||b>visBottom()-6}
+function psHidden(el){return Math.abs(psRevealDy(el))>1}
 function psShowUnderBar(el){const sc=PSS();if(!sc)return;const r=el.getBoundingClientRect(),nb=psNavB();if(r.top<nb+2)animScroll(sc,Math.max(0,sc.scrollTop-(nb+8-r.top)),220)}
 /* 코드로 옮기는 포커스(엔터 '다음'·추가·삭제): 보이는 칸이면 화면을 전혀 움직이지 않고, 안 보이는 칸만 iOS 기본 동작에 맡김 */
+/* 시트에서 보여 줘야 할 아래 끝: 그 줄 — 맨 마지막 줄이면 그 아래 '카테고리 추가' 버튼까지(키보드에 가리지 않게 해서 같은 자리를 계속 눌러 추가할 수 있게) */
+function psRevealDy(el){const ci=el.closest('.ci')||el,r0=ci.getBoundingClientRect(),full=ci._fullH||r0.height;let bot=r0.top+full;
+  let nx=ci.nextElementSibling;while(nx&&nx.classList.contains('gone'))nx=nx.nextElementSibling;
+  if(!nx){const pa=$('#psh .padd');if(pa){const pr=pa.getBoundingClientRect();bot=pr.bottom+(full-r0.height)}}
+  const vb=(kbOn()&&vv?vv.offsetTop+vv.height:innerHeight-kbH)-12,nb=psNavB();
+  if(bot>vb)return Math.min(bot-vb,r0.top-(nb+6));if(r0.top<nb+6)return r0.top-(nb+6);return 0}
 function psFocus(el){if(!el)return;el.focus({preventScroll:true});if(!psHidden(el))return;
   /* 키보드 뒤나 위쪽 막대 밑에 있으면 목록만 필요한 만큼 부드럽게(iOS가 화면 전체를 밀어 올리면 시트가 위로 밀려 막대가 사라졌음) */
-  const sc=PSS(),ci=el.closest('.ci')||el,r0=ci.getBoundingClientRect(),r={top:r0.top,bottom:r0.top+(ci._fullH||r0.height)},nb=psNavB(),vb=visBottom()-12;  /* 막 펼쳐지는 줄은 다 펼쳐진 높이로 */
-  let dy=r.bottom>vb?r.bottom-vb:r.top<nb+6?r.top-(nb+6):0;if(Math.abs(dy)>1)animScroll(sc,Math.max(0,Math.min(sc.scrollHeight-sc.clientHeight,sc.scrollTop+dy)),300)}
+  const sc=PSS(),dy=psRevealDy(el);if(Math.abs(dy)>1)animScroll(sc,Math.max(0,Math.min(sc.scrollHeight-sc.clientHeight,sc.scrollTop+dy)),300)}
 document.addEventListener('focusin',e=>{
   const i=e.target;if(!i.matches||!i.matches('input')||i.id==='kbf'||i.type==='checkbox')return;
   lastFocusAt=performance.now();
@@ -1058,18 +1064,22 @@ function editCats(){
     cl.addEventListener('keydown',e=>{const i=e.target.closest('[data-i]');if(!i||e.key!=='Enter')return;e.preventDefault();
       const all=[...cl.querySelectorAll('.ci:not(.gone) [data-i]')],n=all[all.indexOf(i)+1];if(n)psFocus(n);else i.blur()});
     cl.addEventListener('click',e=>{
-      const p=e.target.closest('[data-p]'),pc=e.target.closest('[data-pc]'),d=e.target.closest('[data-d]');
+      const p=e.target.closest('[data-p]'),pc=e.target.closest('[data-pc]');let d=e.target.closest('[data-d]');
       if(p){const ci=p.closest('.ci');closeAll(ci);ci.classList.toggle('op');
         if(ci.classList.contains('op')){const ph=ci.querySelector('.pal').offsetHeight,r=ci.getBoundingClientRect();
           const dy=r.bottom+ph-(visBottom()-16);if(dy>0)animScroll(sc,sc.scrollTop+dy,DUR)}
         return}
       if(pc){const ci=pc.closest('.ci'),k=item(pc);k.c=pc.dataset.pc;ci.querySelector('.dot').style.setProperty('--c',k.c);
         ci.querySelectorAll('[data-pc]').forEach(x=>x.classList.toggle('on',x===pc));dirty();setTimeout(()=>ci.classList.remove('op'),220);return}
-      if(d){if(cl.classList.contains('drag')||d.disabled||cl.querySelectorAll('.ci:not(.gone)').length<=1)return;const ci=d.closest('.ci'),k=item(d);list=list.filter(x=>x!==k);
+      if(d){if(cl.classList.contains('drag')||cl.querySelectorAll('.ci:not(.gone)').length<=1)return;
+        let ci=d.closest('.ci');
+        /* 접히는 중인 줄의 −를 또 누르면 그 자리로 올라오는 다음 줄을 지움(같은 자리 연속 삭제) */
+        if(ci.classList.contains('gone')){let n=ci.nextElementSibling;while(n&&n.classList.contains('gone'))n=n.nextElementSibling;if(!n)return;ci=n;d=n.querySelector('[data-d]')}
+        if(d.disabled)return;const k=item(d);if(!k)return;list=list.filter(x=>x!==k);
         if(orig.has(k.id)){const o=cats.find(x=>x.id===k.id);arch.push({...o,off:true})}
         dirty();renderHid();
         const ae=document.activeElement;
-        if(ae&&sh.contains(ae)&&ae.matches('input')){const all=[...cl.querySelectorAll('.ci')].filter(x=>x!==ci&&!x.classList.contains('gone')),idx=[...cl.querySelectorAll('.ci')].indexOf(ci);
+        if(ae&&ae.matches('input')&&ci.contains(ae)){const all=[...cl.querySelectorAll('.ci')].filter(x=>x!==ci&&!x.classList.contains('gone')),idx=[...cl.querySelectorAll('.ci')].indexOf(ci);
           const tgt=all.filter(x=>[...cl.querySelectorAll('.ci')].indexOf(x)<idx).pop()||all[0];
           if(tgt)psFocus(tgt.querySelector('[data-i]'));else ae.blur()}
         ci.classList.add('gone');lockLast();
@@ -1086,7 +1096,12 @@ function editCats(){
       const k={id:uid(),n:'',c:PAL[list.length%PAL.length]};list.push(k);
       cl.insertAdjacentHTML('beforeend',rowH(k));const ci=cl.lastElementChild;sqobs(ci);
       sizeAnim(ci,true);lockLast();
-      const i=ci.querySelector('[data-i]');if(kbOn())psFocus(i);else focusInto(i);
+      const i=ci.querySelector('[data-i]');
+      if(kbOn()){i.focus({preventScroll:true});
+        /* 키보드가 떠 있으면: 버튼이 키보드에 닿는 만큼만, 새 줄이 펼쳐지는 매 프레임에 맞춰 목록을 올림 → 버튼이 제자리에 머물러 같은 자리를 계속 누를 수 있음 */
+        const need=psRevealDy(i),full=ci._fullH||58;
+        if(need>0){cancelAnimationFrame(sc._sa);sc._run=1;const base=sc.scrollTop,f=()=>{const h=ci.getBoundingClientRect().height;sc.scrollTop=base+need*Math.min(1,h/full);if(ci._fullH)sc._sa=requestAnimationFrame(f);else{sc.scrollTop=base+need;sc._run=0}};f()}
+      }else focusInto(i);
     };
     sh.querySelector('[data-x]').onclick=()=>end(null);
     sh.querySelector('[data-o]').onclick=async()=>{if(okB.disabled)return;
@@ -1135,9 +1150,10 @@ function editCats(){
     hw.addEventListener('mousedown',e=>{const a=document.activeElement;if(a&&a.matches('input')&&sh.contains(a))e.preventDefault()});
     hw.addEventListener('click',e=>{
       /* 완전히 삭제: 숨긴 목록에서도 빼지만 지난 기록 표시용 정보는 남겨 둠(gone) */
-      const g=e.target.closest('[data-g]');if(g){const r=g.closest('.hidr'),h=arch.find(x=>x.id===r.dataset.id);if(!h)return;h.gone=true;
+      const nextLive=r=>{while(r&&r.classList.contains('gone'))r=r.nextElementSibling;return r};
+      const g=e.target.closest('[data-g]');if(g){const r=nextLive(g.closest('.hidr'));if(!r)return;const h=arch.find(x=>x.id===r.dataset.id);if(!h)return;h.gone=true;r.classList.add('gone');
         if(hidList().length){sizeAnim(r,false,()=>renderHid(false));sqFollow(hw.querySelector('.hidc'),DUR+40)}else renderHid();dirty();return}
-      const b=e.target.closest('[data-r]');if(!b)return;const hr=b.closest('.hidr'),i=arch.findIndex(h=>h.id===hr.dataset.id);if(i<0)return;
+      const b=e.target.closest('[data-r]');if(!b)return;const hr=nextLive(b.closest('.hidr'));if(!hr)return;const i=arch.findIndex(h=>h.id===hr.dataset.id);if(i<0)return;hr.classList.add('gone');
       const k={...arch.splice(i,1)[0]};delete k.off;delete k.gone;list.push(k);
       cl.insertAdjacentHTML('beforeend',rowH(k));const ci=cl.lastElementChild;sqobs(ci);
       sizeAnim(ci,true);
@@ -1150,7 +1166,7 @@ function editCats(){
     const lpCancel=()=>{L=null};
     cl.addEventListener('touchstart',e=>{
       if(e.touches.length>1||L)return;
-      const hd=e.target.closest('[data-h]');if(!hd||hd.disabled)return;
+      const hd=e.target.closest('[data-h]');if(!hd||hd.disabled||P.classList.contains('kbx'))return;  /* 키보드가 떠 있을 땐 순서 바꾸기 끔 */
       const ci=hd.closest('.ci');if(!ci||ci.classList.contains('gone')||cl.querySelector('.gone'))return;
       const t=e.touches[0];L={ci,x0:t.clientX,y0:t.clientY,y:t.clientY,on:false};lpStart();
     },{passive:true});
@@ -1160,9 +1176,12 @@ function editCats(){
       const items=[...cl.querySelectorAll('.ci')],from=items.indexOf(L.ci);
       Object.assign(L,{items,from,to:from,tops:items.map(n=>n.offsetTop),hs:items.map(n=>n.offsetHeight),st0:sc.scrollTop});
       sc.style.overflowY='hidden';cl.classList.add('drag');L.ci.classList.add('drg');hap();
-      const loop=()=>{if(!L||!L.on)return;const top=psNavB()+10,bot=visBottom()-10;
+      /* 끝에서 자동 스크롤: 실제로 보이는 위·아래 끝 기준(키보드가 없으면 화면 끝), 그리고 내용(카테고리 추가 버튼) 너머 빈 곳까지는 가지 않음 */
+      const pa=sh.querySelector('.padd');
+      const loop=()=>{if(!L||!L.on)return;const top=psNavB()+10,bot=(kbOn()&&vv?vv.offsetTop+vv.height:innerHeight)-10;
         let v=0;if(L.y<top+44)v=-Math.min(10,(top+44-L.y)/4);else if(L.y>bot-44)v=Math.min(10,(L.y-bot+44)/4);
-        if(v){const b=sc.scrollTop;sc.scrollTop+=v;if(sc.scrollTop!==b)lpLayout()}
+        if(v>0)v=Math.min(v,Math.max(0,pa.getBoundingClientRect().bottom-(bot-6)));
+        if(v){const b=sc.scrollTop;sc.scrollTop=Math.max(0,b+v);if(sc.scrollTop!==b)lpLayout()}
         L.raf=requestAnimationFrame(loop)};
       L.raf=requestAnimationFrame(loop);
     }
@@ -1629,7 +1648,7 @@ function focusInto(el,after){
     setTimeout(()=>{
       if(tok!==fTok)return;
       const dy=liftOf(el);
-      if(inPs){if(dy>1&&kbOn()){const sc=PSS();animScroll(sc,Math.min(sc.scrollHeight-sc.clientHeight,sc.scrollTop+dy),300,fin)}else fin()}
+      if(inPs){const sc=PSS(),d2=psRevealDy(el);if(d2>1&&kbOn()){fin();animScroll(sc,Math.max(sc.scrollTop,Math.min(sc.scrollHeight-sc.clientHeight,sc.scrollTop+d2)),320)}else fin()}
       else if(dy>1){if(inSheet){const sc=sheetScr();animScroll(sc,Math.min(sc.scrollHeight-sc.clientHeight,sc.scrollTop+dy),300,fin)}else scrollToY(SC.scrollTop+dy,320,fin)}
       else fin();
     },inSheet&&!wasKb?380:0);
@@ -1681,7 +1700,13 @@ function fitVV(){
   const ov=Math.max(0,Math.round(innerHeight-vv.height));kboHold=!kb?0:(ov>kboHold||kboHold-ov>70)?ov:kboHold;
   dg.setProperty('--kbo',kboHold+'px');
   /* 카테고리 시트 아래 여백 = 키보드 높이. 시트가 열려 있는 동안은 줄이지 않음(키보드가 내려가도 목록이 움직이지 않게) */
-  {const P=$('#ps'),k=kb?Math.round(innerHeight-vv.height):0;if(k>(P._kbp||0)||!P.classList.contains('on')){P._kbp=k;P.style.setProperty('--kbp',k+'px')}}
+  {const P=$('#ps'),k=kb?Math.round(innerHeight-vv.height):0,on=P.classList.contains('on'),sc=PSS();
+    if(!on||k>(P._kbp||0)){clearTimeout(P._kt);P._kbp=k;P.style.setProperty('--kbp',k+'px')}
+    else if(!k&&P._kbp&&sc&&!P._kt){
+      /* 키보드가 내려가면: 그 자리에 비어 있던 공간을 보고 있었다면 키보드와 같이 부드럽게 내려 앉힌 뒤 여백을 줄임(목록이 툭 떨어지지 않게) */
+      P._kt=setTimeout(()=>{P._kt=0;if(kbOn())return;const mx=Math.max(0,sc.scrollHeight-P._kbp-sc.clientHeight);
+        const drop=()=>{P._kbp=0;P.style.setProperty('--kbp','0px')};
+        if(sc.scrollTop>mx+1)animScroll(sc,mx,380,drop);else drop()},60)}}
   vvSync();vvWatch(700);if(!kb)vvSettle();
   if(document.documentElement.classList.contains('kb')!==kb){document.documentElement.classList.toggle('kb',kb);if(kb)keepSoon(document.activeElement,60);setTimeout(sheetEdge,400)}
 }
