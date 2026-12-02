@@ -515,6 +515,7 @@ function start(){
   });
 }
 function pick(ym,quiet){
+  if(!quiet)stick=false;
   if(cur===ym&&unE)return;
   const IN=$('#in');
   if(!quiet&&cur&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -671,7 +672,14 @@ function reconcile(want,gone,how,have){
   $('#emp').classList.toggle('hide',!loaded||!!entries.length||!!nr||mode==='cat');
   sqobs(LS);sepSync();
   renderCats();nmFade();
+  /* 앱을 켰을 때는 목록 맨 아래(마지막 내역)가 보이게. 짧으면 그대로. 손으로 스크롤하거나 편집·달 이동을 하면 그때부터는 건드리지 않음 */
+  stickEnd();
 }
+var stick=true;
+function stickEnd(){if(stick&&!edRow&&mode!=='cat'&&SC.scrollHeight-SC.clientHeight-SC.scrollTop>.5){ownScrollAt=performance.now();SC.scrollTop=SC.scrollHeight}}
+/* 하단 막대 높이·내용 높이가 늦게 정해져도 맨 아래 유지(손대기 전까지만) */
+{const ro=new ResizeObserver(()=>stickEnd());ro.observe($('#in'));ro.observe(SC);ro.observe($('#bar'))}
+SC.addEventListener('touchstart',()=>{stick=false},{passive:true});SC.addEventListener('wheel',()=>{stick=false},{passive:true});
 /* 내역 글자가 칸보다 길면 …대신 오른쪽 끝을 페이드로 */
 function nmFade(){requestAnimationFrame(()=>document.querySelectorAll('#ls .rc .nm').forEach(n=>n.classList.toggle('ov',n.scrollWidth>n.clientWidth+1)))}
 addEventListener('resize',()=>nmFade());document.fonts&&document.fonts.ready.then(nmFade);
@@ -799,7 +807,7 @@ function closeLayout(row){
     const edi=row.querySelector('.edi');if(edi)edi.innerHTML='';
   },DUR+30);
 }
-function openEditor(row,e){
+function openEditor(row,e){stick=false;
   const prev=edRow!==row?edRow:null;
   const st0=prev?(prev._st0??SC.scrollTop):SC.scrollTop;
   closeOpen();hidePop();hideDp();
@@ -1268,13 +1276,13 @@ function closeOpen(except){if(openRow&&openRow!==except){const r=openRow;openRow
 function gStart(x,y,t){
   if(D)return;
   const row=t.closest&&t.closest('.row');
-  if(!row||row._del||row.classList.contains('out')||row.classList.contains('o')||row.classList.contains('new')||t.closest('.ed')||edRow){return}
+  if(!row||row._del||row.classList.contains('out')||row.classList.contains('o')||row.classList.contains('new')||t.closest('.ed')){return}
   if(t.closest('.rxb'))return;
   if(openRow&&openRow!==row){closeOpen(row);noClick=Date.now()}   /* 다른 줄이 열려 있으면 이번 탭은 닫기만 */
   swStop(row);row._w=row.offsetWidth;
   const base=row._x||0;
   G={row,x0:x,y0:y,base,mode:null,x:base,vs:[]};
-  if(Math.abs(base)<.5)G.tm=setTimeout(()=>{if(G&&!G.mode)dragStart()},420);
+  if(Math.abs(base)<.5&&!edRow)G.tm=setTimeout(()=>{if(G&&!G.mode)dragStart()},420);
 }
 function gMove(x,y,ev){
   if(!G)return;const dx=x-G.x0,dy=y-G.y0;
@@ -1584,7 +1592,7 @@ if(vv){vv.addEventListener('resize',fitVV);vv.addEventListener('scroll',fitVV);f
 var vvFixT=0;
 function vvSettle(){clearTimeout(vvFixT);vvFixT=setTimeout(()=>{if(!kbOn()&&vv&&(vv.offsetTop>1||scrollY>1))scrollTo(0,0)},700)}
 addEventListener('scroll',()=>{if(!kbOn())vvSettle()},{passive:true});
-function syncPb(){const b=$('#bar'),f=b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0);SC.style.setProperty('--pb',(f+24)+'px');$('#fbm').style.height=(f+30)+'px';ftSync()}
+function syncPb(){const b=$('#bar'),f=b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0);SC.style.setProperty('--pb',(f+36)+'px');$('#fbm').style.height=(f+30)+'px';ftSync();stickEnd()}
 addEventListener('resize',syncPb);
 if(window.ResizeObserver)new ResizeObserver(syncPb).observe($('#bar'));syncPb();
 setTimeout(()=>{try{const p=document.createElement('div');p.style.cssText='position:fixed;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom)';document.body.appendChild(p);const cs=getComputedStyle(p),t=parseFloat(cs.top)||0,b=parseFloat(cs.bottom)||0;p.remove();if(b>0)localStorage.setItem('gsa',JSON.stringify({t,b}))}catch(e){}},800);
