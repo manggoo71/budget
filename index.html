@@ -88,7 +88,7 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .padd:active{transform:scale(.97);transition-duration:.12s}
 .padd svg{width:20px;height:20px}
 #sp{height:0}
-.gt{display:flex;align-items:center;height:18px;margin:6px 8px 10px;font-size:14px;font-weight:700;color:var(--mu)}
+.gt{display:flex;align-items:center;height:18px;margin:12px 8px 0;font-size:14px;font-weight:700;color:var(--mu)}
 .gt #cnt{margin-left:auto;font-weight:600;font-size:13px}
 #ls{--w:100%!important;--h:100%!important;position:relative;background:var(--cd);--r:24px;border-radius:var(--r);overflow:hidden}
 #ls:empty{display:none}
@@ -157,7 +157,6 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .dtb>span{color:var(--mu);font-size:15px;transition:color .2s}.dtb b{font-weight:600}.r3 .tg span{color:var(--mu);font-size:15px;transition:color .2s}.r3 .tg:has(.sw.on) span{color:var(--tx)}
 .r3{display:grid;grid-template-columns:1fr 1fr;gap:8px}.r3>:only-child{grid-column:1/-1}
 .r3 .tg{min-width:0;width:auto}
-.dtb:active{opacity:.7}
 .r2{display:flex;gap:8px}
 .r2 .fr{flex:1;min-width:0}
 .dd{display:flex;gap:8px;margin-bottom:8px}
@@ -357,10 +356,10 @@ html.sk #cnt{opacity:0}
   <div id="ft" aria-hidden="true"></div>
 </header>
 <div id="sc"><div id="in">
-  <div class="gt"><span class="t">사용 내역</span><span class="t" id="cnt"></span></div>
   <div id="ls"></div><div id="lcov"></div>
   <div class="emp hide" id="emp">아래 + 버튼으로 첫 내역을 추가하세요</div>
   <div id="cv" class="hide"></div>
+  <div class="gt"><span class="t" id="cnt"></span></div>
   <div id="sp"></div>
 </div></div>
 <div id="fbm" aria-hidden="true"></div>
@@ -885,7 +884,7 @@ function growSpacer(row){const sp=$('#sp');sp.style.height='0px';const need=rowT
 const RCUP=40;
 function rowTop(row){let off=48;const fn=row.classList.contains('o')&&row.querySelector('.fa');
   if(fn){const at=n=>{let y=0;for(;n;n=n.offsetParent)y+=n.offsetTop;return y};  /* 펼침 애니메이션 중이라 변형(transform)이 걸려 있으니 레이아웃 기준으로 잼 */
-    off=Math.max(-RCUP,Math.min(48,Math.floor(panSafe()-SC.getBoundingClientRect().top-(at(fn)+fn.offsetHeight/2-at(row)))))}
+    off=Math.max(row.classList.contains('new')?8:-RCUP,Math.min(48,Math.floor(panSafe()-SC.getBoundingClientRect().top-(at(fn)+fn.offsetHeight/2-at(row)))))}
   return Math.max(0,IN.offsetTop+LS.offsetTop+row.offsetTop-off)}
 /* 입력칸을 누르면 키보드 바로 위에 보이게(카테고리 줄은 위로 넘기지 않음) */
 function keepVisible(el){
