@@ -1074,7 +1074,7 @@ function editCats(){
       const k={id:uid(),n:'',c:PAL[list.length%PAL.length]};list.push(k);
       cl.insertAdjacentHTML('beforeend',rowH(k));const ci=cl.lastElementChild;sqobs(ci);
       const h=ci.offsetHeight;ci.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:DUR,easing:EZ});
-      requestAnimationFrame(()=>{const i=ci.querySelector('[data-i]');if(kbOn())psFocus(i);else focusInto(i)});
+      const i=ci.querySelector('[data-i]');if(kbOn())psFocus(i);else focusInto(i);
     };
     sh.querySelector('[data-x]').onclick=()=>end(null);
     sh.querySelector('[data-o]').onclick=async()=>{if(okB.disabled)return;
@@ -1090,19 +1090,28 @@ function editCats(){
     };
     /* 숨긴 카테고리: 지운 카테고리는 지난 기록을 위해 보관. 탭하면 다시 목록으로 */
     const hw=sh.querySelector('.hidw');let hidT=0;
-    function renderHid(){const h=hidList();
-      hw.innerHTML=h.length?`<div class="hidh t">${T('숨긴 카테고리')}</div><div class="hidc">${h.map(k=>`<div class="hidr" data-id="${k.id}"><button class="hpl" data-r aria-label="다시 사용">${ICO.plusc}</button><span class="dot" style="--c:${k.c}">${T(esc(k.n))}</span><button class="hdl t" data-g>${T('삭제')}</button></div>`).join('')}</div>`:'';sqobs(hw)}
-    renderHid();
+    /* 숨긴 목록이 생기고 없어질 때 높이를 부드럽게(아래 '카테고리 추가' 버튼·목록이 덜컹이지 않게) */
+    function renderHid(anim=true){const h=hidList();
+      const html=h.length?`<div class="hidh t">${T('숨긴 카테고리')}</div><div class="hidc">${h.map(k=>`<div class="hidr" data-id="${k.id}"><button class="hpl" data-r aria-label="다시 사용">${ICO.plusc}</button><span class="dot" style="--c:${k.c}">${T(esc(k.n))}</span><button class="hdl t" data-g>${T('삭제')}</button></div>`).join('')}</div>`:'';
+      if(html===hw._html)return;hw._html=html;
+      const h0=hw.offsetHeight;if(hw._an)hw._an.cancel();
+      if(!html&&anim&&h0){hw._an=hw.animate([{height:h0+'px',opacity:1},{height:'0px',opacity:0}],{duration:DUR,easing:EZ});hw.style.overflow='hidden';hw._an.onfinish=()=>{hw._an=null;hw.style.overflow='';if(!hw._html)hw.innerHTML=''};return}
+      hw.innerHTML=html;sqobs(hw);
+      const h1=hw.offsetHeight;
+      if(anim&&h0!==h1){hw.style.overflow='hidden';hw._an=hw.animate([{height:h0+'px'},{height:h1+'px'}],{duration:DUR,easing:EZ});hw._an.onfinish=()=>{hw._an=null;hw.style.overflow=''}}}
+    renderHid(false);
     hw.addEventListener('mousedown',e=>{const a=document.activeElement;if(a&&a.matches('input')&&sh.contains(a))e.preventDefault()});
     hw.addEventListener('click',e=>{
       /* 완전히 삭제: 숨긴 목록에서도 빼지만 지난 기록 표시용 정보는 남겨 둠(gone) */
       const g=e.target.closest('[data-g]');if(g){const r=g.closest('.hidr'),h=arch.find(x=>x.id===r.dataset.id);if(!h)return;h.gone=true;
-        const ht=r.offsetHeight;r.animate([{height:ht+'px',opacity:1},{height:'0px',opacity:0}],{duration:DUR,easing:EZ,fill:'forwards'}).onfinish=()=>{renderHid()};dirty();return}
-      const b=e.target.closest('[data-r]');if(!b)return;const i=arch.findIndex(h=>h.id===b.closest('.hidr').dataset.id);if(i<0)return;
+        const ht=r.offsetHeight;r.animate([{height:ht+'px',opacity:1},{height:'0px',opacity:0}],{duration:DUR,easing:EZ,fill:'forwards'}).onfinish=()=>{hidList().length?renderHid(false):renderHid()};dirty();return}
+      const b=e.target.closest('[data-r]');if(!b)return;const hr=b.closest('.hidr'),i=arch.findIndex(h=>h.id===hr.dataset.id);if(i<0)return;
       const k={...arch.splice(i,1)[0]};delete k.off;delete k.gone;list.push(k);
       cl.insertAdjacentHTML('beforeend',rowH(k));const ci=cl.lastElementChild;sqobs(ci);
       const h=ci.offsetHeight;ci.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:DUR,easing:EZ});
-      renderHid();dirty()});
+      dirty();
+      if(hidList().length){const ht=hr.offsetHeight;hr.animate([{height:ht+'px',opacity:1},{height:'0px',opacity:0}],{duration:DUR,easing:EZ,fill:'forwards'}).onfinish=()=>renderHid(false)}
+      else renderHid()});
     /* 순서 바꾸기: 오른쪽 손잡이(≡)를 잡고 끌기. 손잡이에서만 시작하니 입력칸 글자 선택과 겹치지 않음 */
     let L=null;
     const hap=()=>{const a=document.activeElement;haptic();if(a&&a!==document.activeElement&&a.matches&&a.matches('input')&&sh.contains(a))a.focus({preventScroll:true})};
@@ -1588,7 +1597,7 @@ function focusInto(el,after){
     setTimeout(()=>{
       if(tok!==fTok)return;
       const dy=liftOf(el);
-      if(inPs){if(dy>1){const sc=PSS();animScroll(sc,Math.min(sc.scrollHeight-sc.clientHeight,sc.scrollTop+dy),300,fin)}else fin()}
+      if(inPs){if(dy>1&&kbOn()){const sc=PSS();animScroll(sc,Math.min(sc.scrollHeight-sc.clientHeight,sc.scrollTop+dy),300,fin)}else fin()}
       else if(dy>1){if(inSheet){const sc=sheetScr();animScroll(sc,Math.min(sc.scrollHeight-sc.clientHeight,sc.scrollTop+dy),300,fin)}else scrollToY(SC.scrollTop+dy,320,fin)}
       else fin();
     },inSheet&&!wasKb?380:0);
