@@ -253,7 +253,7 @@ html.sk #mlb{width:90px;height:16px}html.sk #vt{width:110px;height:20px}html.sk 
 html.sk #cnt{opacity:0}
 /* 하단 패널: 잔액·예산 + 입금 + 버튼 */
 #bar{position:absolute;--tg:max(8px,calc(var(--sab) - 16px));left:var(--tg);right:var(--tg);bottom:max(8px,calc(var(--sab) - 6px));z-index:4;transition:opacity .22s,transform .3s var(--e)}
-#bar .bsh{position:absolute;inset:0;border-radius:26px;box-shadow:0 4px 18px var(--sh);pointer-events:none}
+#bar .bsh{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 4px 9px var(--sh))}  /* 그림자를 카드 모양(스쿼클) 그대로 — 둥근 모서리 근처에 모양이 다른 그림자가 겹쳐 생기던 각진 자국 제거 */
 #bar .bbg{position:absolute;inset:0;background:var(--cd);--r:26px;border-radius:var(--r);pointer-events:none}
 .bp{position:relative;padding:14px 16px 0 18px}
 .bp{cursor:pointer;transition:transform .55s var(--eb)}
@@ -377,7 +377,7 @@ html.sk #cnt{opacity:0}
 </div></div>
 <div id="fbm" aria-hidden="true"></div>
 <div id="bar">
-  <div class="bsh"></div><div class="bbg"></div>
+  <div class="bsh"><div class="bbg"></div></div>
   <div id="ud"><span class="t">삭제했어요</span><button id="udb"><span class="t">되돌리기</span></button></div>
   <div class="bp" id="bp" role="button" aria-label="예산 수정">
     <div class="b1"><b class="t" id="vt">0원</b><b class="t" id="bal">0원</b></div>
@@ -1070,7 +1070,10 @@ function editCats(){
     /* 줄이 생기고 없어질 때 높이와 함께 위아래 여백까지 0으로(여백만 남았다가 마지막에 툭 사라지며 덜컹이던 것) */
     const sizeAnim=(el,show,done)=>{const cs=getComputedStyle(el),pt=cs.paddingTop,pb=cs.paddingBottom,h=el.offsetHeight;el._fullH=show?h:0;const 
       full={height:h+'px',paddingTop:pt,paddingBottom:pb,opacity:1},none={height:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0};
-      const an=el.animate(show?[none,full]:[full,none],{duration:DUR,easing:EZ,fill:show?'none':'forwards'});an.onfinish=()=>{el._fullH=0;done&&done()};sqFollow(el.closest('.hidc'),DUR+40);return an};
+      const an=el.animate(show?[none,full]:[full,none],{duration:DUR,easing:EZ,fill:show?'none':'forwards'});an.onfinish=()=>{el._fullH=0;done&&done()};
+      /* 줄 내용은 아래에서 떠오르듯(지워질 땐 가라앉듯) */
+      const inner=el.firstElementChild,dy=Math.round(Math.min(22,h*.4));
+      if(inner)inner.animate(show?[{transform:`translate3d(0,${dy}px,0)`},{transform:'none'}]:[{transform:'none'},{transform:`translate3d(0,${dy}px,0)`}],{duration:DUR,easing:EZ,fill:show?'none':'forwards'});sqFollow(el.closest('.hidc'),DUR+40);return an};
     const closeAll=except=>cl.querySelectorAll('.ci.op').forEach(c=>{if(c!==except)c.classList.remove('op')});
     cl.addEventListener('input',e=>{const i=e.target.closest('[data-i]');if(!i)return;clearTimeout(hidT);hidT=setTimeout(renderHid,250);i.value=i.value.slice(0,3);const k=item(i);k.n=i.value;i.closest('.ci').querySelector('.dot').innerHTML=T(esc(k.n)||'—');dirty()});
     /* 칸에서 '다음'(엔터): 다음 칸으로, 마지막이면 키보드 닫기 */
@@ -1106,18 +1109,24 @@ function editCats(){
     sh.addEventListener('click',e=>{if(P.classList.contains('kbx')&&!e.target.closest('.psn')&&e.clientY<psNavB()){e.preventDefault();e.stopPropagation()}},true);
     sh.addEventListener('mousedown',e=>{if(P.classList.contains('kbx')&&!e.target.closest('.psn button')&&e.clientY<psNavB()){e.preventDefault();return}const a=document.activeElement;if(e.target.closest('[data-d],[data-add],[data-p],[data-pc],[data-h]')&&a&&a.matches('input')&&sh.contains(a))e.preventDefault()});
     sh.querySelector('[data-add]').onclick=()=>{
-      const k={id:uid(),n:'',c:PAL[list.length%PAL.length]};list.push(k);
-      cl.insertAdjacentHTML('beforeend',rowH(k));const ci=cl.lastElementChild;sqobs(ci);
-      sizeAnim(ci,true);lockLast();
-      const i=ci.querySelector('[data-i]'),kb=kbOn();
-      if(kb)i.focus({preventScroll:true});else{
-        /* 키보드가 아직 없으면: 곧 올라올 키보드 높이만큼 아래 여백을 미리 두고, 키보드는 탭한 그 순간 띄움 */
-        const k=Math.round(kbH);if(k>(P._kbp||0)){P._kbp=k;P.style.setProperty('--kbp',k+'px')}
-        focusInto(i,null,true)}
-      /* 버튼이 (올라올) 키보드에 닿는 만큼만, 새 줄이 펼쳐지는 매 프레임에 맞춰 목록을 올림 → 버튼이 제자리에 머물러 같은 자리를 계속 누를 수 있고,
-         키보드가 올라오는 동안에도 버튼이 내려갔다 올라오지 않음 */
-      const need=psRevealDy(i),full=ci._fullH||58;
-      if(need>0){psStopGlide();cancelAnimationFrame(sc._sa);sc._run=1;const base=sc.scrollTop,f=()=>{const h=ci.getBoundingClientRect().height;sc.scrollTop=base+need*Math.min(1,h/full);if(ci._fullH)sc._sa=requestAnimationFrame(f);else{sc.scrollTop=base+need;sc._run=0}};f()}
+      /* 탭 순간엔 키보드만 띄우고(iOS는 탭 안에서만 키보드를 열어 줌) 무거운 일은 다음 프레임으로 → 버튼 눌림이 풀리는 모션이 끊기지 않음 */
+      const kb=kbOn();
+      if(!kb){const k=Math.round(kbH);if(k>(P._kbp||0)){P._kbp=k;P.style.setProperty('--kbp',k+'px')}kbfFocus('text','next')}
+      requestAnimationFrame(()=>{
+        const k={id:uid(),n:'',c:PAL[list.length%PAL.length]};list.push(k);
+        cl.insertAdjacentHTML('beforeend',rowH(k));const ci=cl.lastElementChild;sqobs(ci);
+        const an=sizeAnim(ci,true);lockLast();
+        const i=ci.querySelector('[data-i]');
+        if(kb)i.focus({preventScroll:true});else focusInto(i,null,true);
+        /* 버튼이 (올라올) 키보드에 닿는 만큼만, 새 줄이 펼쳐지는 매 프레임에 맞춰 목록을 올림 → 버튼이 제자리에 머물러 같은 자리를 계속 누를 수 있고,
+           키보드가 올라오는 동안에도 버튼이 내려갔다 올라오지 않음. 애니메이션이 실제로 시작되기 전 프레임엔 아직 다 펼친 높이로 읽히므로 기다림 */
+        const need=psRevealDy(i),full=ci._fullH||58;
+        if(need>0){psStopGlide();cancelAnimationFrame(sc._sa);sc._run=1;const base=sc.scrollTop,
+          f=()=>{if(an.playState==='running'&&!(an.currentTime>0)){sc._sa=requestAnimationFrame(f);return}
+            const h=ci._fullH?ci.getBoundingClientRect().height:full;sc.scrollTop=base+need*Math.min(1,h/full);
+            if(ci._fullH)sc._sa=requestAnimationFrame(f);else sc._run=0};
+          sc._sa=requestAnimationFrame(f)}
+      });
     };
     sh.querySelector('[data-x]').onclick=()=>end(null);
     sh.querySelector('[data-o]').onclick=async()=>{if(okB.disabled)return;
