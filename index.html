@@ -721,7 +721,8 @@ function setMode(v,anim=true){
   $('#ls').classList.toggle('hide',cat);$('#cv').classList.toggle('hide',!cat);
   $('#emp').classList.toggle('hide',!loaded||cat||!!entries.length);
   if(cat)renderCats();
-  ownScrollAt=performance.now();SC.scrollTop=0;
+  /* 앱 시작 때(서버 연결 후 한 번 더 불림)는 스크롤을 건드리지 않음 — 맨 위로 갔다가 다시 맨 아래로 내려가며 덜컹였음 */
+  if(anim){ownScrollAt=performance.now();SC.scrollTop=0}else stickEnd();
   if(anim)(cat?$('#cv'):LS).animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:EZ});
 }
 $('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.v)});
