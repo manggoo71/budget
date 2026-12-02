@@ -1041,6 +1041,10 @@ function editCats(){
     /* 바뀐 게 있을 때만 저장 활성화 */
     const okB=sh.querySelector('[data-o]'),dirty=()=>{okB.disabled=sig()===sig0};dirty();
     const item=el=>list.find(k=>k.id===el.closest('.ci').dataset.id);
+    /* 줄이 생기고 없어질 때 높이와 함께 위아래 여백까지 0으로(여백만 남았다가 마지막에 툭 사라지며 덜컹이던 것) */
+    const sizeAnim=(el,show,done)=>{const cs=getComputedStyle(el),pt=cs.paddingTop,pb=cs.paddingBottom,h=el.offsetHeight,
+      full={height:h+'px',paddingTop:pt,paddingBottom:pb,opacity:1},none={height:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0};
+      const an=el.animate(show?[none,full]:[full,none],{duration:DUR,easing:EZ,fill:show?'none':'forwards'});if(done)an.onfinish=done;return an};
     const closeAll=except=>cl.querySelectorAll('.ci.op').forEach(c=>{if(c!==except)c.classList.remove('op')});
     cl.addEventListener('input',e=>{const i=e.target.closest('[data-i]');if(!i)return;clearTimeout(hidT);hidT=setTimeout(renderHid,250);i.value=i.value.slice(0,3);const k=item(i);k.n=i.value;i.closest('.ci').querySelector('.dot').innerHTML=T(esc(k.n)||'—');dirty()});
     /* 칸에서 '다음'(엔터): 다음 칸으로, 마지막이면 키보드 닫기 */
@@ -1062,7 +1066,7 @@ function editCats(){
           const tgt=all.filter(x=>[...cl.querySelectorAll('.ci')].indexOf(x)<idx).pop()||all[0];
           if(tgt)psFocus(tgt.querySelector('[data-i]'));else ae.blur()}
         ci.classList.add('gone');
-        const h=ci.offsetHeight;ci.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:DUR,easing:EZ,fill:'forwards'}).onfinish=()=>ci.remove()}
+        sizeAnim(ci,false,()=>ci.remove())}
     });
     /* 입력 중에 삭제·추가·색 고르기를 눌러도 커서(키보드)가 내려가지 않게: 버튼이 포커스를 가져가지 않도록 */
     /* 입력 중(키보드가 떠 있을 때)에는 위쪽 막대가 터치를 막지 않음: iOS는 '가려진 칸'을 ∧ 이동 대상에서 빼 버리기 때문.
@@ -1074,7 +1078,7 @@ function editCats(){
     sh.querySelector('[data-add]').onclick=()=>{
       const k={id:uid(),n:'',c:PAL[list.length%PAL.length]};list.push(k);
       cl.insertAdjacentHTML('beforeend',rowH(k));const ci=cl.lastElementChild;sqobs(ci);
-      const h=ci.offsetHeight;ci.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:DUR,easing:EZ});
+      sizeAnim(ci,true);
       const i=ci.querySelector('[data-i]');if(kbOn())psFocus(i);else focusInto(i);
     };
     sh.querySelector('[data-x]').onclick=()=>end(null);
@@ -1097,21 +1101,24 @@ function editCats(){
       if(html===hw._html)return;hw._html=html;
       const h0=hw.offsetHeight;if(hw._an)hw._an.cancel();
       if(!html&&anim&&h0){hw._an=hw.animate([{height:h0+'px',opacity:1},{height:'0px',opacity:0}],{duration:DUR,easing:EZ});hw.style.overflow='hidden';hw._an.onfinish=()=>{hw._an=null;hw.style.overflow='';if(!hw._html)hw.innerHTML=''};return}
+      const had=new Set([...hw.querySelectorAll('.hidr')].map(r=>r.dataset.id));
       hw.innerHTML=html;sqobs(hw);
-      const h1=hw.offsetHeight;
-      if(anim&&h0!==h1){hw.style.overflow='hidden';hw._an=hw.animate([{height:h0+'px'},{height:h1+'px'}],{duration:DUR,easing:EZ});hw._an.onfinish=()=>{hw._an=null;hw.style.overflow=''}}}
+      const h1=hw.offsetHeight;if(!anim)return;
+      /* 처음 생길 땐 영역 전체를 펼치고, 이미 있으면 새 줄만 펼침(카드 둥근 아래 모서리가 잘리지 않게) */
+      if(!h0){hw.style.overflow='hidden';hw._an=hw.animate([{height:'0px',opacity:0},{height:h1+'px',opacity:1}],{duration:DUR,easing:EZ});hw._an.onfinish=()=>{hw._an=null;hw.style.overflow=''}}
+      else hw.querySelectorAll('.hidr').forEach(r=>{if(!had.has(r.dataset.id))sizeAnim(r,true)})}
     renderHid(false);
     hw.addEventListener('mousedown',e=>{const a=document.activeElement;if(a&&a.matches('input')&&sh.contains(a))e.preventDefault()});
     hw.addEventListener('click',e=>{
       /* 완전히 삭제: 숨긴 목록에서도 빼지만 지난 기록 표시용 정보는 남겨 둠(gone) */
       const g=e.target.closest('[data-g]');if(g){const r=g.closest('.hidr'),h=arch.find(x=>x.id===r.dataset.id);if(!h)return;h.gone=true;
-        const ht=r.offsetHeight;r.animate([{height:ht+'px',opacity:1},{height:'0px',opacity:0}],{duration:DUR,easing:EZ,fill:'forwards'}).onfinish=()=>{hidList().length?renderHid(false):renderHid()};dirty();return}
+        if(hidList().length)sizeAnim(r,false,()=>renderHid(false));else renderHid();dirty();return}
       const b=e.target.closest('[data-r]');if(!b)return;const hr=b.closest('.hidr'),i=arch.findIndex(h=>h.id===hr.dataset.id);if(i<0)return;
       const k={...arch.splice(i,1)[0]};delete k.off;delete k.gone;list.push(k);
       cl.insertAdjacentHTML('beforeend',rowH(k));const ci=cl.lastElementChild;sqobs(ci);
-      const h=ci.offsetHeight;ci.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:DUR,easing:EZ});
+      sizeAnim(ci,true);
       dirty();
-      if(hidList().length){const ht=hr.offsetHeight;hr.animate([{height:ht+'px',opacity:1},{height:'0px',opacity:0}],{duration:DUR,easing:EZ,fill:'forwards'}).onfinish=()=>renderHid(false)}
+      if(hidList().length)sizeAnim(hr,false,()=>renderHid(false))
       else renderHid()});
     /* 순서 바꾸기: 오른쪽 손잡이(≡)를 잡고 끌기. 손잡이에서만 시작하니 입력칸 글자 선택과 겹치지 않음 */
     let L=null;
