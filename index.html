@@ -1340,6 +1340,19 @@ function editCats(){
     const rel=()=>{if(dy0==null)return;dy0=null;P.classList.remove('drag');
       if(dyL>110||vY>.6)end(null);else{sh.style.transform='';P.querySelector('.psd').style.opacity=''}};
     nav.addEventListener('touchend',rel);nav.addEventListener('touchcancel',rel);
+    /* 목록이 맨 위까지 올라가 있을 때는 목록 어디서든 아래로 끌어 닫기(위로 끌면 평소처럼 스크롤).
+       순서 바꾸기 손잡이·색 고르기(가로)·키보드로 목록을 옮기는 중엔 제외 */
+    let lp=null;
+    sc.addEventListener('touchstart',e=>{lp=null;if(e.touches.length!==1||L||sc._run||e.target.closest('[data-h],.pal'))return;
+      if(sc.scrollTop<=0){const t=e.touches[0];lp={x:t.clientX,y:t.clientY,on:0}}},{passive:true});
+    sc.addEventListener('touchmove',e=>{if(!lp||L)return;const t=e.touches[0],dx=t.clientX-lp.x,dy=t.clientY-lp.y;
+      if(!lp.on){if(dy<=0||Math.abs(dx)>dy||sc.scrollTop>0){lp=null;return}
+        lp.on=1;dy0=lp.y;dyL=0;vT=performance.now();vY=0;P.classList.add('drag');psNoTap=Date.now()+600}
+      if(e.cancelable)e.preventDefault();
+      let d=t.clientY-dy0;if(d<0)d=-Math.sqrt(-d)*2;const now=performance.now();vY=(d-dyL)/Math.max(8,now-vT);vT=now;dyL=d;
+      sh.style.transform=`translate3d(0,${d}px,0)`;P.querySelector('.psd').style.opacity=Math.max(0,1-d/H())},{passive:false});
+    const lrel=()=>{if(lp&&lp.on){psNoTap=Date.now()+400;rel()}lp=null};
+    sc.addEventListener('touchend',lrel);sc.addEventListener('touchcancel',lrel);
   });
 }
 /* 날짜: 드롭다운 휠(월은 고정, 일만 위아래로 스크롤해 선택) */
