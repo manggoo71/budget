@@ -84,7 +84,7 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .pss{position:absolute;top:0;left:0;right:0;bottom:40px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:64px 12px calc(var(--kbp,0px) + 28px);scroll-padding-top:64px}
 .pss::-webkit-scrollbar{display:none}
 .psc{background:var(--cd);--r:22px;border-radius:var(--r);padding:8px 0}
-.padd{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:52px;margin-top:12px;--r:16px;border-radius:var(--r);background:var(--cd);color:var(--ac);font-size:16px;font-weight:700;transition:transform .55s var(--eb)}
+.padd{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:52px;margin-top:12px;--r:16px;border-radius:var(--r);background:var(--cd);color:var(--tx);font-size:16px;font-weight:700;transition:transform .55s var(--eb)}
 .padd:active{transform:scale(.97);transition-duration:.12s}
 .padd svg{width:20px;height:20px}
 #sp{height:0}
@@ -322,13 +322,12 @@ html.sk #cnt{opacity:0}
 .cl .x:active{transform:scale(.88);transition-duration:.12s}
 .hidw:empty{display:none}
 .hidh{font-size:13px;font-weight:700;color:var(--mu);margin:22px 8px 8px}
-.hidc{background:var(--cd);--r:22px;border-radius:var(--r);padding:4px 0}
-.hidr{display:flex;align-items:center;gap:8px;height:52px;padding:0 6px;overflow:hidden}
-.hpl{flex:none;width:36px;height:52px;color:var(--ac);display:flex;align-items:center;justify-content:center}
-.hdl{margin-left:auto;height:44px;padding:0 12px;font-size:15px;font-weight:700;color:var(--dg)}
+.hidc{background:var(--cd);--r:22px;border-radius:var(--r);padding:8px 0}
+.hidr{display:flex;align-items:center;gap:8px;padding:4px 6px;overflow:hidden}
+.hpl{flex:none;width:36px;height:50px;color:var(--ac);display:flex;align-items:center;justify-content:center}
+.hdl{margin-left:auto;height:50px;padding:0 12px;font-size:16px;font-weight:700;color:var(--dg)}
 .hpl:active,.hdl:active{opacity:.5}
-.hidr+.hidr{box-shadow:inset 0 1px 0 var(--ln)}
-.hidr .dot{flex:none;width:52px;height:30px;--r:9px;border-radius:var(--r);background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;opacity:.7}
+.hidr .dot{flex:none;width:62px;height:50px;--r:14px;border-radius:var(--r);background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .cpk{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--d) var(--e)}
 .ci.op .cpk{grid-template-rows:1fr}
 .cpk>div{overflow:hidden;min-height:0}
@@ -426,8 +425,8 @@ const ICO={
   pen:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1.2-4.2L15.5 5.5a2.1 2.1 0 0 1 3 3L9.2 17.8z"/><path d="M13.5 7.5l3 3"/></svg>',
   check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   x:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  minus:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8" stroke-linecap="round" stroke-width="2.4"/></svg>',
-  plusc:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8" stroke-linecap="round" stroke-width="2.4"/></svg>',
+  minus:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg>',
+  plusc:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12M12 6v12"/></svg>',
   grip:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg>'
 };
 
@@ -1176,7 +1175,9 @@ function dayWheel(btn,dstr,onPick){
   /* 누르는 동안 버튼이 살짝 작아져 있으니(scale) 실제 레이아웃 너비로 맞춤 */
   const r0=btn.getBoundingClientRect(),bw=btn.offsetWidth,r={left:r0.left-(bw-r0.width)/2,top:r0.top-(btn.offsetHeight-r0.height)/2,bottom:r0.bottom+(btn.offsetHeight-r0.height)/2,width:bw},pw=Math.max(128,bw);
   p.style.width=pw+'px';
-  const ph=p.offsetHeight,vb=(vv?vv.offsetTop+vv.height:innerHeight)-8;
+  /* 아래로 펼쳐서 하단 카드 아래 끝을 넘지 않으면 아래로, 넘을 때만 위로 (키보드는 먼저 내림) */
+  const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input')&&ae.id!=='kbf')ae.blur();
+  const ph=p.offsetHeight,vb=Math.min(innerHeight-8,$('#bar').getBoundingClientRect().bottom);
   let top=r.bottom+8;if(top+ph>vb)top=Math.max(8,r.top-ph-8);
   const mg=popMg();
   /* 날짜 칸 바로 아래(공간이 없으면 위)에 같은 너비로 */
@@ -1196,6 +1197,9 @@ const SHD=$('#shd');let shT=0;
 function shieldOn(){clearTimeout(shT);SHD._closing=0;SHD.classList.add('on')}
 function shieldOff(force){if(SHD._closing&&!force)return;if(popFor||dpOpen)return;SHD.classList.remove('on')}
 SHD.addEventListener('pointerdown',e=>{e.preventDefault();SHD._closing=1;hidePop();hideDp();clearTimeout(shT);shT=setTimeout(()=>{SHD._closing=0;shieldOff(1)},700)});
+/* 닫는 탭을 뗀 직후(뒤따르는 click까지만 막고) 바로 걷어냄 — 0.7초 동안 남아 있으면 그 사이 스크롤이 막혔음 */
+const shRel=()=>{if(!SHD._closing)return;clearTimeout(shT);shT=setTimeout(()=>{SHD._closing=0;shieldOff(1)},120)};
+SHD.addEventListener('pointerup',shRel);SHD.addEventListener('pointercancel',shRel);SHD.addEventListener('touchend',shRel);SHD.addEventListener('touchcancel',shRel);
 SHD.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();clearTimeout(shT);SHD._closing=0;shieldOff(1)});
 SHD.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 async function editBudget(){
