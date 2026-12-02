@@ -485,7 +485,12 @@ async function cloudStore(){
     },
     watchCats:cb=>onSnapshot(doc(db,'meta','cats'),s=>cb(s.exists()?s.data().list:null,s.metadata.fromCache),err),
     watchMonths:cb=>onSnapshot(collection(db,'months'),s=>cb(s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id<b.id?-1:1),s.metadata.fromCache),err),
-    watchEntries:(ym,cb)=>onSnapshot(query(ecol(ym),orderBy('o')),s=>cb(s.docs.map(d=>({id:d.id,...d.data()})),s.metadata.fromCache),err),
+    /* 기기 캐시로 먼저 받은 결과가 비어 있으면, 서버가 '정말 비었음'을 확인해 준 순간(내역 변화 없이 캐시→서버로만 바뀜)도 알려 줌.
+       그 밖의 상태만 바뀐 알림(저장 대기→완료 등)은 예전처럼 건너뜀 */
+    watchEntries:(ym,cb)=>{let fc0=null;return onSnapshot(query(ecol(ym),orderBy('o')),{includeMetadataChanges:true},s=>{
+      const fc=s.metadata.fromCache,synced=fc0===true&&!fc;
+      if(fc0!==null&&!s.docChanges().length&&!synced){fc0=fc;return}
+      fc0=fc;cb(s.docs.map(d=>({id:d.id,...d.data()})),fc)},err)},
     setCats:c=>setDoc(doc(db,'meta','cats'),{list:c}).catch(err),
     putMonth:(ym,p)=>setDoc(mref(ym),p,{merge:true}).catch(err),
     delMonth:async ym=>{const s=await getDocs(ecol(ym));const b=writeBatch(db);s.docs.forEach(d=>b.delete(d.ref));b.delete(mref(ym));return b.commit().catch(err)},
@@ -558,10 +563,10 @@ function doPick(ym){
   if(!keep){closeEditor(true);hidePop();openRow=null}
   cur=ym;localStorage.setItem('gb-cur',ym);
   if(unE)unE();if(!keep)entries=[];first=true;loaded=keep;
-  if(!keep)LS.innerHTML='';
+  if(!keep){LS.innerHTML='';$('#cnt').textContent=''}   /* 이전 달의 'n건'이 새 달 화면에 남지 않게(새 내역이 오면 다시 채움) */
   clearTimeout(pendT);
   const apply=es=>{clearTimeout(pendT);entries=es;loaded=true;document.documentElement.classList.remove('sk');renderList();renderSum();first=false;snapSave()};
-  /* 기기 캐시에 아직 없는 달이면 '빈 목록'을 바로 그리지 않고 서버 응답을 잠깐 기다림(오프라인이면 1.5초 뒤 빈 달로 표시) */
+  /* 기기 캐시로는 비어 있는 달이면 '빈 목록'을 바로 그리지 않고 서버 확인을 기다림(보통 곧 옴. 오프라인이면 1.5초 뒤 빈 달로 표시) */
   unE=S.watchEntries(ym,(es,fc)=>{if(fc&&!es.length){if(entries.length||!loaded){clearTimeout(pendT);pendT=setTimeout(()=>apply(es),1500)}return}apply(es)});
   renderTabs();renderSum();
 }
