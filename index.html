@@ -90,6 +90,8 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 #sp{height:0}
 .gt{display:flex;align-items:center;height:18px;margin:12px 8px 0;font-size:14px;font-weight:700;color:var(--mu)}
 .gt #cnt{margin-left:auto;font-weight:600;font-size:13px}
+.gt{transition:opacity .3s}
+#in.adding .gt{opacity:0;transition:none}
 #ls{--w:100%!important;--h:100%!important;position:relative;background:var(--cd);--r:24px;border-radius:var(--r);overflow:hidden}
 #ls:empty{display:none}
 .emp{text-align:center;color:var(--mu);font-weight:600;padding:40px 0;font-size:15px}
@@ -806,7 +808,7 @@ function closeLayout(row){
     const edi=row.querySelector('.edi');if(edi)edi.innerHTML='';
   },DUR+30);
 }
-function openEditor(row,e){stick=false;
+function openEditor(row,e){stick=false;$('#in').classList.toggle('adding',!e);clearTimeout(adT);
   const prev=edRow!==row?edRow:null;
   const st0=prev?(prev._st0??SC.scrollTop):SC.scrollTop;
   closeOpen();hidePop();hideDp();
@@ -825,8 +827,11 @@ function openEditor(row,e){stick=false;
   });
   document.documentElement.classList.add('editing');
 }
+let adT=0;
 function closeEditor(instant,keepScroll,mutate){
   const row=edRow;if(!row)return;edRow=null;
+  /* 새 내역을 닫을 땐 접힘이 끝난 뒤에 건수를 부드럽게 다시 보여줌 */
+  clearTimeout(adT);adT=setTimeout(()=>{if(!edRow||!edRow._new)$('#in').classList.remove('adding')},instant?0:DUR+60);
   hideDp();
   document.documentElement.classList.remove('editing');
   const ae=document.activeElement;if(ae&&(row.contains(ae)||ae.id==='kbf'))ae.blur();
@@ -935,12 +940,15 @@ $('#kbf').addEventListener('blur',e=>{const k=e.target;setTimeout(()=>{if(docume
 
 /* ───────── 카테고리 빠른 변경(목록의 카테고리 누르기) ───────── */
 let popFor=null;
+/* 목록 위에 뜨는 팝업의 좌우 여백 = 펼친 항목 입력칸의 좌우 여백 */
+const popMg=()=>Math.round(LS.getBoundingClientRect().left+12);
 function showPop(chip,e){
   const p=$('#cp'),w=$('#cpw');popFor=e.id;
   p.innerHTML='<div class="cps">'+cats.map(k=>`<button class="chip ${k.id===e.c?'on':''}" data-c="${k.id}" style="--c:${k.c}">${T(esc(k.n))}</button>`).join('')+`<button class="chip ced" data-ed aria-label="카테고리 편집" style="background:var(--in);color:var(--mu)">${ICO.pen}</button></div>`;
   sqobs(p);
+  const mg=popMg();p.style.maxWidth=(innerWidth-mg*2)+'px';
   const r=chip.getBoundingClientRect(),pw=p.offsetWidth,ph=p.offsetHeight;
-  let x=Math.max(10,Math.min(r.left-8,innerWidth-pw-10)),y=r.bottom+8;
+  let x=Math.max(mg,Math.min(r.left-8,innerWidth-pw-mg)),y=r.bottom+8;
   const lim=$('#bar').getBoundingClientRect().top-8;if(y+ph>lim)y=r.top-ph-8;
   p.style.left=x+'px';p.style.top=y+'px';
   const on=p.querySelector('.chip.on');if(on&&on.offsetLeft+on.offsetWidth>p.clientWidth){p.firstChild.scrollLeft=on.offsetLeft-8}p.style.setProperty('--ox',(r.left-x+26)+'px');p.style.setProperty('--oy',(y>r.top?0:ph)+'px');
@@ -1120,11 +1128,12 @@ function dayWheel(btn,dstr,onPick){
   const p=$('#dp'),[y,m,d]=dstr.split('-').map(Number),last=new Date(y,m,0).getDate();
   p.innerHTML=`<div class="dpbg"><div class="dph">${T(m+'월')}</div><div class="dpw"><div class="dpb"></div><div class="dps"><div class="dpp"></div>${Array.from({length:last},(_,i)=>`<div class="dpi" data-d="${i+1}">${T((i+1)+'일')}</div>`).join('')}<div class="dpp"></div></div></div></div>`;
   sqobs(p);
-  const r=btn.getBoundingClientRect(),pw=Math.max(128,Math.round(r.width));
+  /* 누르는 동안 버튼이 살짝 작아져 있으니(scale) 실제 레이아웃 너비로 맞춤 */
+  const r0=btn.getBoundingClientRect(),bw=btn.offsetWidth,r={left:r0.left-(bw-r0.width)/2,top:r0.top-(btn.offsetHeight-r0.height)/2,bottom:r0.bottom+(btn.offsetHeight-r0.height)/2,width:bw},pw=Math.max(128,bw);
   p.style.width=pw+'px';
   const ph=p.offsetHeight,vb=(vv?vv.offsetTop+vv.height:innerHeight)-8;
   let top=r.bottom+8;if(top+ph>vb)top=Math.max(8,r.top-ph-8);
-  const mg=Math.max(10,LS.getBoundingClientRect().left+12-8);
+  const mg=popMg();
   /* 날짜 칸 바로 아래(공간이 없으면 위)에 같은 너비로 */
   p.style.left=Math.max(mg,Math.min(innerWidth-mg-pw,r.left))+'px';p.style.top=top+'px';p.style.transformOrigin=`50% ${top>r.top?0:100}%`;
   const sc=p.querySelector('.dps'),items=[...p.querySelectorAll('.dpi')];
