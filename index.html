@@ -563,7 +563,7 @@ function doPick(ym){
   if(!keep){closeEditor(true);hidePop();openRow=null}
   cur=ym;localStorage.setItem('gb-cur',ym);
   if(unE)unE();if(!keep)entries=[];first=true;loaded=keep;
-  if(!keep){LS.innerHTML='';$('#cnt').textContent=''}   /* 이전 달의 'n건'이 새 달 화면에 남지 않게(새 내역이 오면 다시 채움) */
+  if(!keep){LS.innerHTML='';$('#cv').innerHTML='';$('#cnt').textContent=''}   /* 카테고리 보기도 비워 둠(이전 달 카드가 새 달로 같이 밀려 들어오지 않게) */   /* 이전 달의 'n건'이 새 달 화면에 남지 않게(새 내역이 오면 다시 채움) */
   clearTimeout(pendT);
   const apply=es=>{clearTimeout(pendT);entries=es;loaded=true;document.documentElement.classList.remove('sk');renderList();renderSum();first=false;snapSave()};
   /* 기기 캐시로는 비어 있는 달이면 '빈 목록'을 바로 그리지 않고 서버 확인을 기다림(보통 곧 옴. 오프라인이면 1.5초 뒤 빈 달로 표시) */
