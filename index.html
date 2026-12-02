@@ -945,6 +945,20 @@ document.addEventListener('touchcancel',()=>touching=0,{passive:true,capture:tru
 /* 카테고리 시트: 칸을 옮겨도 목록 위치는 그대로. 위쪽 막대 밑으로 숨은 칸에 포커스가 간 경우에만 그 칸이 보일 만큼 */
 const psNavB=()=>{const n=$('#psh .psn');return n?n.getBoundingClientRect().bottom:0};
 function psHidden(el){return Math.abs(psRevealDy(el))>1}
+/* 키보드 ∧∨: iOS는 다음 칸이 '화면 가운데쯤'보다 아래에 있으면 시트 전체를 위로 밀어 올림(화면이 확장되는 현상).
+   그래서 칸에 포커스가 갈 때마다, 바로 아래 칸까지 그 높이(안전선)보다 위에 오도록 목록을 부드럽게 맞춰 둠 → ∧∨를 눌러도 iOS가 화면을 밀 일이 없음.
+   위쪽은 바로 위 칸이 막대 밑으로 숨지 않게(∧가 막히지 않게) */
+function psArrangeDy(el){
+  const ci=el.closest('.ci');if(!ci||!kbOn())return 0;
+  const live=n=>{while(n&&n.classList.contains('gone'))n=n.nextElementSibling;return n},liveUp=n=>{while(n&&n.classList.contains('gone'))n=n.previousElementSibling;return n};
+  const nx=live(ci.nextElementSibling),pv=liveUp(ci.previousElementSibling),vo=vv?vv.offsetTop:0,nb=psNavB(),S=panSafe();
+  const ctr=n=>{const r=n.querySelector('.fr').getBoundingClientRect();return (r.top+r.bottom)/2-vo};
+  const cr=ci.getBoundingClientRect();
+  let dy=(nx?ctr(nx):ctr(ci))-S;                                   /* 양수: 목록을 올려야 함 */
+  dy=Math.min(dy,cr.top-(nb+6));                                    /* 지금 칸은 막대 밑으로 숨기지 않음 */
+  if(dy<0){const top=(pv?pv.getBoundingClientRect().top:cr.top)-(nb+6);dy=Math.max(dy,Math.min(0,top))}  /* 내릴 땐 바로 위 칸이 보일 만큼만 */
+  return Math.abs(dy)>1?dy:0}
+function psArrange(el,dur=320){const sc=PSS(),dy=psArrangeDy(el);if(dy)psGlide(sc.scrollTop+dy,dur)}
 function psShowUnderBar(el){const sc=PSS();if(!sc)return;const r=el.getBoundingClientRect(),nb=psNavB();if(r.top<nb+2)psGlide(sc.scrollTop-(nb+8-r.top),320)}
 /* 코드로 옮기는 포커스(엔터 '다음'·추가·삭제): 보이는 칸이면 화면을 전혀 움직이지 않고, 안 보이는 칸만 iOS 기본 동작에 맡김 */
 /* 시트에서 보여 줘야 할 아래 끝: 그 줄 — 맨 마지막 줄이면 그 아래 '카테고리 추가' 버튼까지(키보드에 가리지 않게 해서 같은 자리를 계속 눌러 추가할 수 있게) */
@@ -972,14 +986,14 @@ function psSyncScroll(row,an,full,dy,show){const sc=PSS();if(!sc||!dy)return;psS
     const done=an.playState==='finished'||!row.isConnected,h=done?(show?full:0):row.getBoundingClientRect().height,p=Math.min(1,Math.max(0,show?h/full:1-h/full));
     sc.scrollTop=base+dy*p;if(!done&&p<1)sc._sa=requestAnimationFrame(f);else sc._run=0};
   sc._sa=requestAnimationFrame(f)}
-function psFocus(el){if(!el)return;el.focus({preventScroll:true});if(!psHidden(el))return;
+function psFocus(el,wait){if(!el)return;el._noArr=1;el.focus({preventScroll:true});if(kbOn()){if(wait)setTimeout(()=>{if(document.activeElement===el)psArrange(el)},wait);else psArrange(el);return}if(!psHidden(el))return;
   /* 키보드 뒤나 위쪽 막대 밑에 있으면 목록만 필요한 만큼 부드럽게(iOS가 화면 전체를 밀어 올리면 시트가 위로 밀려 막대가 사라졌음) */
   const sc=PSS(),dy=psRevealDy(el);if(Math.abs(dy)>1)psGlide(sc.scrollTop+dy)}
 document.addEventListener('focusin',e=>{
   const i=e.target;if(!i.matches||!i.matches('input')||i.id==='kbf'||i.type==='checkbox')return;
   lastFocusAt=performance.now();
   if(touching)return;                                     /* 탭으로 옮긴 건 focusInto가 이미 자리를 잡음 */
-  if(i.closest('#psh')){requestAnimationFrame(()=>requestAnimationFrame(()=>{if(document.activeElement===i)psShowUnderBar(i)}));return}
+  if(i.closest('#psh')){if(i._noArr){i._noArr=0;return}requestAnimationFrame(()=>{if(document.activeElement===i)psArrange(i)});return}  /* 코드로 옮긴 포커스(추가·삭제·다음)는 각자 맞춤 */
   const sc=i.closest('#dsh')?sheetScr():LS.contains(i)?SC:null;if(!sc)return;
   /* 목록·다이얼로그: ∧∨로 옮겨도 스크롤은 그대로(iOS가 안쪽을 제멋대로 움직이면 되돌림) */
   const st=sc.scrollTop,t0=performance.now();
@@ -1106,7 +1120,7 @@ function editCats(){
         const ae=document.activeElement;
         if(ae&&ae.matches('input')&&ci.contains(ae)){const all=[...cl.querySelectorAll('.ci')].filter(x=>x!==ci&&!x.classList.contains('gone')),idx=[...cl.querySelectorAll('.ci')].indexOf(ci);
           const tgt=all.filter(x=>[...cl.querySelectorAll('.ci')].indexOf(x)<idx).pop()||all[0];
-          if(tgt)psFocus(tgt.querySelector('[data-i]'));else ae.blur()}
+          if(tgt)psFocus(tgt.querySelector('[data-i]'),DUR+40);else ae.blur()}  /* 줄이 다 접힌 뒤에 맞춤 */
         ci.classList.add('gone');lockLast();
         const full=ci.offsetHeight,pa=sh.querySelector('.padd').getBoundingClientRect().bottom,
           anchor=(kbOn()&&vv?vv.offsetTop+vv.height-12:innerHeight-28),drop=Math.min(sc.scrollTop,full,Math.max(0,anchor-(pa-full)));
@@ -1124,16 +1138,18 @@ function editCats(){
       /* 탭 순간엔 키보드만 띄우고(iOS는 탭 안에서만 키보드를 열어 줌), 새 줄은 키보드가 실제로 올라오기 시작한 뒤에 펼침.
          iOS가 키보드를 준비하는 동안 몇 프레임 화면 갱신을 멈추는데, 그때 펼치기 시작하면 멈췄다가 한 번에 튀었음 */
       const kb=kbOn();
-      if(!kb){const k=Math.round(kbH);if(k>(P._kbp||0)){P._kbp=k;P.style.setProperty('--kbp',k+'px')}kbfFocus('text','next')}
+      if(!kb){const k=Math.max(Math.round(kbH),Math.round(innerHeight-panSafe()-60));if(k>(P._kbp||0)){P._kbp=k;P.style.setProperty('--kbp',k+'px')}kbfFocus('text','next')}
       const t0=performance.now();
       const go=()=>{
         if(!kb&&!kbOn()&&performance.now()-t0<700){requestAnimationFrame(go);return}
         const k={id:uid(),n:'',c:PAL[list.length%PAL.length]};list.push(k);
         cl.insertAdjacentHTML('beforeend',rowH(k));const ci=cl.lastElementChild;sqobs(ci);
         const an=sizeAnim(ci,true);lockLast();
-        const i=ci.querySelector('[data-i]');i.focus({preventScroll:true});
+        const i=ci.querySelector('[data-i]');i._noArr=1;i.focus({preventScroll:true});
         /* 버튼이 키보드에 닿는 만큼만, 새 줄이 펼쳐지는 매 프레임에 맞춰 목록을 올림 → 버튼이 제자리에 머물러 같은 자리를 계속 누를 수 있음 */
         const need=psRevealDy(i);if(need>0)psSyncScroll(ci,an,ci._fullH||58,need,true);
+        /* 추가를 잠시 멈추면(0.8초), 새 칸을 ∧∨ 해도 iOS가 화면을 밀지 않는 높이로 부드럽게 옮김. 연달아 누르는 동안엔 버튼이 제자리 */
+        clearTimeout(sh._at);sh._at=setTimeout(()=>{if(document.activeElement===i&&kbOn()&&!sc._run)psArrange(i,420)},800);
       };
       if(kb)requestAnimationFrame(go);else go();
     };
@@ -1676,14 +1692,14 @@ let fTok=0;
 function kbfFocus(mode,hint){const k=$('#kbf');k.disabled=false;k.inputMode=mode||'text';k.enterKeyHint=hint||'';k.focus({preventScroll:true});return k}
 function focusInto(el,after,noReveal){
   const tok=++fTok,inPs=!!el.closest('#psh'),inSheet=!inPs&&!!el.closest('#dsh'),wasKb=kbOn();
-  const fin=()=>{if(tok!==fTok||!el.isConnected)return;el.focus({preventScroll:true});after&&after()};
+  const fin=()=>{if(tok!==fTok||!el.isConnected)return;if(inPs)el._noArr=1;el.focus({preventScroll:true});after&&after()};
   const go=()=>{
     if(tok!==fTok)return;
-    if(inPs){fitVV();fin();if(noReveal)return;const sc=PSS(),d2=psRevealDy(el);if(d2>1&&kbOn())psGlide(Math.max(sc.scrollTop,sc.scrollTop+d2));return}  /* 시트: 키보드가 올라오기 시작한 그 프레임에 바로 */
+    if(inPs){fitVV();fin();if(noReveal)return;if(kbOn())psArrange(el,420);return}  /* 시트: 키보드가 올라오기 시작한 그 프레임에 바로 */
     setTimeout(()=>{
       if(tok!==fTok)return;
       const dy=liftOf(el);
-      if(inPs){const sc=PSS(),d2=psRevealDy(el);fin();if(d2>1&&kbOn())psGlide(Math.max(sc.scrollTop,sc.scrollTop+d2))}
+      if(inPs){fin();if(kbOn())psArrange(el,420)}
       else if(dy>1){if(inSheet){const sc=sheetScr();animScroll(sc,Math.min(sc.scrollHeight-sc.clientHeight,sc.scrollTop+dy),300,fin)}else scrollToY(SC.scrollTop+dy,320,fin)}
       else fin();
     },inSheet&&!wasKb?380:0);
@@ -1735,7 +1751,7 @@ function fitVV(){
   const ov=Math.max(0,Math.round(innerHeight-vv.height));kboHold=!kb?0:(ov>kboHold||kboHold-ov>70)?ov:kboHold;
   dg.setProperty('--kbo',kboHold+'px');
   /* 카테고리 시트 아래 여백 = 키보드 높이. 시트가 열려 있는 동안은 줄이지 않음(키보드가 내려가도 목록이 움직이지 않게) */
-  {const P=$('#ps'),k=kb?Math.round(innerHeight-vv.height):0,on=P.classList.contains('on'),sc=PSS();
+  {const P=$('#ps'),k=kb?Math.max(Math.round(innerHeight-vv.height),Math.round(innerHeight-panSafe()-60)):0,on=P.classList.contains('on')  /* 키보드 높이 + 맨 아래 칸도 안전선까지 올릴 수 있는 여백 */,sc=PSS();
     if(!on||k>(P._kbp||0)){clearTimeout(P._kt);P._kbp=k;P.style.setProperty('--kbp',k+'px')}
     else if(!k&&P._kbp&&sc&&!P._kt){
       /* 키보드가 내려가면: 그 자리에 비어 있던 공간을 보고 있었다면 키보드와 같이 부드럽게 내려 앉힌 뒤 여백을 줄임(목록이 툭 떨어지지 않게) */
