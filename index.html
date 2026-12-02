@@ -526,7 +526,7 @@ function start(){
       cats=fixed;
       if(JSON.stringify(fixed)!==JSON.stringify(c))S.setCats(fixed);
     }else if(c===null&&CLOUD&&!fc)S.setCats(DEF_CATS);
-    renderList();
+    renderList();renderSum();   /* 카테고리 색이 바뀌면 하단 막대 그래프 색도 함께 */
   });
   let made=false;
   S.watchMonths((ms,fc)=>{
