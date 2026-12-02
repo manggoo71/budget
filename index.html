@@ -132,9 +132,9 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 #ls.anim{overflow:visible;--h:calc(100% + 4000px)!important}
 #in{position:relative}
 #lcov{position:absolute;display:none;z-index:6;background:var(--bg);pointer-events:none;will-change:transform}
-#lcov::before,#lcov::after{content:"";position:absolute;bottom:100%;width:38.4px;height:38.4px;background:var(--bg);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38.4 38.4'%3E%3Cpath d='M38.4 38.4c-13.441 0-20.162 0-25.296-2.616a24 24 0 0 1-10.488-10.488C0 20.162 0 13.441 0 0L0 38.4Z'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38.4 38.4'%3E%3Cpath d='M38.4 38.4c-13.441 0-20.162 0-25.296-2.616a24 24 0 0 1-10.488-10.488C0 20.162 0 13.441 0 0L0 38.4Z'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%}
-#lcov::before{left:0}
-#lcov::after{right:0;transform:scaleX(-1)}
+/* 아래 둥근 모서리 덮개: 마스크 이미지는 덮개가 나타날 때마다 iOS가 늦게 그려(몇 프레임 모서리가 각져 보임) 바로 그려지는 SVG로 */
+#lcov svg{position:absolute;bottom:100%;width:38.4px;height:38.4px;fill:var(--bg);display:block}
+#lcov svg:first-child{left:0}#lcov svg:last-child{right:0;transform:scaleX(-1)}
 .row.o .ed{grid-template-rows:1fr}
 .edi{overflow:hidden;min-height:0;opacity:0;transition:opacity .22s var(--e)}
 .edi>.ef{transform:translateY(-10px) scale(.985);transform-origin:50% 0;transition:transform .3s var(--e)}
@@ -370,7 +370,7 @@ html.sk #cnt{opacity:0}
   <div id="ft" aria-hidden="true"></div>
 </header>
 <div id="sc"><div id="in">
-  <div id="ls"></div><div id="lcov"></div>
+  <div id="ls"></div><div id="lcov"><svg viewBox='0 0 38.4 38.4' aria-hidden='true'><path d='M38.4 38.4c-13.441 0-20.162 0-25.296-2.616a24 24 0 0 1-10.488-10.488C0 20.162 0 13.441 0 0L0 38.4Z'/></svg><svg viewBox='0 0 38.4 38.4' aria-hidden='true'><path d='M38.4 38.4c-13.441 0-20.162 0-25.296-2.616a24 24 0 0 1-10.488-10.488C0 20.162 0 13.441 0 0L0 38.4Z'/></svg></div>
   <div class="emp hide" id="emp">아래 + 버튼으로 첫 내역을 추가하세요</div>
   <div id="cv" class="hide"></div>
   <div class="gt"><span class="t" id="cnt"></span></div>
