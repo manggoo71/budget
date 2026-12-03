@@ -377,6 +377,8 @@ html.bud #lcov svg{display:none}
 html.bgr .gh,html.bgx .gh{z-index:1}html.bgr .gh .gbg,html.bgx .gh .gbg{bottom:0}
 html.bgr .gf .gs{display:none}html.bgr .gf .gbg{top:-44px}html.bgr .gf::before{display:none}
 html.bgx .row:not(.drg){z-index:2}
+.pfl{position:absolute;z-index:-1;left:0;right:0;top:calc(100% - 38px);background:var(--cd);transform-origin:0 0;pointer-events:none}html.bgx .pfl{display:none}
+.row.new.cls::before{top:0}   /* 새 줄은 요약 줄이 없으니 닫힐 때 흰 판도 맨 위부터 */
 .gfl{position:absolute;z-index:-1;left:0;right:0;top:calc(100% - 26px);background:var(--cd);transform-origin:0 0;pointer-events:none}
 /* 카드 정보: 합계 줄 없이 아래 모서리 조각만. 조각 배경이 위로 넘치므로 조각은 목록 맨 뒤에 그림(줄·머리말을 가리지 않게) */
 /* 카드 정보: 합계 줄 대신 빈 아래 조각(둥근 모서리가 다 들어가는 높이) → 다른 카테고리와 똑같이 움직이고 모서리가 각지지 않음 */
@@ -754,6 +756,21 @@ function renderList(now){
   if(flip&&inFlip){reconcile(want,gone,'pin',have);return}
   if(flip&&!flipAnims.length&&!SC._run){flipRun(()=>{reconcile(want,gone,'pin',have);return SC.scrollTop});return}
   reconcile(want,gone,(first||now)?'now':'height',have);
+  if(!inFlip)groupFill();
+}
+/* 예산: 카테고리마다 머리말 아래~합계 칸 위까지 흰 판(.pfl)을 깔아 둠. 가계부는 목록 전체에 흰 바탕이 있지만 예산은 카드마다 떨어져 있어서,
+   줄이 펼쳐지고 접히거나 추가·삭제되는 동안 줄 사이·줄 아래가 잠깐 비면 회색 바탕이 비쳐 카드가 끊겨 보였음.
+   판은 머리말에 붙어 있고 합계 칸과 같은 곡선으로 늘고 줄어듦(모서리 없는 직사각형이라 scaleY로 늘여도 둥근 모서리는 그대로) */
+function groupFill(before){
+  if(!BUD||BGR)return;
+  unitsOf().forEach(u=>{if(!u.f)return;
+    let el=u.h.querySelector(':scope>.pfl');if(!el){el=document.createElement('i');el.className='pfl';u.h.appendChild(el)}
+    const hh=u.h.offsetHeight,H=u.f.offsetTop+20-(u.h.offsetTop+hh)+38;
+    if(el._a){el._a.cancel();el._a=null}
+    el.style.height=Math.max(0,H)+'px';
+    if(before&&!flipGB&&before.has(u.h)&&before.has(u.f)&&H>0){const H0=before.get(u.f)+20-(before.get(u.h)+hh)+38;
+      if(Math.abs(H0-H)>.5)el._a=el.animate([{transform:`scaleY(${Math.max(0,H0)/H})`},{transform:'scaleY(1)'}],{duration:DUR,easing:EZ})}
+  });
 }
 /* 줄 위 구분선: 화면에 보이는 순서 기준으로 첫 줄·정산 구분선 바로 아래·들어 올린 줄과 그 바로 아래 줄은 숨김(빠른 페이드) */
 function sepSync(order,lifted){
@@ -921,7 +938,9 @@ function flipRun(mutate){
   /* 펼쳐진 줄은 바로 제 높이가 되고 아래 줄은 예전 자리에서 내려오므로, 그동안 아래 줄보다 삐져나온 부분은 잘라 둠
      (예산 카드처럼 아래에 줄이 적으면 카드 둥근 모서리 밖으로 흰 띠가 비치던 것) */
   kids.forEach((n,i)=>{const nx=kids[i+1];if(!nx||!dOf.has(nx)||!n.classList.contains('row')||n.classList.contains('out')||nx.classList.contains('out'))return;const ov=(dOf.get(n)||0)-dOf.get(nx);
-    if(ov>.5)flipAnims.push(n.animate([{clipPath:`inset(-40px -40px ${ov}px -40px)`},{clipPath:'inset(-40px -40px 0px -40px)'}],{duration:DUR,easing:EZ}))});
+    /* 접히는 줄은 반대로 내용이 아래로 남아 있으므로, 아래 줄이 올라오는 만큼만 보이게(카드 사이 틈으로 '접기' 버튼 등이 비치지 않게) */
+    if(Math.abs(ov)>.5)flipAnims.push(n.animate([{clipPath:`inset(-40px -40px ${ov}px -40px)`},{clipPath:'inset(-40px -40px 0px -40px)'}],{duration:DUR,easing:EZ}))});
+  groupFill(before);
   const dh=oldH-newH;
   /* 펼침·접힘 중엔 목록 잘라내기를 풀어 두므로, 높이가 그대로여도(한 줄 닫히고 마지막 줄 열림) 아래 둥근 모서리 덮개는 항상 둠 */
   COV.style.cssText=`display:block;left:${LS.offsetLeft}px;width:${LS.offsetWidth}px;top:${LS.offsetTop+newH}px;height:${Math.max(Math.abs(dh),600)+80}px`;
@@ -1919,7 +1938,7 @@ function grEnd(){
     LS.querySelectorAll('#ls>.row:not(.out)').forEach(r=>{r.getAnimations().forEach(a=>a.cancel());r.style.opacity='';
       r.animate([{opacity:0},{opacity:1}],{duration:200,delay:DUR*.75,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'})});
     requestAnimationFrame(()=>us.forEach(u=>[u.h,u.f].forEach(n=>n.style.transition='')));
-    setTimeout(()=>html.classList.remove('bgx'),DUR+60);
+    setTimeout(()=>{html.classList.remove('bgx');groupFill()},DUR+60);
     noClick=Date.now();
   },350);
 }
