@@ -183,6 +183,7 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .db button.ok{background:var(--ac);color:#fff}
 .db button.ok:disabled{background:color-mix(in srgb,var(--ac) 32%,var(--cd));color:color-mix(in srgb,#fff 85%,var(--ac))}
 .db button.dgr{background:var(--dg);color:#fff}
+.db button.dgs{background:color-mix(in srgb,var(--dg) 11%,var(--cd));color:var(--dg)}.db.db2{margin-top:8px}
 .db button{transition:opacity .2s,background-color .2s,color .2s,transform .55s var(--eb)}
 .db button:not(:disabled):active{transform:scale(.96);transition-duration:.12s}
 .cs .chip,.dtb,.tg,.mn button{transition:color .2s,background-color .2s,transform .55s var(--eb)}
@@ -335,7 +336,7 @@ html.sk #cnt{opacity:0}
 .cpk>div{overflow:hidden;min-height:0}
 .pal{display:grid;grid-template-columns:repeat(8,1fr);justify-items:center;row-gap:12px;padding:7px 4px 16px;opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .42s var(--e)}
 .ci.op .pal{opacity:1;transform:none;transition:opacity .28s .05s,transform .55s var(--eb)}
-.pal button{width:32px;height:32px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2.5px var(--cd),0 0 0 4.5px transparent;transition:box-shadow .25s,transform .55s var(--eb)}
+.pal button{width:32px;height:32px;border-radius:50%;background:var(--c);transition:box-shadow .25s,transform .55s var(--eb)}
 .pal button:active{transform:scale(.86);transition-duration:.12s}
 .pal button.on{box-shadow:0 0 0 2.5px var(--cd),0 0 0 4.5px var(--c)}
 
@@ -367,12 +368,38 @@ html.bud #lcov svg{display:none}
 /* 흰 카드 배경은 머리말(아래로 이어짐)·합계 각자. 펼침·접힘 중엔 움직이는 요소마다 쌓임 순서가 따로 생기므로,
    뒤에 오는 합계의 배경이 위로 넘치면 그 위 줄을 가림 → 합계 배경은 자기 영역만 */
 .gh .gbg{top:0;bottom:-40px}.gf .gbg{top:0;bottom:0}
+.gh{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.bgr .gh{padding-bottom:8px}html.bgr .gh .gbg{bottom:0}
+.gh.grh{position:relative;z-index:6;filter:drop-shadow(0 8px 16px rgba(20,30,25,.16))}
+/* 카드 정보 */
+/* 카드 정보 카드: 위(머리말+내용, 앞에 그려짐) + 아래 조각(둥근 아래 모서리, 펼침·접힘 때 따라 움직임) */
+.gc{position:relative;z-index:1;-webkit-touch-callout:none}.gc .gbg{top:0;bottom:0}
+.gc::after{content:"";position:absolute;left:0;right:0;top:100%;height:var(--shr,0px);background:var(--cd);transform:scaleY(0);transform-origin:0 0;pointer-events:none}
+.gcf{position:relative;height:6px}.gcf .gbg{top:-42px;bottom:0}
+.gch{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:52px;padding:6px 14px 0 12px;text-align:left;-webkit-user-select:none;user-select:none}
+.gch .chip{flex:none;width:auto;padding:0 10px}.gch .cgn{flex:1;font-size:13px;font-weight:600;color:var(--mu)}
+.gch svg{flex:none;color:var(--mu);transition:transform .42s var(--e);transform:rotate(-90deg)}.gc.op .gch svg{transform:none}
+.gcc{display:none;position:relative;background:var(--cd);padding:6px 8px 4px}
+.gc.op .gcc{display:block}.gc.cls .gcc{display:block;position:absolute;left:0;right:0;top:52px}
+.cdb{position:relative;display:flex;flex-direction:column;gap:6px;padding:10px 0 12px}
+.cdb+.cdb::before{content:"";position:absolute;left:8px;right:8px;top:0;height:1px;background:var(--ln)}
+.cdr{display:flex;gap:6px}.cdr>.fr{flex:1;min-width:0}.cdr>.fr.w1{flex:.62}
+.cdr.c3>.fr{padding:0 10px;gap:6px}.cdr.c3>.fc{flex:.86}.cdr.c3>.fd{flex:.92}.cdr.c3>.fe{flex:1.22}
+.fr.cf{display:flex;align-items:center;gap:8px;height:46px;padding:0 12px 0 14px}
+.fr.cf .lb{flex:none;font-size:13px;font-weight:700;color:var(--mu)}
+.fr.cf input{flex:1;min-width:0;height:100%;text-align:right;font-size:16px;font-weight:600;background:none;border:0;outline:0;color:var(--tx);-webkit-text-fill-color:var(--tx);opacity:1;font-variant-numeric:tabular-nums}
+.fr.cf input:disabled{pointer-events:none}.fr.cf input::placeholder{color:var(--mu);-webkit-text-fill-color:var(--mu)}
+.fr.cf .sf{flex:none;margin-left:-4px;font-size:15px;font-weight:600;color:var(--mu)}
+.cdx{align-self:flex-end;height:30px;padding:0 6px;font-size:13px;font-weight:700;color:var(--dg)}
+.cadd{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:44px;margin:4px 0 4px;--r:16px;border-radius:var(--r);background:var(--in);color:var(--mu);font-size:15px;font-weight:700;transition:transform .55s var(--eb)}
+.cadd:active{transform:scale(.97);transition-duration:.12s}.cadd svg{width:18px;height:18px}
+.gcc .bnote{margin:8px 8px 10px;font-size:13px;font-weight:600;color:var(--mu)}
 .gf::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:32px;background:var(--cd)}  /* 합계 배경의 위쪽 둥근 모서리를 메워 위 줄과 이어 보이게 */
 .gh{margin-top:12px;padding:8px 8px 4px}.gh:first-child{margin-top:0}
-.ghb{position:relative;display:flex;align-items:center;width:100%;height:48px;--r:13px;border-radius:var(--r);background:color-mix(in srgb,var(--c) 16%,var(--cd));transition:transform .55s var(--eb)}
+.ghb{position:relative;display:flex;align-items:center;width:100%;height:48px;--r:16px;border-radius:var(--r);background:color-mix(in srgb,var(--c) 16%,var(--cd));transition:transform .55s var(--eb)}
 .ghb:has(.ghn:active){transform:scale(.98);transition-duration:.12s}
 .ghn{flex:1;min-width:0;height:100%;display:flex;align-items:center;padding:0 14px;text-align:left}
-.gpl{flex:none;display:grid;place-items:center;width:40px;height:40px;margin-right:4px;--r:11px;border-radius:var(--r);color:color-mix(in srgb,var(--c) 70%,var(--tx));transition:transform .55s var(--eb),background-color .2s}
+.gpl{flex:none;display:grid;place-items:center;width:40px;height:40px;margin-right:4px;--r:12px;border-radius:var(--r);color:color-mix(in srgb,var(--c) 70%,var(--tx));transition:transform .55s var(--eb),background-color .2s}
 .gpl svg{width:22px;height:22px}
 .gpl:active{transform:scale(.86);background:color-mix(in srgb,var(--c) 22%,var(--cd));transition-duration:.12s}
 .ghb span{font-size:18px;font-weight:800;letter-spacing:-.3px;color:color-mix(in srgb,var(--c) 70%,var(--tx))}
@@ -383,19 +410,17 @@ html.bud #lcov svg{display:none}
 .ga .padd svg{width:18px;height:18px}
 .ga{padding-top:12px}.ga .padd{margin-top:0}
 .ga .bnote{margin:14px 8px 0;font-size:13px;font-weight:600;color:var(--mu);line-height:1.5}
-.bb{position:relative}.bb .bbt{padding:15px 16px 0 18px}
-.bb .bbt small{display:block;font-size:12px;font-weight:700;color:var(--mu);margin-bottom:11px}.bb .pbw{margin-top:13px}
-.bb .b1{align-items:baseline;height:auto}
-#bvt{font-size:26px;font-weight:800;letter-spacing:-.6px}
-#blf{font-size:15px;font-weight:700;color:var(--mu)}#blf.neg{color:var(--dg)}
+/* 예산 하단: 가계부 하단(.bp/.bf)과 같은 자리·크기·높이 */
+.bb{position:relative}.bb .bbt{position:relative;padding:14px 16px 0 18px}
+#bvt{font-size:20px;font-weight:800;color:var(--tx);letter-spacing:-.3px}
+#blf{font-size:20px;font-weight:800;color:var(--tx);letter-spacing:-.3px;transition:color .25s}#blf.neg{color:var(--dg)}
 .bbi{cursor:pointer;transition:transform .55s var(--eb)}.bbi:active{transform:scale(.985);transition-duration:.12s}
-.bbi .bt{display:flex;flex-direction:column;align-items:flex-start}.bbi small{display:block}
+.bbi::after{content:"";flex:none;width:0;height:48px}  /* 가계부 하단의 버튼(48px) 줄과 같은 높이 */
 #binc{display:block;font-size:20px;font-weight:800;letter-spacing:-.3px;color:var(--ac);text-box:trim-both cap alphabetic;white-space:nowrap}#binc.zero{color:var(--mu)}
-.bbi{min-height:68px}
 .sh .pal{opacity:1;transform:none;padding:4px 4px 14px}
 /* iOS 연속 곡률(스쿼클, G2): 라운드 요소는 --r 만 지정. 새 요소는 이 목록에 선택자를 추가 */
 @supports (clip-path:shape(from 0px 0px,hline to calc(100% - 1px),curve by 1px 1px with 0px 0px / 1px 0px,arc by 1px 1px of 1px cw,vline to 100%,close)){
-#mt button,.ib,#bar .bbg,.sh,.db button,.mn button,.cl .dot,#lg .ok,.pb,.pb i,#ud,#ud button,#toast,#ls,.chip,.fr,.tg,#cp,.dtb,.dpbg,.dpb,.seg,.seg i,.cg,.psh,.psc,.padd,.hidc,.hidr .dot,.gbg,.ghb,.gpl{border-radius:0;clip-path:shape(from calc(var(--r) * 1.60000) 0px, hline to calc(var(--w) - var(--r) * 1.60000), curve by calc(var(--r) * 1.05399) calc(var(--r) * 0.10899) with calc(var(--r) * 0.56005) 0px / calc(var(--r) * 0.84008) 0px, arc by calc(var(--r) * 0.43702) calc(var(--r) * 0.43702) of var(--r) cw, curve by calc(var(--r) * 0.10899) calc(var(--r) * 1.05399) with calc(var(--r) * 0.10899) calc(var(--r) * 0.21391) / calc(var(--r) * 0.10899) calc(var(--r) * 0.49394), vline to calc(var(--h) - var(--r) * 1.60000), curve by calc(var(--r) * -0.10899) calc(var(--r) * 1.05399) with 0px calc(var(--r) * 0.56005) / 0px calc(var(--r) * 0.84008), arc by calc(var(--r) * -0.43702) calc(var(--r) * 0.43702) of var(--r) cw, curve by calc(var(--r) * -1.05399) calc(var(--r) * 0.10899) with calc(var(--r) * -0.21391) calc(var(--r) * 0.10899) / calc(var(--r) * -0.49394) calc(var(--r) * 0.10899), hline to calc(var(--r) * 1.60000), curve by calc(var(--r) * -1.05399) calc(var(--r) * -0.10899) with calc(var(--r) * -0.56005) 0px / calc(var(--r) * -0.84008) 0px, arc by calc(var(--r) * -0.43702) calc(var(--r) * -0.43702) of var(--r) cw, curve by calc(var(--r) * -0.10899) calc(var(--r) * -1.05399) with calc(var(--r) * -0.10899) calc(var(--r) * -0.21391) / calc(var(--r) * -0.10899) calc(var(--r) * -0.49394), vline to calc(var(--r) * 1.60000), curve by calc(var(--r) * 0.10899) calc(var(--r) * -1.05399) with 0px calc(var(--r) * -0.56005) / 0px calc(var(--r) * -0.84008), arc by calc(var(--r) * 0.43702) calc(var(--r) * -0.43702) of var(--r) cw, curve by calc(var(--r) * 1.05399) calc(var(--r) * -0.10899) with calc(var(--r) * 0.21391) calc(var(--r) * -0.10899) / calc(var(--r) * 0.49394) calc(var(--r) * -0.10899), close)}
+#mt button,.ib,#bar .bbg,.sh,.db button,.mn button,.cl .dot,#lg .ok,.pb,.pb i,#ud,#ud button,#toast,#ls,.chip,.fr,.tg,#cp,.dtb,.dpbg,.dpb,.seg,.seg i,.cg,.psh,.psc,.padd,.hidc,.hidr .dot,.gbg,.ghb,.gpl,.cadd{border-radius:0;clip-path:shape(from calc(var(--r) * 1.60000) 0px, hline to calc(var(--w) - var(--r) * 1.60000), curve by calc(var(--r) * 1.05399) calc(var(--r) * 0.10899) with calc(var(--r) * 0.56005) 0px / calc(var(--r) * 0.84008) 0px, arc by calc(var(--r) * 0.43702) calc(var(--r) * 0.43702) of var(--r) cw, curve by calc(var(--r) * 0.10899) calc(var(--r) * 1.05399) with calc(var(--r) * 0.10899) calc(var(--r) * 0.21391) / calc(var(--r) * 0.10899) calc(var(--r) * 0.49394), vline to calc(var(--h) - var(--r) * 1.60000), curve by calc(var(--r) * -0.10899) calc(var(--r) * 1.05399) with 0px calc(var(--r) * 0.56005) / 0px calc(var(--r) * 0.84008), arc by calc(var(--r) * -0.43702) calc(var(--r) * 0.43702) of var(--r) cw, curve by calc(var(--r) * -1.05399) calc(var(--r) * 0.10899) with calc(var(--r) * -0.21391) calc(var(--r) * 0.10899) / calc(var(--r) * -0.49394) calc(var(--r) * 0.10899), hline to calc(var(--r) * 1.60000), curve by calc(var(--r) * -1.05399) calc(var(--r) * -0.10899) with calc(var(--r) * -0.56005) 0px / calc(var(--r) * -0.84008) 0px, arc by calc(var(--r) * -0.43702) calc(var(--r) * -0.43702) of var(--r) cw, curve by calc(var(--r) * -0.10899) calc(var(--r) * -1.05399) with calc(var(--r) * -0.10899) calc(var(--r) * -0.21391) / calc(var(--r) * -0.10899) calc(var(--r) * -0.49394), vline to calc(var(--r) * 1.60000), curve by calc(var(--r) * 0.10899) calc(var(--r) * -1.05399) with 0px calc(var(--r) * -0.56005) / 0px calc(var(--r) * -0.84008), arc by calc(var(--r) * 0.43702) calc(var(--r) * -0.43702) of var(--r) cw, curve by calc(var(--r) * 1.05399) calc(var(--r) * -0.10899) with calc(var(--r) * 0.21391) calc(var(--r) * -0.10899) / calc(var(--r) * 0.49394) calc(var(--r) * -0.10899), close)}
 }
 </style>
 </head>
@@ -431,7 +456,7 @@ html.bud #lcov svg{display:none}
     <button class="ib pr" id="adb" aria-label="추가"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </div>
   <div class="bb" id="bb">
-    <div class="bbt"><small class="t" id="bbl">한 달에 나가는 돈</small>
+    <div class="bbt">
       <div class="b1"><b class="t" id="bvt">0원</b><span class="t" id="blf"></span></div>
       <div class="pbw"><div class="pb"><i id="bpi"></i></div></div></div>
     <div class="bf bbi" id="bbi" role="button" aria-label="수입 수정"><div class="bt"><small class="t" id="bil">한 달 수입</small><b id="binc">0원</b></div></div>
@@ -743,6 +768,7 @@ function reconcile(want,gone,how,have){
     const at=gone.map(n=>[n,n.offsetTop,n.offsetLeft,n.offsetWidth]);
     at.forEach(([n,t,l,w])=>{if(n===openRow)openRow=null;if(n===edRow)closeEditor(true);
       n.classList.add('out');n.style.pointerEvents='none';n.style.cssText+=`;position:absolute;top:${t}px;left:${l}px;width:${w}px;margin:0`;
+      if(BUD)n.animate([{opacity:1},{opacity:0}],{duration:170,easing:'cubic-bezier(.3,0,.6,1)',fill:'forwards'});
       setTimeout(()=>n.remove(),DUR+80)});
   }else gone.forEach(n=>{if(n===openRow)openRow=null;if(n===edRow)closeEditor(true);if(how==='now')n.remove();else collapse(n)});
   let p=LS.firstChild;const added=[];
@@ -756,7 +782,7 @@ function reconcile(want,gone,how,have){
     if(type==='row'){
       n.classList.toggle('mine',!!data.m);n.classList.toggle('st',!!data.st);
       const h=BUD?budRcHTML(data):rcHTML(data),rc=n.querySelector('.rc');if(n._h!==h){rc.innerHTML=h;n._h=h}
-    }else{const h=type==='dv'?dvHTML(data):budPartHTML(type,data);if(n._h!==h){n.innerHTML=h;n._h=h}}
+    }else if(!(type==='gc'&&n.contains(document.activeElement)&&document.activeElement.matches('input'))){const h=type==='dv'?dvHTML(data):budPartHTML(type,data);if(n._h!==h){n.innerHTML=h;n._h=h;if(type==='gc')sqobs(n)}if(type==='gc'&&!n.classList.contains('cls'))n.classList.toggle('op',CIO)}
     while(p&&(p.classList.contains('out')||p.classList.contains('new')))p=p.nextSibling;
     if(n===p){p=p.nextSibling;continue}
     LS.insertBefore(n,p);
@@ -883,11 +909,18 @@ function flipRun(mutate){
   let T;inFlip=1;try{T=mutate()}finally{inFlip=0}
   ownScrollAt=performance.now();SC.scrollTop=T;
   const T2=SC.scrollTop,newH=LS.offsetHeight,ds=T2-st;
-  const opt={duration:DUR,easing:EZ};
+  const opt={duration:DUR,easing:EZ,composite:flipAdd?'add':'replace'};
   const add=(el,from)=>{flipAnims.push(el.animate([{transform:from},{transform:'translate3d(0,0,0)'}],opt))};
   LS.classList.add('anim');
   if(Math.abs(ds)>.5)add(IN,`translate3d(0,${ds}px,0)`);
-  [...LS.children].forEach(n=>{if(!before.has(n))return;const d=before.get(n)-n.offsetTop;if(Math.abs(d)>.5)add(n,`translate3d(0,${d}px,0)`)});
+  const kids=[...LS.children],dOf=new Map();
+  kids.forEach(n=>{if(!before.has(n))return;const d=before.get(n)-n.offsetTop;dOf.set(n,d);if(Math.abs(d)>.5)add(n,`translate3d(0,${d}px,0)`)});
+  /* 펼쳐진 줄은 바로 제 높이가 되고 아래 줄은 예전 자리에서 내려오므로, 그동안 아래 줄보다 삐져나온 부분은 잘라 둠
+     (예산 카드처럼 아래에 줄이 적으면 카드 둥근 모서리 밖으로 흰 띠가 비치던 것) */
+  kids.forEach((n,i)=>{const nx=kids[i+1];if(!nx||!dOf.has(nx)||n.classList.contains('out'))return;const ov=(dOf.get(n)||0)-dOf.get(nx);
+    if(ov>.5)flipAnims.push(n.animate([{clipPath:`inset(-40px -40px ${ov}px -40px)`},{clipPath:'inset(-40px -40px 0px -40px)'}],{duration:DUR,easing:EZ}));
+    /* 줄어든 카드 정보: 아래 조각이 올라올 때까지 빈자리를 흰색으로 채워 둠 */
+    else if(ov<-.5&&n.classList.contains('gc')&&!n.classList.contains('cls')){n.style.setProperty('--shr',(-ov)+'px');try{flipAnims.push(n.animate([{transform:'scaleY(1)'},{transform:'scaleY(0)'}],{duration:DUR,easing:EZ,pseudoElement:'::after'}))}catch(e){}}});
   const dh=oldH-newH;
   /* 펼침·접힘 중엔 목록 잘라내기를 풀어 두므로, 높이가 그대로여도(한 줄 닫히고 마지막 줄 열림) 아래 둥근 모서리 덮개는 항상 둠 */
   COV.style.cssText=`display:block;left:${LS.offsetLeft}px;width:${LS.offsetWidth}px;top:${LS.offsetTop+newH}px;height:${Math.max(Math.abs(dh),600)+80}px`;
@@ -1541,6 +1574,8 @@ const bDate=d=>BM==='y'?(typeof d==='string'?Number(d.slice(0,2))+'.'+Number(d.s
 const bDateLong=d=>BM==='y'?(typeof d==='string'?Number(d.slice(0,2))+'월 '+Number(d.slice(3))+'일':''):'매달 '+d+'일';
 function budWant(want){
   if(!BD)return;
+  if(BGR){bk().g.forEach(g=>want.push(['h:'+g.id,'gh',g]));return}   /* 순서 바꾸는 중: 머리말만 */
+  if(BM==='y')want.push(['k:c','gc',{id:'cards'}],['kf:c','gcf',{id:'cards'}]);
   bk().g.forEach(g=>{
     want.push(['h:'+g.id,'gh',g]);
     g.it.forEach(x=>want.push(['b:'+x.id,'row',x,g.id]));
@@ -1550,6 +1585,8 @@ function budWant(want){
 }
 function budRcHTML(x){return `<span class="t dt">${bDate(x.d)}</span><span class="nm">${esc(x.n)}</span><span class="t amt">${won(x.a)}</span>`}
 function budPartHTML(type,g){
+  if(type==='gc')return gcHTML();
+  if(type==='gcf')return '<div class="gbg"></div>';
   if(type==='gh')return `<div class="gbg"></div><div class="ghb" style="--c:${g.c}"><button class="ghn" data-gh><span class="t">${T(esc(g.n))}</span></button><button class="gpl" data-add aria-label="${esc(g.n)}에 추가">${PLUS}</button></div>`;
   if(type==='gf')return `<div class="gbg"></div><div class="gs"><small class="t">합계</small><b class="t">${won(gSum(g))}원</b></div>`;
   return `<button class="padd" data-addg>${PLUS}<span class="t">카테고리 추가</span></button>${bk().g.length?'':`<p class="bnote">${BM==='y'?'자동차세·보험처럼 1년에 한두 번 나가는 돈을':'대출·통장 이체·생활비처럼 매달 나가는 돈을'} 카테고리별로 적어 두세요.</p>`}`;
@@ -1642,6 +1679,10 @@ function budReorder(row){
   budSave();
 }
 function budClick(e){
+  if(e.target.closest('[data-gc]')){if(openRow){closeOpen();return true}if(edRow)closeEditor();cardToggle();return true}
+  if(e.target.closest('[data-cadd]')){cardAdd();return true}
+  const cd=e.target.closest('[data-cdel]');if(cd){cardDel(cd.closest('.cdb').dataset.cid);return true}
+  if(e.target.closest('.gc'))return true;
   const gh=e.target.closest('[data-gh]');if(gh){if(openRow){closeOpen();return true}groupSheet(bk().g.find(g=>g.id===gh.closest('.gh').dataset.g));return true}
   const ad=e.target.closest('[data-add]');if(ad){if(openRow){closeOpen();return true}budAdd(ad.closest('.gh').dataset.g);return true}
   if(e.target.closest('[data-addg]')){if(openRow){closeOpen();return true}groupSheet(null);return true}
@@ -1652,13 +1693,17 @@ async function groupSheet(g){
   const isNew=!g;let col=g?g.c:BPAL[(bk().g.length*5+4)%BPAL.length];
   await sheet(`<h3>${isNew?'새 카테고리':'카테고리'}</h3><label class="fr"><input id="gn" maxlength="8" name="gb-search-g" placeholder="이름 (예: 통장, 대출, 생활비)" value="${esc(g?g.n:'')}" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"></label>
     <div class="pal">${BPAL.map(c=>`<button style="--c:${c}" class="${c===col?'on':''}" data-pc="${c}" aria-label="색"></button>`).join('')}</div>
-    <div class="db">${isNew?`<button data-x>${T('취소')}</button>`:`<button class="dgr" data-del>${T('삭제')}</button>`}<button class="ok" data-o>${T(isNew?'만들기':'저장')}</button></div>`,
+    ${isNew?'':`<div class="db"><button class="dgs" data-del>${T('카테고리 삭제')}</button></div>`}<div class="db${isNew?'':' db2'}"><button data-x>${T('취소')}</button><button class="ok" data-o>${T(isNew?'만들기':'저장')}</button></div>`,
   (sh,end)=>{
     const i=sh.querySelector('#gn'),ok=sh.querySelector('[data-o]'),v=()=>{ok.disabled=!i.value.trim()};v();i.addEventListener('input',v);
-    sh.querySelector('.pal').onclick=ev=>{const b=ev.target.closest('[data-pc]');if(!b)return;col=b.dataset.pc;sh.querySelectorAll('.pal button').forEach(x=>x.classList.toggle('on',x===b))};
+    /* 색을 눌러도 이름 칸의 키보드가 내려가지 않게: 눌림은 손을 뗄 때 직접 처리하고 기본 동작(포커스 이동)은 막음 */
+    const pal=sh.querySelector('.pal'),pick=b=>{col=b.dataset.pc;sh.querySelectorAll('.pal button').forEach(x=>x.classList.toggle('on',x===b))};
+    pal.addEventListener('touchend',ev=>{const b=ev.target.closest('[data-pc]');if(!b||!ev.cancelable)return;ev.preventDefault();pick(b)},{passive:false});
+    pal.addEventListener('mousedown',ev=>ev.preventDefault());
+    pal.onclick=ev=>{const b=ev.target.closest('[data-pc]');if(b)pick(b)};
     const x=sh.querySelector('[data-x]');if(x)x.onclick=()=>end(null);
     const del=sh.querySelector('[data-del]');if(del)del.onclick=async()=>{end(null);
-      if(g.it.length&&!await confirmBox(`'${esc(g.n)}' 카테고리를 삭제할까요?`,`안의 ${g.it.length}개 항목(${won(gSum(g))}원)도 함께 지워져요.`,'삭제',true))return;
+      if(!await confirmBox(`'${esc(g.n)}' 카테고리를 삭제할까요?`,g.it.length?`안의 ${g.it.length}개 항목(${won(gSum(g))}원)도 함께 지워져요.`:'','삭제',true))return;
       bk().g=bk().g.filter(k=>k!==g);renderList();budSum();budSave()};
     ok.onclick=()=>{if(ok.disabled)return;const n=i.value.trim();
       if(g){g.n=n;g.c=col}else bk().g.push({id:uid(),n,c:col,it:[]});
@@ -1681,7 +1726,6 @@ async function editInc(){
 }
 function budSum(){
   if(!BD)return;const k=bk(),y=BM==='y',tot=k.g.reduce((t,g)=>t+gSum(g),0),inc=k.inc||0,left=inc-tot;
-  $('#bbl').textContent=y?'1년에 나가는 돈':'한 달에 나가는 돈';
   $('#bvt').textContent=won(tot)+'원';
   const lf=$('#blf');lf.textContent=inc?(left<0?'-':'')+won(Math.abs(left))+'원':'';lf.classList.toggle('neg',!!inc&&left<0);
   $('#bil').textContent=(y?'1년 수입':'한 달 수입')+(inc?'':' · 눌러서 입력');
@@ -1718,6 +1762,137 @@ function budWatch(){
     else BD=b;
     if(BUD&&!D){if(edRow&&!edRow._new){budSum();return}renderList();budSum()}
   });
+}
+/* ───────── 예산: 카드 정보(연 탭 맨 위) ─────────
+   가계부 카테고리 카드처럼 접고 펼치는 카드. 펼치면 카드마다 이름·카드명·카드번호·CVC·결제일·유효기간·메모 칸.
+   칸은 평소엔 꺼 두고(disabled) 누른 칸 하나만 켬 → 키보드 위 ∧∨가 꺼져 있어 iOS가 화면 전체를 밀지 않음(카테고리 편집과 같은 방식) */
+var CIO=localStorage.getItem('gb-cio')==='1';
+const cardsOf=()=>{if(!BD)return[];if(!Array.isArray(BD.cards))BD.cards=[];return BD.cards};
+const fmtNo=v=>String(v||'').replace(/\D/g,'').slice(0,19).replace(/(\d{4})(?=\d)/g,'$1-');
+const fmtExp=v=>{const d=String(v||'').replace(/\D/g,'').slice(0,4);return d.length>2?d.slice(0,2)+'/'+d.slice(2):d};
+const CF=[['o','이름','text',6],['n','카드명','text',20],['no','카드번호','numeric',23],['cvc','CVC','numeric',4],['day','결제일','numeric',2],['exp','유효기간','numeric',5],['memo','메모','text',80]];
+function cfHTML(c,[f,lb,im,ml],cls=''){
+  const v=f==='no'?fmtNo(c[f]):f==='exp'?fmtExp(c[f]):(c[f]||'');
+  return `<label class="fr cf ${cls}"><span class="t lb">${lb}</span><input data-f="${f}" value="${esc(v)}" inputmode="${im}" maxlength="${ml}" ${f==='exp'?'placeholder="MM/YY"':''} enterkeyhint="done" disabled autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other" name="gb-search-${f}">${f==='day'?'<span class="t sf">일</span>':''}</label>`;
+}
+function gcHTML(){
+  const cs=cardsOf();
+  return `<div class="gbg"></div><button class="gch" data-gc aria-expanded="${CIO}">${chipHTML({n:'카드 정보',c:'#5f7a8a'})}<span class="t cgn">${cs.length?cs.length+'장':''}</span>${CHEV}</button>
+  <div class="gcc">${cs.map(c=>`<div class="cdb" data-cid="${c.id}">
+    <div class="cdr">${cfHTML(c,CF[0],'w1')}${cfHTML(c,CF[1])}</div>
+    ${cfHTML(c,CF[2])}
+    <div class="cdr c3">${cfHTML(c,CF[3],'fc')}${cfHTML(c,CF[4],'fd')}${cfHTML(c,CF[5],'fe')}</div>
+    ${cfHTML(c,CF[6])}
+    <button class="cdx" data-cdel>${T('카드 삭제')}</button></div>`).join('')}
+    ${cs.length?'':`<p class="bnote">카드 정보를 적어 두면 여기서 바로 볼 수 있어요.</p>`}
+    <button class="cadd" data-cadd>${PLUS}<span class="t">카드 추가</span></button></div>`;
+}
+function cardToggle(force){
+  const gc=LS.querySelector('.gc');if(!gc)return;const cc=gc.querySelector('.gcc');
+  const open=force!=null?force:!gc.classList.contains('op');if(open===gc.classList.contains('op')&&!gc.classList.contains('cls'))return;
+  CIO=open;localStorage.setItem('gb-cio',open?'1':'');gc.querySelector('[data-gc]').setAttribute('aria-expanded',open);
+  const ae=document.activeElement;if(ae&&gc.contains(ae))ae.blur();
+  if(gc._ca){gc._ca.cancel();gc._ca=null}gc.classList.remove('cls');
+  let H=0;
+  flipRun(()=>{
+    if(open)gc.classList.add('op');
+    else{H=cc.offsetHeight;gc.classList.remove('op');gc.classList.add('cls')}
+    return SC.scrollTop;
+  });
+  /* 접을 때: 내용은 그 자리에 두고 아래 끝(카드 아래 조각)이 올라오는 만큼만 보이게 잘라 감 */
+  if(!open){const a=cc.animate([{clipPath:'inset(0 0 0 0)'},{clipPath:`inset(0 0 ${H}px 0)`}],{duration:DUR,easing:EZ,fill:'forwards'});gc._ca=a;
+    a.onfinish=()=>{if(gc._ca===a){gc.classList.remove('cls');a.cancel();gc._ca=null}}}
+  setTimeout(shrinkSpacer,DUR+40);
+}
+function cardSet(id,f,v){const c=cardsOf().find(x=>x.id===id);if(!c)return;c[f]=v;const gc=LS.querySelector('.gc');if(gc)gc._h=gcHTML();   /* 화면은 이미 입력값 그대로 → 저장 후 다시 그리지 않게(누른 다음 칸이 사라지지 않게) */clearTimeout(cardSet.t);cardSet.t=setTimeout(budSave,500)}
+function cardAdd(){
+  const c={id:uid(),o:'',n:'',no:'',cvc:'',day:'',exp:'',memo:''};
+  if(!CIO)cardToggle(true);
+  flipRun(()=>{cardsOf().push(c);renderList();return SC.scrollTop});budSave();
+  setTimeout(()=>{const i=LS.querySelector(`.cdb[data-cid="${c.id}"] [data-f="o"]`);if(i)cardFocus(i)},DUR+40);
+}
+async function cardDel(id){
+  const c=cardsOf().find(x=>x.id===id);if(!c)return;
+  if(!await confirmBox('카드를 삭제할까요?',esc([c.o,c.n].filter(Boolean).join(' · '))||'','삭제',true))return;
+  flipRun(()=>{BD.cards=cardsOf().filter(x=>x!==c);renderList();return Math.min(SC.scrollTop,maxScroll())});budSave();
+}
+function cardFocus(i){
+  i.disabled=false;
+  const sp=$('#sp');sp.style.height=Math.max(parseFloat(sp.style.height)||0,kbH+60)+'px';   /* 맨 아래 카드도 키보드 위로 올릴 수 있게 */
+  focusInto(i,()=>{try{const n=i.value.length;i.setSelectionRange(n,n)}catch(e){}});
+}
+LS.addEventListener('touchend',e=>{
+  const f=e.target.closest&&e.target.closest('.gc .cf');if(!f||!e.cancelable)return;
+  const i=f.querySelector('input');if(document.activeElement===i)return;
+  e.preventDefault();cardFocus(i);
+},{passive:false,capture:true});
+LS.addEventListener('input',e=>{const i=e.target;if(!i.matches||!i.matches('.gc input'))return;
+  const f=i.dataset.f;let v=i.value;
+  if(f==='no'){v=v.replace(/\D/g,'').slice(0,19);i.value=fmtNo(v)}
+  else if(f==='exp'){v=v.replace(/\D/g,'').slice(0,4);i.value=fmtExp(v)}
+  else if(f==='cvc'||f==='day'){v=v.replace(/\D/g,'');if(f==='day'&&+v>31)v='31';i.value=v}
+  cardSet(i.closest('.cdb').dataset.cid,f,v);
+});
+LS.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('.gc input')){e.preventDefault();e.target.blur()}});
+LS.addEventListener('focusout',e=>{const i=e.target;if(!i.matches||!i.matches('.gc input'))return;
+  i.disabled=true;clearTimeout(cardSet.t);budSave();
+  setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches('.gc input')))shrinkSpacer()},120)});
+
+/* ───────── 예산: 카테고리 순서 바꾸기 ─────────
+   카테고리 머리말을 길게 누르면 모든 카드가 머리말만 남게 접히고, 손을 떼지 않은 채 위아래로 끌어 순서를 바꿈. 놓으면 다시 펼쳐짐 */
+var BGR=null,flipAdd=false;
+const scY=n=>{let y=0;for(;n&&n!==SC;n=n.offsetParent)y+=n.offsetTop;return y};   /* 스크롤 영역 기준 레이아웃 위치(변형 무시) */
+LS.addEventListener('touchstart',e=>{
+  if(!BUD||BGR||D||e.touches.length!==1)return;
+  const n=e.target.closest('.ghn');if(!n)return;const gh=n.closest('.gh');if(!gh)return;
+  const t=e.touches[0],st={x:t.clientX,y:t.clientY};
+  const off=()=>{document.removeEventListener('touchmove',mv);document.removeEventListener('touchend',up);document.removeEventListener('touchcancel',up)};
+  const mv=ev=>{const u=ev.touches[0];if(BGR){if(ev.cancelable)ev.preventDefault();BGR.y=u.clientY;return}
+    if(Math.abs(u.clientX-st.x)>8||Math.abs(u.clientY-st.y)>8){clearTimeout(st.tm);off()}};
+  const up=()=>{clearTimeout(st.tm);off();if(BGR)grEnd()};
+  st.tm=setTimeout(()=>grStart(gh,st.y),450);
+  document.addEventListener('touchmove',mv,{passive:false});document.addEventListener('touchend',up);document.addEventListener('touchcancel',up);
+},{passive:true});
+function grStart(gh,y){
+  if(edRow)closeEditor(true);closeOpen();hidePop();hideDp();
+  const ae=document.activeElement;if(ae&&ae.blur)ae.blur();
+  const r0=gh.getBoundingClientRect().top;
+  BGR={gh,y,off:y-r0};noClick=Date.now();
+  if(navigator.vibrate)navigator.vibrate(8);
+  SC.style.overflowY='hidden';
+  gh.classList.add('grh');
+  flipAdd=true;
+  flipRun(()=>{document.documentElement.classList.add('bgr');renderList();return Math.max(0,SC.getBoundingClientRect().top+scY(gh)-r0)});
+  flipAdd=false;
+  /* 붙잡은 머리말은 손가락을 따라감(다른 머리말은 접히며 제자리로) */
+  flipAnims.filter(a=>a.effect&&a.effect.target===gh).forEach(a=>a.cancel());
+  const hs=[...LS.querySelectorAll('.gh')];
+  BGR.hs=hs;BGR.from=hs.indexOf(gh);BGR.to=BGR.from;BGR.tops=hs.map(scY);BGR.step=hs.length>1?(BGR.tops[1]-BGR.tops[0]):gh.offsetHeight+12;
+  hs.forEach(n=>{if(n!==gh)n.style.transition='transform .38s '+EZ});
+  const loop=()=>{if(!BGR||BGR.ending)return;
+    const inT=new DOMMatrix(getComputedStyle(IN).transform).m42,lay=SC.getBoundingClientRect().top+BGR.tops[BGR.from]-SC.scrollTop;
+    const ty=BGR.y-BGR.off-lay-inT;gh.style.transform=`translate3d(0,${ty}px,0) scale(1.02)`;
+    const c=BGR.tops[BGR.from]+ty+gh.offsetHeight/2,to=BGR.tops.filter((t,i)=>i!==BGR.from&&c>t+gh.offsetHeight/2).length;
+    /* 한 칸씩 자리를 비켜 줌 */
+    if(to!==BGR.to){BGR.to=to;hs.forEach((n,i)=>{if(n===gh)return;const s=(BGR.from<i&&i<=to)?-BGR.step:(to<=i&&i<BGR.from)?BGR.step:0;n.style.transform=s?`translate3d(0,${s}px,0)`:''})}
+    BGR.raf=requestAnimationFrame(loop)};
+  BGR.raf=requestAnimationFrame(loop);
+}
+function grEnd(){
+  const b=BGR;if(!b||b.ending)return;b.ending=1;cancelAnimationFrame(b.raf);
+  const {gh,hs,from,to,tops}=b,dy=tops[to]-tops[from];
+  gh.style.transition='transform .34s '+EZ;gh.style.transform=`translate3d(0,${dy}px,0)`;
+  setTimeout(()=>{
+    hs.forEach(n=>{n.style.transition='none';n.style.transform=''});gh.classList.remove('grh');
+    if(to!==from){const ord=hs.map(n=>n.dataset.g);ord.splice(to,0,ord.splice(from,1)[0]);
+      const by=new Map(bk().g.map(g=>[g.id,g]));bk().g=ord.map(id=>by.get(id)).filter(Boolean).concat(bk().g.filter(g=>!ord.includes(g.id)));
+      const arr=hs.slice();arr.splice(to,0,arr.splice(from,1)[0]);const ref=hs[hs.length-1].nextSibling;arr.forEach(n=>LS.insertBefore(n,ref));
+      budSave()}
+    const r1=gh.getBoundingClientRect().top;
+    flipRun(()=>{document.documentElement.classList.remove('bgr');BGR=null;renderList();return Math.max(0,SC.getBoundingClientRect().top+scY(gh)-r1)});
+    requestAnimationFrame(()=>hs.forEach(n=>n.style.transition=''));
+    SC.style.overflowY='';noClick=Date.now();
+  },350);
 }
 /* ───────── 목록 제스처: 왼쪽 스와이프 삭제, 길게 눌러 순서 바꾸기 ───────── */
 const REV=84;
@@ -2000,7 +2175,7 @@ $('#adb').onclick=()=>{if(mode==='cat'){kbfFocus('text');setMode('all',false)}cl
 $('#stb').onclick=settle;
 $('#bp').onclick=editBudget;
 
-SC.addEventListener('click',e=>{if(!edRow||Date.now()-noClick<350)return;if(e.target.closest('.row,.dv,#cv,#dp,#cp,.gf,.gh,.ga'))return;closeEditor()});
+SC.addEventListener('click',e=>{if(!edRow||Date.now()-noClick<350)return;if(e.target.closest('.row,.dv,#cv,#dp,#cp,.gf,.gh,.ga,.gc,.gcf'))return;closeEditor()});
 $('header').addEventListener('click',e=>{if(edRow&&!e.target.closest('button'))closeEditor()});
 const FT=$('#ft');
 /* 위쪽 흐림: 목록이 밀려 올라가는 만큼(처음 24px 동안) 서서히 진해짐. 짧은 목록(바운스만)에서는 안 생김 */
@@ -2115,7 +2290,7 @@ if(window.ResizeObserver)new ResizeObserver(syncPb).observe($('#bar'));syncPb();
 setTimeout(()=>{try{const p=document.createElement('div');p.style.cssText='position:fixed;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom)';document.body.appendChild(p);const cs=getComputedStyle(p),t=parseFloat(cs.top)||0,b=parseFloat(cs.bottom)||0;p.remove();if(b>0)localStorage.setItem('gsa',JSON.stringify({t,b}))}catch(e){}},800);
 
 /* ───────── 스쿼클 크기 추적 ───────── */
-const SQ='#mt button,.ib,#bar .bbg,.sh,.db button,.mn button,.cl .dot,#lg .ok,.pb,.pb i,#ud,#ud button,#toast,#ls,.chip,.fr,.tg,#cp,.dtb,.dpbg,.dpb,.seg,.seg i,.cg,.psh,.psc,.padd,.hidc,.hidr .dot,.gbg,.ghb,.gpl';
+const SQ='#mt button,.ib,#bar .bbg,.sh,.db button,.mn button,.cl .dot,#lg .ok,.pb,.pb i,#ud,#ud button,#toast,#ls,.chip,.fr,.tg,#cp,.dtb,.dpbg,.dpb,.seg,.seg i,.cg,.psh,.psc,.padd,.hidc,.hidr .dot,.gbg,.ghb,.gpl,.cadd';
 let sqHold=0,sqT=0;
 /* 펼침·접힘 동안 목록 카드의 스쿼클 크기 갱신을 멈추고(매 프레임 재계산 방지) 끝난 뒤 한 번만 맞춤 */
 function holdSq(grow){sqHold=1;clearTimeout(sqT);if(grow>0)LS.style.setProperty('--h',(LS.offsetHeight+grow)+'px');sqT=setTimeout(()=>{sqHold=0;LS.style.setProperty('--h',LS.offsetHeight+'px')},DUR+60)}
