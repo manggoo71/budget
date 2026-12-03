@@ -123,13 +123,13 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .row.new .rm{display:none}
 .row.o .rc{background:var(--cd)}
 /* 펼침: 운동일지 종목 카드와 같은 곡선·속도 */
-.ed{display:grid;grid-template-rows:0fr}
+.ed{display:grid;grid-template-rows:0fr;grid-template-columns:minmax(0,1fr)}   /* 접힐 때(overflow:visible) 칩 줄 전체 폭만큼 편집칸이 오른쪽으로 늘어나던 것 */
 .row{contain:layout style}
 /* 접히는 동안 편집 칸은 그대로 보이고, 아래 줄·덮개가 그 위로 덮으며 올라감 */
 .row.cls{overflow:visible}
 .row.cls .edi{overflow:visible;opacity:1;transition:none}
 .row.cls::before{content:"";position:absolute;left:0;right:0;top:56px;height:var(--eh,0px);background:var(--cd);transform-origin:0 0}
-.row.cls .edi>.ef{opacity:0;transition:opacity .24s var(--e),transform .3s var(--e)}  /* 닫힐 때 흰 카드 배경은 그대로, 안의 내용만 사라짐 → 아래 둥근 모서리 안이 비어 보이지 않음 */
+.row.cls .edi>.ef{opacity:0;transform:translateY(-10px);transition:opacity .24s var(--e),transform .3s var(--e)}  /* 닫힐 때 흰 카드 배경은 그대로, 안의 내용만 사라짐 → 아래 둥근 모서리 안이 비어 보이지 않음 */
 #ls.anim{overflow:visible;--h:calc(100% + 4000px)!important}
 #in{position:relative}
 #lcov{position:absolute;display:none;z-index:6;background:var(--bg);pointer-events:none;will-change:transform}
@@ -137,10 +137,9 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 #lcov svg{position:absolute;bottom:100%;width:38.4px;height:38.4px;fill:var(--bg);display:block}
 #lcov svg:first-child{left:0}#lcov svg:last-child{right:0;transform:scaleX(-1)}
 .row.o .ed{grid-template-rows:1fr}
-.edi{overflow:hidden;min-height:0;opacity:0;transition:opacity .22s var(--e)}
-.edi>.ef{transform:translateY(-10px) scale(.985);transform-origin:50% 0;transition:transform .3s var(--e)}
-.row.o .edi{opacity:1;transition:opacity .3s .04s var(--e)}
-.row.o .edi>.ef{transform:none;transition:transform .62s var(--eb)}
+.edi{overflow:hidden;min-height:0;min-width:0;opacity:0;transition:opacity .22s var(--e)}
+.edi>.ef{transform:none}   /* 펼칠 때 내용은 제자리(크기 바뀌지 않음), 아래 줄이 내려가는 만큼 구분선에서 드러남(flipRun) */
+.row.o .edi{opacity:1;transition:opacity .24s var(--e)}
 .ef{padding:4px 12px 12px}
 .row.new .ef{padding-top:12px}
 .dv{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;height:42px;font-size:13px;font-weight:700;color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--cd));overflow:hidden;transition:transform .3s var(--e)}
@@ -936,11 +935,19 @@ function flipRun(mutate){
   if(Math.abs(ds)>.5)add(IN,`translate3d(0,${ds}px,0)`);
   const kids=[...LS.children],dOf=new Map();
   kids.forEach(n=>{if(!before.has(n))return;const d=before.get(n)-yk(n);dOf.set(n,d);if(Math.abs(d)>.5)add(n,`translate3d(0,${d}px,0)`)});
-  /* 펼쳐진 줄은 바로 제 높이가 되고 아래 줄은 예전 자리에서 내려오므로, 그동안 아래 줄보다 삐져나온 부분은 잘라 둠
-     (예산 카드처럼 아래에 줄이 적으면 카드 둥근 모서리 밖으로 흰 띠가 비치던 것) */
-  kids.forEach((n,i)=>{const nx=kids[i+1];if(!nx||!dOf.has(nx)||!n.classList.contains('row')||n.classList.contains('out')||nx.classList.contains('out'))return;const ov=(dOf.get(n)||0)-dOf.get(nx);
-    /* 접히는 줄은 반대로 내용이 아래로 남아 있으므로, 아래 줄이 올라오는 만큼만 보이게(카드 사이 틈으로 '접기' 버튼 등이 비치지 않게) */
-    if(Math.abs(ov)>.5)flipAnims.push(n.animate([{clipPath:`inset(-40px -40px ${ov}px -40px)`},{clipPath:'inset(-40px -40px 0px -40px)'}],{duration:DUR,easing:EZ}))});
+  /* 펼쳐지는 편집칸: 아래 줄이 내려오는 만큼만 드러나게(구분선에서 나옴, 접힐 때와 대칭).
+     clip-path 대신 상자(.edi, 넘침 숨김)는 위로 올렸다 내리고 내용(.ef)은 반대로 옮겨 제자리에 두는 트랜스폼 한 쌍
+     → 아래 줄과 같은 곡선·같은 스레드로 움직여, 잘리는 선이 구분선보다 늦게 따라오며 빈 띠가 생기지 않음 */
+  kids.forEach((n,i)=>{if(!n.classList.contains('row')||!n.classList.contains('o'))return;
+    let j=i+1;while(kids[j]&&kids[j].classList.contains('out'))j++;const nx=kids[j];if(!nx||!dOf.has(nx))return;
+    const ov=(dOf.get(n)||0)-dOf.get(nx);if(ov<.5)return;
+    const e=n.querySelector(':scope>.ed>.edi'),f=e&&e.firstElementChild;if(!f)return;
+    const o={duration:DUR,easing:EZ};
+    flipAnims.push(e.animate([{transform:`translate3d(0,${-ov}px,0)`},{transform:'translate3d(0,0,0)'}],o),f.animate([{transform:`translate3d(0,${ov}px,0)`},{transform:'translate3d(0,0,0)'}],o))});
+  /* 접히는 줄: 남은 내용은 아래 줄이 올라오는 만큼만 보이게(카드 사이 틈으로 '접기' 버튼 등이 비치지 않게).
+     잘리는 선이 늦게 따라와도 아래 줄에 가려진 쪽이라 보이는 내용을 자르지 않음 */
+  kids.forEach((n,i)=>{const nx=kids[i+1];if(!nx||!dOf.has(nx)||!n.classList.contains('row')||!n.classList.contains('cls')||n.classList.contains('out')||nx.classList.contains('out'))return;const ov=(dOf.get(n)||0)-dOf.get(nx);
+    if(ov<-.5)flipAnims.push(n.animate([{clipPath:`inset(-40px -40px ${ov}px -40px)`},{clipPath:'inset(-40px -40px 0px -40px)'}],{duration:DUR,easing:EZ}))});
   groupFill(before);
   const dh=oldH-newH;
   /* 펼침·접힘 중엔 목록 잘라내기를 풀어 두므로, 높이가 그대로여도(한 줄 닫히고 마지막 줄 열림) 아래 둥근 모서리 덮개는 항상 둠 */
