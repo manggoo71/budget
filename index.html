@@ -859,7 +859,8 @@ function collapse(n){
 /* ───────── 목록 안에서 펼쳐 입력 ───────── */
 let edRow=null;const noExp=new Set();
 const numVal=v=>Number(String(v).replace(/[^\d]/g,''))||0;
-function defaultDate(){const t=today();return t.slice(0,7)===cur?t:(cur<t.slice(0,7)?lastDay(cur):cur+'-01')}
+/* 새 내역 날짜: 오늘. 다른 달을 보고 있으면 그 달의 같은 '일'(그 달에 없는 날이면 말일) */
+function defaultDate(){const t=today();if(t.slice(0,7)===cur)return t;const L=lastDay(cur);return cur+'-'+pad(Math.min(+t.slice(8,10),+L.slice(8,10)))}
 function lastDay(ym){const [y,m]=ym.split('-').map(Number);return ym+'-'+pad(new Date(y,m,0).getDate())}
 function editorHTML(d,isNew){
   return `<div class="ef">
