@@ -380,7 +380,7 @@ html.bgx .row:not(.drg){z-index:2}
 .gfl{position:absolute;z-index:-1;left:0;right:0;top:calc(100% - 26px);background:var(--cd);transform-origin:0 0;pointer-events:none}
 /* 카드 정보: 합계 줄 없이 아래 모서리 조각만. 조각 배경이 위로 넘치므로 조각은 목록 맨 뒤에 그림(줄·머리말을 가리지 않게) */
 /* 카드 정보: 합계 줄 대신 빈 아래 조각(둥근 모서리가 다 들어가는 높이) → 다른 카테고리와 똑같이 움직이고 모서리가 각지지 않음 */
-.gf.cap{height:40px;padding:0}.gf.cap .cnote{position:relative;padding:6px 16px 0;font-size:13px;font-weight:600;color:var(--mu)}html.bgr .gf.cap .cnote{display:none}html.bgr .gf.cap{height:4px}
+.gf.cap{height:40px;padding:0;z-index:-1}.gf.cap .gbg{top:-40px}.gf.cap::before{display:none}   /* 위쪽 둥근 모서리는 마지막 줄 뒤에 숨기고(항상 줄 뒤에 그림), 아래 40px 안에 모서리 곡선(약 38px)이 온전히 들어감 */.gf.cap .cnote{position:relative;padding:6px 16px 0;font-size:13px;font-weight:600;color:var(--mu)}html.bgr .gf.cap .cnote{display:none}html.bgr .gf.cap{height:4px}
 html .gh.grh{z-index:7}html .gf.grh{z-index:6;filter:drop-shadow(0 8px 16px rgba(20,30,25,.16))}
 .ghb.fix .ghn{cursor:default}
 .cfe{display:flex;flex-direction:column;gap:6px}.cfe .fr{margin:0}.cfe .db{margin-top:10px}
