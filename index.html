@@ -450,7 +450,7 @@ html .gh.grh{z-index:7}html .gf.grh{z-index:6;filter:drop-shadow(0 8px 16px rgba
     <div class="pbw"><div class="pb"><i id="pbi"></i></div></div>
   </div>
   <div class="bf">
-    <div class="bt"><small class="t" id="rml">입금할 금액</small><b id="rm">0원</b></div>
+    <div class="bt"><small class="t" id="rml">입금할 돈</small><b id="rm">0원</b></div>
     <button class="ib" id="stb" aria-label="정산"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     <button class="ib pr" id="adb" aria-label="추가"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </div>
@@ -458,7 +458,7 @@ html .gh.grh{z-index:7}html .gf.grh{z-index:6;filter:drop-shadow(0 8px 16px rgba
     <div class="bbt">
       <div class="b1"><b class="t" id="bvt">0원</b><span class="t" id="blf"></span></div>
       <div class="pbw"><div class="pb"><i id="bpi"></i></div></div></div>
-    <div class="bf bbi" id="bbi" role="button" aria-label="수입 수정"><div class="bt"><small class="t" id="bil">한 달 수입</small><b id="binc">0원</b></div></div>
+    <div class="bf bbi" id="bbi" role="button" aria-label="수입 수정"><div class="bt"><small class="t" id="bil">월 수입</small><b id="binc">0원</b></div></div>
   </div>
 </div>
 </div>
@@ -589,8 +589,8 @@ const catOf=id=>{const c=cats.find(k=>k.id===id);if(!c)return {id,n:'미지정',
 const mon=()=>months.find(m=>m.id===cur);
 const AS_WIFE=/[?&]as=wife/.test(location.search);
 const isMe=()=>CLOUD?(!window.ME_EMAIL||(me.email||'').toLowerCase()===String(window.ME_EMAIL).toLowerCase()):!AS_WIFE;
-const L=()=>isMe()?{mine:'내 카드',due:'입금할 금액',paid:'입금 완료',dv:'입금',ask:'입금 완료로 표시할까요?',ok:'입금 완료'}
-                  :{mine:'남편 카드',due:'받을 금액',paid:'받은 금액',dv:'받음',ask:'받은 걸로 표시할까요?',ok:'받았어요'};
+const L=()=>isMe()?{mine:'내 카드',due:'입금할 돈',paid:'입금 완료',dv:'입금',ask:'입금 완료로 표시할까요?',ok:'입금 완료'}
+                  :{mine:'남편 카드',due:'받을 돈',paid:'받은 금액',dv:'받음',ask:'받은 걸로 표시할까요?',ok:'받았어요'};
 
 function start(){
   setMode(mode,false);
@@ -720,7 +720,7 @@ function renderSum(){
   have.forEach(n=>n.remove());
   roll($('#vt'),won(c.t)+'원',c.t>=pv.t?1:-1,an);
   roll($('#rm'),won(c.rem)+'원',c.rem>=pv.rem?1:-1,an);$('#rm').classList.toggle('z',!c.rem);
-  $('#stb').disabled=!c.rem;
+  $('#stb').disabled=!c.rem;$('#stb').style.display=isMe()?'':'none';   /* 정산(체크) 버튼은 내 계정에서만 */
   $('#cnt').textContent=entries.length?entries.length+'건':'';
 }
 const md=d=>d?Number(d.slice(5,7))+'.'+Number(d.slice(8,10)):'';
@@ -1725,7 +1725,7 @@ async function groupSheet(g){
 }
 async function editInc(){
   const k=bk(),y=BM==='y',cur0=y?yInc():(k.inc||0);
-  await sheet(`<h3>${y?'1년':'한 달'} 수입</h3><p>${y?'비워 두면 한 달 수입 × 12로 계산해요. 상여금처럼 따로 들어오는 돈이 있으면 더한 금액을 넣어 주세요.':'매달 들어오는 돈을 넣으면 예산을 빼고 얼마가 남는지 보여 드려요.'}</p><label class="fr am"><input id="iv" name="gb-search-i" inputmode="numeric" enterkeyhint="done" value="${cur0?won(cur0):''}" placeholder="금액" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"><span class="t sf">원</span></label>
+  await sheet(`<h3>${y?'연':'월'} 수입</h3><p>${y?'비워 두면 월 수입 × 12로 계산해요. 상여금처럼 따로 들어오는 돈이 있으면 더한 금액을 넣어 주세요.':'매달 들어오는 돈을 넣으면 예산을 빼고 얼마가 남는지 보여 드려요.'}</p><label class="fr am"><input id="iv" name="gb-search-i" inputmode="numeric" enterkeyhint="done" value="${cur0?won(cur0):''}" placeholder="금액" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"><span class="t sf">원</span></label>
     <div class="db"><button data-x>${T('취소')}</button><button class="ok" data-o>${T('저장')}</button></div>`,
   (sh,end)=>{const i=sh.querySelector('#iv');
     i.addEventListener('input',()=>{const v=i.value.replace(/[^\d]/g,'').replace(/^0+(?=\d)/,'');i.value=v?won(Number(v)):''});
@@ -1741,7 +1741,7 @@ function budSum(){
   if(!BD)return;const k=bk(),y=BM==='y',mb=mBase(),tot=k.g.reduce((t,g)=>t+gSum(g),0)+(y?mb.tot*12:0),inc=y?yInc():(k.inc||0),left=inc-tot;
   $('#bvt').textContent=won(tot)+'원';
   const lf=$('#blf');lf.textContent=inc?(left<0?'-':'')+won(Math.abs(left))+'원':'';lf.classList.toggle('neg',!!inc&&left<0);
-  $('#bil').textContent=(y?'1년 수입':'한 달 수입')+(inc?'':' · 눌러서 입력');
+  $('#bil').textContent=(y?'연 수입':'월 수입')+(inc?'':' · 눌러서 입력');
   const bi=$('#binc');bi.textContent=won(inc)+'원';bi.classList.toggle('zero',!inc);
   /* 막대: 수입을 전체 길이로, 카테고리 색으로 지출을 채우고 남는 만큼은 비워 둠(수입이 없으면 지출 합계 기준) */
   const pi=$('#bpi');pi.style.width=(inc?Math.min(100,tot/Math.max(inc,1)*100):(tot?100:0))+'%';
