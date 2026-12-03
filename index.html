@@ -183,6 +183,10 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .db button.ok{background:var(--ac);color:#fff}
 .db button.ok:disabled{background:color-mix(in srgb,var(--ac) 32%,var(--cd));color:color-mix(in srgb,#fff 85%,var(--ac))}
 .db button.dgr{background:var(--dg);color:#fff}
+.ef .db button{min-width:0;white-space:nowrap;overflow:hidden}
+.ef .db .ok{transition:flex-grow .42s var(--e),margin-left .42s var(--e),opacity .22s,background-color .2s,color .2s,transform .55s var(--eb)}
+.ef .db.one .ok{flex-grow:0;margin-left:-8px;opacity:0;pointer-events:none;padding:0}
+.ef .db button[data-x] .t{animation:dbt .22s var(--e)}@keyframes dbt{from{opacity:0}}
 .db button.dgs{background:color-mix(in srgb,var(--dg) 11%,var(--cd));color:var(--dg)}.db.db2{margin-top:8px}
 .db button{transition:opacity .2s,background-color .2s,color .2s,transform .55s var(--eb)}
 .db button:not(:disabled):active{transform:scale(.96);transition-duration:.12s}
@@ -256,8 +260,8 @@ html.sk #cnt{opacity:0}
 #bar .bbg{position:absolute;inset:0;background:var(--cd);--r:26px;border-radius:var(--r);pointer-events:none}
 .bp{position:relative;padding:14px 16px 0 18px}
 .bp{cursor:pointer;transition:transform .55s var(--eb)}
-.b1{display:flex;align-items:center;justify-content:space-between;height:30px}
-#vt{font-size:20px;font-weight:800;color:var(--tx);letter-spacing:-.3px}
+.b1{display:flex;align-items:last baseline;justify-content:space-between;height:30px}   /* 큰 숫자·작은 숫자 기준선 맞춤 */
+#vt{font-size:18px;font-weight:800;color:var(--tx);letter-spacing:-.2px}
 #bal{font-size:24px;font-weight:800;letter-spacing:-.5px;transition:color .25s}
 #bal.neg{color:var(--dg)}
 .pbw{display:flex;align-items:center;margin-top:10px}
@@ -267,7 +271,7 @@ html.sk #cnt{opacity:0}
 .bf{position:relative;display:flex;align-items:center;gap:8px;padding:10px 10px 10px 18px;border-top:1px solid var(--ln);margin-top:14px}
 .bf .bt{flex:1;min-width:0}
 .bf small{font-size:12px;font-weight:700;color:var(--mu);margin-bottom:11px}
-#rm{display:block;font-size:20px;font-weight:800;letter-spacing:-.3px;color:var(--ac);text-box:trim-both cap alphabetic;white-space:nowrap;transition:color .2s}
+#rm{display:block;font-size:18px;font-weight:800;letter-spacing:-.3px;color:var(--ac);text-box:trim-both cap alphabetic;white-space:nowrap;transition:color .2s}
 #rm.z{color:var(--mu)}
 /* 숫자 롤링: 바뀐 자리만 위/아래로 굴러 들어오고 나감 */
 .rs{display:inline-block;position:relative;white-space:pre}
@@ -375,13 +379,8 @@ html.bgr .gf .gs{display:none}html.bgr .gf .gbg{top:-44px}html.bgr .gf::before{d
 html.bgx .row:not(.drg){z-index:2}
 .gfl{position:absolute;z-index:-1;left:0;right:0;top:calc(100% - 26px);background:var(--cd);transform-origin:0 0;pointer-events:none}
 /* 카드 정보: 합계 줄 없이 아래 모서리 조각만. 조각 배경이 위로 넘치므로 조각은 목록 맨 뒤에 그림(줄·머리말을 가리지 않게) */
-/* 카드 정보 카드의 아래 둥근 모서리는 아래 조각 배경이 마지막 줄 뒤까지 올라와 만들고(마지막 줄은 바탕을 비워 둠),
-   카드가 하나도 없으면 머리말 바로 아래가 끝 */
-.gh[data-g="cards"]:has(+ .gf.cap) .gbg{bottom:0}
-.gf.cap{height:6px;padding:0;z-index:-1}.gf.cap .gbg{top:-100px}.gf.cap::before{display:none}.gh+.gf.cap .gbg{top:-54px}
-.row[data-g="cards"]:has(+ .gf.cap):not(.o):not(.cls):not(.new):not(.drg):not(.drp),
-.row[data-g="cards"]:has(+ .gf.cap):not(.o):not(.cls):not(.new):not(.drg):not(.drp) .rc{background:transparent}
-.row[data-g="cards"]:has(+ .gf.cap).swp{clip-path:inset(0 round 0 0 22px 22px)}  /* 밀어서 삭제할 때 빨간 영역도 카드 모서리 안쪽으로 */html.bgr .gf.cap{height:4px}
+/* 카드 정보: 합계 줄 대신 빈 아래 조각(둥근 모서리가 다 들어가는 높이) → 다른 카테고리와 똑같이 움직이고 모서리가 각지지 않음 */
+.gf.cap{height:40px;padding:0}.gf.cap .cnote{position:relative;padding:6px 16px 0;font-size:13px;font-weight:600;color:var(--mu)}html.bgr .gf.cap .cnote{display:none}html.bgr .gf.cap{height:4px}
 html .gh.grh{z-index:7}html .gf.grh{z-index:6;filter:drop-shadow(0 8px 16px rgba(20,30,25,.16))}
 .ghb.fix .ghn{cursor:default}
 .cfe{display:flex;flex-direction:column;gap:6px}.cfe .fr{margin:0}.cfe .db{margin-top:10px}
@@ -414,10 +413,10 @@ html .gh.grh{z-index:7}html .gf.grh{z-index:6;filter:drop-shadow(0 8px 16px rgba
 /* 예산 하단: 가계부 하단(.bp/.bf)과 같은 자리·크기·높이 */
 .bb{position:relative}.bb .bbt{position:relative;padding:14px 16px 0 18px}
 #bvt{font-size:24px;font-weight:800;color:var(--tx);letter-spacing:-.5px}
-#blf{font-size:20px;font-weight:800;color:var(--tx);letter-spacing:-.3px;transition:color .25s}#blf.neg{color:var(--dg)}
+#blf{font-size:18px;font-weight:800;color:var(--tx);letter-spacing:-.2px;transition:color .25s}#blf.neg{color:var(--dg)}
 .bbi{cursor:pointer;transition:transform .55s var(--eb)}.bbi:active{transform:scale(.985);transition-duration:.12s}
 .bbi::after{content:"";flex:none;width:0;height:48px}  /* 가계부 하단의 버튼(48px) 줄과 같은 높이 */
-#binc{display:block;font-size:20px;font-weight:800;letter-spacing:-.3px;color:var(--ac);text-box:trim-both cap alphabetic;white-space:nowrap}#binc.zero{color:var(--mu)}
+#binc{display:block;font-size:18px;font-weight:800;letter-spacing:-.3px;color:var(--ac);text-box:trim-both cap alphabetic;white-space:nowrap}#binc.zero{color:var(--mu)}
 .sh .pal{opacity:1;transform:none;padding:4px 4px 14px}
 /* iOS 연속 곡률(스쿼클, G2): 라운드 요소는 --r 만 지정. 새 요소는 이 목록에 선택자를 추가 */
 @supports (clip-path:shape(from 0px 0px,hline to calc(100% - 1px),curve by 1px 1px with 0px 0px / 1px 0px,arc by 1px 1px of 1px cw,vline to 100%,close)){
@@ -855,12 +854,15 @@ function editorHTML(d,isNew){
     <div class="db"><button data-x>${T('취소')}</button><button class="ok" data-o>${T(isNew?'추가':'저장')}</button></div>
   </div>`;
 }
+/* 바뀐 게 없으면 버튼 하나(접기), 바뀌면 접기가 줄며 '취소'로 바뀌고 저장 버튼이 나타남(새 항목은 처음부터 취소·추가) */
+function dbOne(ef,isNew,ch){if(isNew)return;const db=ef.querySelector('.db'),one=!ch;if(db.classList.contains('one')===one&&db._s)return;db._s=1;
+  db.classList.toggle('one',one);const x=db.querySelector('[data-x]');x.innerHTML=T(one?'접기':'취소')}
 function bindEditor(row,d,isNew){
   const ef=row.querySelector('.ef'),q=s=>ef.querySelector(s);
   const st={c:d.c||actCats()[0]?.id,m:!!d.m,d:d.d||defaultDate()};row._st=st;
   const fn=q('.fn'),fa=q('.fa'),ok=q('[data-o]');
   const o0={c:st.c,n:(d.n||'').trim(),a:d.a||0,m:!!d.m,d:st.d};
-  const valid=()=>{const has=fn.value.trim()&&numVal(fa.value)>0;const ch=isNew||st.c!==o0.c||fn.value.trim()!==o0.n||numVal(fa.value)!==o0.a||st.m!==o0.m||st.d!==o0.d;ok.disabled=!(has&&ch)};
+  const valid=()=>{const has=fn.value.trim()&&numVal(fa.value)>0;const ch=isNew||st.c!==o0.c||fn.value.trim()!==o0.n||numVal(fa.value)!==o0.a||st.m!==o0.m||st.d!==o0.d;ok.disabled=!(has&&ch);dbOne(ef,isNew,ch)};
   valid();
   fn.addEventListener('input',valid);
   fa.addEventListener('input',()=>{const v=fa.value.replace(/[^\d]/g,'').replace(/^0+(?=\d)/,'');fa.value=v?won(Number(v)):'';valid()});
@@ -1599,7 +1601,7 @@ function budRcHTML(x){
   return `<span class="t dt">${bDate(x.d)}</span><span class="nm">${esc(x.n)}</span><span class="t amt">${won(x.a)}</span>`}
 function budPartHTML(type,g){
   if(type==='gh')return `<div class="gbg"></div><div class="ghb${g.card?' fix':''}" style="--c:${g.c}"><${g.card?'div':'button'} class="ghn"${g.card?'':' data-gh'}><span class="t">${T(esc(g.n))}</span></${g.card?'div':'button'}><button class="gpl" data-add aria-label="${esc(g.n)}에 추가">${PLUS}</button></div>`;
-  if(type==='gf')return g.card?'<div class="gbg"></div>':`<div class="gbg"></div><div class="gs"><small class="t">합계</small><b class="t">${won(gSum(g))}원</b></div>`;
+  if(type==='gf')return g.card?`<div class="gbg"></div>${g.it.length?'':'<p class="t cnote">+를 눌러 카드를 추가하세요</p>'}`:`<div class="gbg"></div><div class="gs"><small class="t">합계</small><b class="t">${won(gSum(g))}원</b></div>`;
   return `<button class="padd" data-addg>${PLUS}<span class="t">카테고리 추가</span></button>${bk().g.length||BM==='y'?'':`<p class="bnote">${BM==='y'?'자동차세·보험처럼 1년에 한두 번 나가는 돈을':'대출·통장 이체·생활비처럼 매달 나가는 돈을'} 카테고리별로 적어 두세요.</p>`}`;
 }
 function budEditorHTML(d,isNew){
@@ -1615,7 +1617,7 @@ function budBind(row,d,isNew){
   const st={d:d.d};row._st=st;
   const fn=q('.fn'),fa=q('.fa'),ok=q('[data-o]');
   const o0={n:(d.n||'').trim(),a:d.a||0,d:d.d};
-  const valid=()=>{const has=fn.value.trim()&&numVal(fa.value)>0;const ch=isNew||fn.value.trim()!==o0.n||numVal(fa.value)!==o0.a||st.d!==o0.d;ok.disabled=!(has&&ch)};
+  const valid=()=>{const has=fn.value.trim()&&numVal(fa.value)>0;const ch=isNew||fn.value.trim()!==o0.n||numVal(fa.value)!==o0.a||st.d!==o0.d;ok.disabled=!(has&&ch);dbOne(ef,isNew,ch)};
   valid();
   fn.addEventListener('input',valid);
   fa.addEventListener('input',()=>{const v=fa.value.replace(/[^\d]/g,'').replace(/^0+(?=\d)/,'');fa.value=v?won(Number(v)):'';valid()});
@@ -1798,7 +1800,7 @@ const cardRead=ef=>{const v={};ef.querySelectorAll('[data-f]').forEach(i=>{const
 function cardBind(row,d,isNew){
   const ef=row.querySelector('.ef'),ok=ef.querySelector('[data-o]');
   const o0=JSON.stringify(cardRead(ef));
-  const valid=()=>{const v=cardRead(ef);ok.disabled=!(Object.values(v).some(Boolean)&&(isNew||JSON.stringify(v)!==o0))};
+  const valid=()=>{const v=cardRead(ef),ch=JSON.stringify(v)!==o0;ok.disabled=!(Object.values(v).some(Boolean)&&(isNew||ch));dbOne(ef,isNew,ch)};
   valid();ef.addEventListener('input',valid);
   ef.querySelector('[data-x]').onclick=()=>closeEditor();
   ok.onclick=()=>{
