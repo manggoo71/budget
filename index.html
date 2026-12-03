@@ -216,6 +216,7 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .dps{position:relative;height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(#0000,#000 30%,#000 70%,#0000);mask-image:linear-gradient(#0000,#000 30%,#000 70%,#0000)}
 .dps::-webkit-scrollbar{display:none}
 .dpp{height:80px}
+.dpw.two{display:flex}.dpw.two .dps{flex:1;min-width:0}
 .dpi{height:40px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-size:17px;font-weight:600;color:var(--tx);will-change:transform,opacity}
 .dpi.on{color:var(--ac);font-weight:800}
 /* 상단 보기 전환 */
@@ -1666,30 +1667,40 @@ function budBind(row,d,isNew){
     budSave();
   };
 }
-/* 날짜 휠: 월 예산은 '매달 며칠', 연 예산은 '몇 월 며칠'(가계부 날짜 휠과 같은 모양·동작) */
+/* 날짜 휠: 월 예산은 '매달 며칠', 연 예산은 '몇 월'·'며칠' 두 칸(가계부 날짜 휠과 같은 모양·동작). 너비는 날짜 칸과 같게 */
+function wheelCol(sc,labels,idx,onSet){
+  const W={idx,items:[],lastOn:-1,raf:0,tm:0};
+  W.fill=(labs,keep)=>{const c=Math.min(keep??W.idx,labs.length-1);
+    sc.innerHTML=`<div class="dpp"></div>${labs.map((x,i)=>`<div class="dpi" data-i="${i}">${T(x)}</div>`).join('')}<div class="dpp"></div>`;
+    W.items=[...sc.querySelectorAll('.dpi')];W.lastOn=-1;W.idx=c;sc.scrollTop=c*IH;
+    W.items.forEach(it=>{it.style.opacity=.25;it.style.transform='scale(.88)'});W.shade()};
+  W.shade=()=>{W.raf=0;const c=sc.scrollTop/IH,a=Math.max(0,Math.floor(c)-5),b=Math.min(W.items.length-1,Math.ceil(c)+5);
+    for(let i=a;i<=b;i++){const it=W.items[i],k=Math.min(1,Math.abs(i-c)/2.2);it.style.opacity=1-k*.75;it.style.transform=`scale(${1-k*.12})`}
+    const on=Math.round(c);if(on!==W.lastOn){if(W.items[W.lastOn])W.items[W.lastOn].classList.remove('on');if(W.items[on])W.items[on].classList.add('on');W.lastOn=on}};
+  sc.onscroll=()=>{if(!W.raf)W.raf=requestAnimationFrame(W.shade);clearTimeout(W.tm);W.tm=setTimeout(()=>{const n=Math.max(0,Math.min(W.items.length-1,Math.round(sc.scrollTop/IH)));if(n!==W.idx){W.idx=n;onSet(n)}},90)};
+  sc.onclick=e=>{const it=e.target.closest('.dpi');if(!it)return;const n=+it.dataset.i;sc.scrollTo({top:n*IH,behavior:'smooth'});if(n===W.idx)hideDp()};
+  W.fill(labels,idx);return W;
+}
 function budWheel(btn,val,onPick){
   const p=$('#dp'),y=BM==='y';
-  const list=y?(()=>{const a=[];for(let m=1;m<=12;m++){const L=new Date(2025,m,0).getDate();for(let d=1;d<=L;d++)a.push([pad(m)+'-'+pad(d),m+'월 '+d+'일'])}return a})():Array.from({length:31},(_,i)=>[i+1,(i+1)+'일']);
-  let idx=Math.max(0,list.findIndex(x=>x[0]===val));
-  p.innerHTML=`<div class="dpbg"><div class="dph">${T(y?'매년':'매달')}</div><div class="dpw"><div class="dpb"></div><div class="dps"><div class="dpp"></div>${list.map((x,i)=>`<div class="dpi" data-i="${i}">${T(x[1])}</div>`).join('')}<div class="dpp"></div></div></div></div>`;
+  p.innerHTML=`<div class="dpbg"><div class="dph">${T(y?'매년':'매달')}</div><div class="dpw${y?' two':''}"><div class="dpb"></div><div class="dps"></div>${y?'<div class="dps"></div>':''}</div></div>`;
   sqobs(p);
-  const r0=btn.getBoundingClientRect(),bw=btn.offsetWidth,r={left:r0.left-(bw-r0.width)/2,top:r0.top-(btn.offsetHeight-r0.height)/2,bottom:r0.bottom+(btn.offsetHeight-r0.height)/2},pw=Math.max(y?150:128,Math.min(bw,y?190:bw));
+  const r0=btn.getBoundingClientRect(),bw=btn.offsetWidth,r={left:r0.left-(bw-r0.width)/2,top:r0.top-(btn.offsetHeight-r0.height)/2,bottom:r0.bottom+(btn.offsetHeight-r0.height)/2},pw=Math.max(128,bw);
   p.style.width=pw+'px';
   const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input')&&ae.id!=='kbf')ae.blur();
+  const scs=p.querySelectorAll('.dps');
+  if(y){
+    const dl=m=>Array.from({length:new Date(2025,m,0).getDate()},(_,i)=>(i+1)+'일');
+    let [m,d]=String(val||'01-01').split('-').map(Number);m=m||1;d=d||1;
+    const emit=()=>onPick(pad(m)+'-'+pad(d));
+    let DW;
+    wheelCol(scs[0],Array.from({length:12},(_,i)=>(i+1)+'월'),m-1,n=>{m=n+1;const L=new Date(2025,m,0).getDate();if(d>L)d=L;DW.fill(dl(m),d-1);emit()});
+    DW=wheelCol(scs[1],dl(m),Math.min(d,new Date(2025,m,0).getDate())-1,n=>{d=n+1;emit()});
+  }else wheelCol(scs[0],Array.from({length:31},(_,i)=>(i+1)+'일'),Math.max(0,(+val||1)-1),n=>onPick(n+1));
   const ph=p.offsetHeight,vb=Math.min(innerHeight-8,$('#bar').getBoundingClientRect().bottom);
   let top=r.bottom+8;if(top+ph>vb)top=Math.max(8,r.top-ph-8);
   const mg=popMg();
   p.style.left=Math.max(mg,Math.min(innerWidth-mg-pw,r.left))+'px';p.style.top=top+'px';p.style.transformOrigin=`50% ${top>r.top?0:100}%`;
-  const sc=p.querySelector('.dps'),items=[...p.querySelectorAll('.dpi')];
-  sc.scrollTop=idx*IH;
-  let raf=0,tm=0,lastOn=-1;
-  /* 가까운 줄만 다시 그림(연 예산은 365줄) */
-  const shade=()=>{raf=0;const c=sc.scrollTop/IH,a=Math.max(0,Math.floor(c)-5),b=Math.min(items.length-1,Math.ceil(c)+5);
-    for(let i=a;i<=b;i++){const it=items[i],k=Math.min(1,Math.abs(i-c)/2.2);it.style.opacity=1-k*.75;it.style.transform=`scale(${1-k*.12})`}
-    const on=Math.round(c);if(on!==lastOn){if(items[lastOn])items[lastOn].classList.remove('on');if(items[on])items[on].classList.add('on');lastOn=on}};
-  items.forEach(it=>{it.style.opacity=.25;it.style.transform='scale(.88)'});shade();
-  sc.onscroll=()=>{if(!raf)raf=requestAnimationFrame(shade);clearTimeout(tm);tm=setTimeout(()=>{const n=Math.max(0,Math.min(list.length-1,Math.round(sc.scrollTop/IH)));if(n!==idx){idx=n;onPick(list[n][0])}},90)};
-  sc.onclick=e=>{const it=e.target.closest('.dpi');if(!it)return;const n=+it.dataset.i;sc.scrollTo({top:n*IH,behavior:'smooth'});if(n===idx)hideDp()};
   dpOpen=true;shieldOn();requestAnimationFrame(()=>p.classList.add('on'));
 }
 function budAdd(gid){
