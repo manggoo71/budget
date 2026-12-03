@@ -258,13 +258,13 @@ html.sk #cnt{opacity:0}
 #bar{position:absolute;--tg:max(8px,calc(var(--sab) - 16px));left:var(--tg);right:var(--tg);bottom:max(8px,calc(var(--sab) - 6px));z-index:4;transition:opacity .22s,transform .3s var(--e)}
 #bar .bsh{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 4px 9px var(--sh))}  /* 그림자를 카드 모양(스쿼클) 그대로 — 둥근 모서리 근처에 모양이 다른 그림자가 겹쳐 생기던 각진 자국 제거 */
 #bar .bbg{position:absolute;inset:0;background:var(--cd);--r:26px;border-radius:var(--r);pointer-events:none}
-.bp{position:relative;padding:14px 16px 0 18px}
+.bp{position:relative;padding:19px 16px 0 18px}
 .bp{cursor:pointer;transition:transform .55s var(--eb)}
-.b1{display:flex;align-items:last baseline;justify-content:space-between;height:30px}   /* 큰 숫자·작은 숫자 기준선 맞춤 */
+.b1{display:flex;align-items:last baseline;justify-content:space-between}   /* 큰 숫자·작은 숫자 기준선 맞춤 */
 #vt{font-size:18px;font-weight:800;color:var(--tx);letter-spacing:-.2px}
 #bal{font-size:24px;font-weight:800;letter-spacing:-.5px;transition:color .25s}
 #bal.neg{color:var(--dg)}
-.pbw{display:flex;align-items:center;margin-top:10px}
+.pbw{display:flex;align-items:center;margin-top:15px}
 .pb{position:relative;flex:1;height:8px;--r:3px;border-radius:var(--r);background:var(--in);overflow:hidden}
 .pb i{position:absolute;left:0;top:0;bottom:0;width:0;--r:3px;border-radius:var(--r);display:flex;gap:1.5px;transition:width .7s var(--e)}
 .pb i b{flex:1 1 0;min-width:2px;background:var(--c);transition:flex-grow .7s var(--e),background-color .25s}
@@ -380,7 +380,6 @@ html.bgx .row:not(.drg){z-index:2}
 .gfl{position:absolute;z-index:-1;left:0;right:0;top:calc(100% - 26px);background:var(--cd);transform-origin:0 0;pointer-events:none}
 /* 카드 정보: 합계 줄 없이 아래 모서리 조각만. 조각 배경이 위로 넘치므로 조각은 목록 맨 뒤에 그림(줄·머리말을 가리지 않게) */
 /* 카드 정보: 합계 줄 대신 빈 아래 조각(둥근 모서리가 다 들어가는 높이) → 다른 카테고리와 똑같이 움직이고 모서리가 각지지 않음 */
-.gf.cap{height:40px;padding:0;z-index:-1}.gf.cap .gbg{top:-40px}.gf.cap::before{display:none}   /* 위쪽 둥근 모서리는 마지막 줄 뒤에 숨기고(항상 줄 뒤에 그림), 아래 40px 안에 모서리 곡선(약 38px)이 온전히 들어감 */.gf.cap .cnote{position:relative;padding:6px 16px 0;font-size:13px;font-weight:600;color:var(--mu)}html.bgr .gf.cap .cnote{display:none}html.bgr .gf.cap{height:4px}
 html .gh.grh{z-index:7}html .gf.grh{z-index:6;filter:drop-shadow(0 8px 16px rgba(20,30,25,.16))}
 .ghb.fix .ghn{cursor:default}
 .cfe{display:flex;flex-direction:column;gap:6px}.cfe .fr{margin:0}.cfe .db{margin-top:10px}
@@ -411,7 +410,7 @@ html .gh.grh{z-index:7}html .gf.grh{z-index:6;filter:drop-shadow(0 8px 16px rgba
 .ga{padding-top:12px}.ga .padd{margin-top:0}
 .ga .bnote{margin:14px 8px 0;font-size:13px;font-weight:600;color:var(--mu);line-height:1.5}
 /* 예산 하단: 가계부 하단(.bp/.bf)과 같은 자리·크기·높이 */
-.bb{position:relative}.bb .bbt{position:relative;padding:14px 16px 0 18px}
+.bb{position:relative}.bb .bbt{position:relative;padding:19px 16px 0 18px}
 #bvt{font-size:24px;font-weight:800;color:var(--tx);letter-spacing:-.5px}
 #blf{font-size:18px;font-weight:800;color:var(--tx);letter-spacing:-.2px;transition:color .25s}#blf.neg{color:var(--dg)}
 .bbi{cursor:pointer;transition:transform .55s var(--eb)}.bbi:active{transform:scale(.985);transition-duration:.12s}
@@ -775,7 +774,7 @@ function reconcile(want,gone,how,have){
   for(const [k,type,data,sid] of want){
     let n=have.get(k);
     if(!n){
-      n=document.createElement('div');n.dataset.k=k;n.className=type;added.push(n);if(type==='gf'&&data&&data.card)n.classList.add('cap');
+      n=document.createElement('div');n.dataset.k=k;n.className=type;added.push(n);
       if(type==='row'){n.dataset.id=data.id;if(sid)n.dataset.g=sid;n.innerHTML=`<div class="rm"><div class="rc"></div><div class="rx"><button class="rxb" aria-label="삭제"><span class="t">삭제</span></button></div></div><div class="ed"><div class="edi"></div></div>`}
       else if(type==='dv')n.dataset.id=sid;else if(data)n.dataset.g=data.id;
     }
@@ -1601,7 +1600,7 @@ function budRcHTML(x){
   return `<span class="t dt">${bDate(x.d)}</span><span class="nm">${esc(x.n)}</span><span class="t amt">${won(x.a)}</span>`}
 function budPartHTML(type,g){
   if(type==='gh')return `<div class="gbg"></div><div class="ghb${g.card?' fix':''}" style="--c:${g.c}"><${g.card?'div':'button'} class="ghn"${g.card?'':' data-gh'}><span class="t">${T(esc(g.n))}</span></${g.card?'div':'button'}><button class="gpl" data-add aria-label="${esc(g.n)}에 추가">${PLUS}</button></div>`;
-  if(type==='gf')return g.card?`<div class="gbg"></div>${g.it.length?'':'<p class="t cnote">+를 눌러 카드를 추가하세요</p>'}`:`<div class="gbg"></div><div class="gs"><small class="t">합계</small><b class="t">${won(gSum(g))}원</b></div>`;
+  if(type==='gf')return `<div class="gbg"></div><div class="gs">${g.card?`<small class="t">카드</small><b class="t">${g.it.length}장</b>`:`<small class="t">합계</small><b class="t">${won(gSum(g))}원</b>`}</div>`;
   return `<button class="padd" data-addg>${PLUS}<span class="t">카테고리 추가</span></button>${bk().g.length||BM==='y'?'':`<p class="bnote">${BM==='y'?'자동차세·보험처럼 1년에 한두 번 나가는 돈을':'대출·통장 이체·생활비처럼 매달 나가는 돈을'} 카테고리별로 적어 두세요.</p>`}`;
 }
 function budEditorHTML(d,isNew){
