@@ -253,7 +253,7 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .skr i,html.sk #mlb,html.sk #vt,html.sk #bal,html.sk #rm{display:block;position:relative;overflow:hidden;border-radius:7px;color:transparent!important;background:var(--in)}
 .skr i::after,html.sk #mlb::after,html.sk #vt::after,html.sk #bal::after,html.sk #rm::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--cd) 70%,transparent),transparent);animation:shim 1.3s linear infinite;will-change:transform}
 .skr i:nth-child(1){width:52px;height:28px}.skr i:nth-child(2){width:34px;height:14px}.skr i:nth-child(3){flex:1;height:16px;max-width:140px}.skr i:nth-child(4){width:64px;height:16px;margin-left:auto}
-html.sk #mlb{width:90px;height:16px}html.sk #vt{width:110px;height:20px}html.sk #bal{width:120px;height:22px}html.sk #rm{width:100px;height:20px}
+html.sk #mlb{width:90px;height:16px}html.sk #vt{width:100px;height:16px}html.sk #bal{width:140px;height:24px}html.sk #rm{width:100px;height:16px}
 html.sk #cnt{opacity:0}
 /* 하단 패널: 잔액·예산 + 입금 + 버튼 */
 #bar{position:absolute;--tg:max(8px,calc(var(--sab) - 16px));left:var(--tg);right:var(--tg);bottom:max(8px,calc(var(--sab) - 6px));z-index:4;transition:opacity .22s,transform .3s var(--e)}
@@ -262,8 +262,12 @@ html.sk #cnt{opacity:0}
 .bp{position:relative;padding:19px 16px 0 18px}
 .bp{cursor:pointer;transition:transform .55s var(--eb)}
 .b1{display:flex;align-items:last baseline;justify-content:space-between}   /* 큰 숫자·작은 숫자 기준선 맞춤 */
-#vt{font-size:18px;font-weight:800;color:var(--tx);letter-spacing:-.2px}
-#bal{font-size:24px;font-weight:800;letter-spacing:-.5px;transition:color .25s}
+#vt,#bvt{font-size:16px;font-weight:800;color:var(--tx);letter-spacing:-.2px}
+.bsl small,.bf small{display:block;font-size:12px;font-weight:700;color:var(--mu);margin-bottom:9px}   /* 쓴 돈·입금할 돈·수입: 같은 라벨·간격·금액 크기 */
+.brt{display:flex;align-items:last baseline}.brt .t{display:inline-block}
+.wn{font-style:normal;font-size:16px;font-weight:800;margin-left:1px;transition:color .25s}   /* 남은 돈의 '원'만 작게 */
+#bal.neg+.wn,#blf.neg+.wn{color:var(--dg)}#blf:empty+.wn,html.sk .wn{display:none}
+#bal,#blf{font-size:28px;font-weight:800;letter-spacing:-.6px;transition:color .25s}
 #bal.neg{color:var(--dg)}
 .pbw{display:flex;align-items:center;margin-top:15px}
 .pb{position:relative;flex:1;height:8px;--r:3px;border-radius:var(--r);background:var(--in);overflow:hidden}
@@ -271,8 +275,7 @@ html.sk #cnt{opacity:0}
 .pb i b{flex:1 1 0;min-width:2px;background:var(--c);transition:flex-grow .7s var(--e),background-color .25s}
 .bf{position:relative;display:flex;align-items:center;gap:8px;padding:10px 10px 10px 18px;border-top:1px solid var(--ln);margin-top:14px}
 .bf .bt{flex:1;min-width:0}
-.bf small{font-size:12px;font-weight:700;color:var(--mu);margin-bottom:11px}
-#rm{display:block;font-size:18px;font-weight:800;letter-spacing:-.3px;color:var(--ac);text-box:trim-both cap alphabetic;white-space:nowrap;transition:color .2s}
+#rm{display:block;font-size:16px;font-weight:800;letter-spacing:-.3px;color:var(--ac);text-box:trim-both cap alphabetic;white-space:nowrap;transition:color .2s}
 #rm.z{color:var(--mu)}
 /* 숫자 롤링: 바뀐 자리만 위/아래로 굴러 들어오고 나감 */
 .rs{display:inline-block;position:relative;white-space:pre}
@@ -415,11 +418,10 @@ html .gh.grh{z-index:7}html .gf.grh{z-index:6;filter:drop-shadow(0 8px 16px rgba
 .ga .bnote{margin:14px 8px 0;font-size:13px;font-weight:600;color:var(--mu);line-height:1.5}
 /* 예산 하단: 가계부 하단(.bp/.bf)과 같은 자리·크기·높이 */
 .bb{position:relative}.bb .bbt{position:relative;padding:19px 16px 0 18px}
-#bvt{font-size:24px;font-weight:800;color:var(--tx);letter-spacing:-.5px}
-#blf{font-size:18px;font-weight:800;color:var(--tx);letter-spacing:-.2px;transition:color .25s}#blf.neg{color:var(--dg)}
+#blf{color:var(--tx)}#blf.neg{color:var(--dg)}
 .bbi{cursor:pointer;transition:transform .55s var(--eb)}.bbi:active{transform:scale(.985);transition:transform .22s cubic-bezier(.25,.65,.35,1)}
 .bbi::after{content:"";flex:none;width:0;height:48px}  /* 가계부 하단의 버튼(48px) 줄과 같은 높이 */
-#binc{display:block;font-size:18px;font-weight:800;letter-spacing:-.3px;color:var(--ac);text-box:trim-both cap alphabetic;white-space:nowrap}#binc.zero{color:var(--mu)}
+#binc{display:block;font-size:16px;font-weight:800;letter-spacing:-.3px;color:var(--ac);text-box:trim-both cap alphabetic;white-space:nowrap}#binc.zero{color:var(--mu)}
 .sh .pal{opacity:1;transform:none;padding:4px 4px 14px}
 /* iOS 연속 곡률(스쿼클, G2): 라운드 요소는 --r 만 지정. 새 요소는 이 목록에 선택자를 추가 */
 @supports (clip-path:shape(from 0px 0px,hline to calc(100% - 1px),curve by 1px 1px with 0px 0px / 1px 0px,arc by 1px 1px of 1px cw,vline to 100%,close)){
@@ -450,7 +452,7 @@ html .gh.grh{z-index:7}html .gf.grh{z-index:6;filter:drop-shadow(0 8px 16px rgba
   <div class="bsh"><div class="bbg"></div></div>
   <div id="ud"><span class="t">삭제했어요</span><button id="udb"><span class="t">되돌리기</span></button></div>
   <div class="bp" id="bp" role="button" aria-label="예산 수정">
-    <div class="b1"><b class="t" id="vt">0원</b><b class="t" id="bal">0원</b></div>
+    <div class="b1"><div class="bsl"><small class="t">쓴 돈</small><b class="t" id="vt">0원</b></div><span class="brt"><b class="t" id="bal">0</b><i class="wn">원</i></span></div>
     <div class="pbw"><div class="pb"><i id="pbi"></i></div></div>
   </div>
   <div class="bf">
@@ -460,7 +462,7 @@ html .gh.grh{z-index:7}html .gf.grh{z-index:6;filter:drop-shadow(0 8px 16px rgba
   </div>
   <div class="bb" id="bb">
     <div class="bbt">
-      <div class="b1"><b class="t" id="bvt">0원</b><span class="t" id="blf"></span></div>
+      <div class="b1"><div class="bsl"><small class="t">쓴 돈</small><b class="t" id="bvt">0원</b></div><span class="brt"><span class="t" id="blf"></span><i class="wn">원</i></span></div>
       <div class="pbw"><div class="pb"><i id="bpi"></i></div></div></div>
     <div class="bf bbi" id="bbi" role="button" aria-label="수입 수정"><div class="bt"><small class="t" id="bil">월 수입</small><b id="binc">0원</b></div></div>
   </div>
@@ -713,7 +715,7 @@ function renderSum(){
   const c=calc(),bal=c.b-c.t;
   const an=!!renderSum._ok;renderSum._ok=1;
   const pv=renderSum._p||{t:c.t,bal,rem:c.rem};renderSum._p={t:c.t,bal,rem:c.rem};
-  roll($('#bal'),won(bal)+'원',bal>=pv.bal?1:-1,an);$('#bal').classList.toggle('neg',bal<0);
+  roll($('#bal'),(bal<0?'-':'')+won(Math.abs(bal)),bal>=pv.bal?1:-1,an);$('#bal').classList.toggle('neg',bal<0);
   const p=c.b?c.t/c.b*100:0,pi=$('#pbi');
   pi.style.width=p>0?`max(10px,${Math.min(100,p)}%)`:'0';
   /* 사용한 만큼의 막대를 카테고리별 금액 비율로 나눠 각 색으로 */
@@ -1780,7 +1782,7 @@ const yInc=()=>{const k=BD&&BD.y;return k&&k.inc?k.inc:mBase().inc*12};
 function budSum(){
   if(!BD)return;const k=bk(),y=BM==='y',mb=mBase(),tot=k.g.reduce((t,g)=>t+gSum(g),0)+(y?mb.tot*12:0),inc=y?yInc():(k.inc||0),left=inc-tot;
   $('#bvt').textContent=won(tot)+'원';
-  const lf=$('#blf');lf.textContent=inc?(left<0?'-':'')+won(Math.abs(left))+'원':'';lf.classList.toggle('neg',!!inc&&left<0);
+  const lf=$('#blf');lf.textContent=inc?(left<0?'-':'')+won(Math.abs(left)):'';lf.classList.toggle('neg',!!inc&&left<0);
   $('#bil').textContent=(y?'연 수입':'월 수입')+(inc?'':' · 눌러서 입력');
   const bi=$('#binc');bi.textContent=won(inc)+'원';bi.classList.toggle('zero',!inc);
   /* 막대: 수입을 전체 길이로, 카테고리 색으로 지출을 채우고 남는 만큼은 비워 둠(수입이 없으면 지출 합계 기준) */
