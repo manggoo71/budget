@@ -371,7 +371,12 @@ html.bud #lcov svg{display:none}
 .gh{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* 순서 바꾸기: 카드마다 머리말만 남고(아래 끝 조각은 머리말 뒤로 들어가 4px만 보임 → 흰 여백이 사방 8px), 머리말이 아래 조각보다 앞에 그려짐 */
 html.bgr .gh,html.bgx .gh{z-index:1}html.bgr .gh .gbg,html.bgx .gh .gbg{bottom:0}
-html.bgr .gf{margin-top:-56px}
+html.bgr .gf .gs{display:none}html.bgr .gf .gbg{top:-44px}html.bgr .gf::before{display:none}
+html.bgx .row:not(.drg){z-index:2}
+.gfl{position:absolute;z-index:-1;left:0;right:0;top:calc(100% - 26px);background:var(--cd);transform-origin:0 0;pointer-events:none}
+/* 카드 정보: 합계 줄 없이 아래 모서리 조각만. 조각 배경이 위로 넘치므로 조각은 목록 맨 뒤에 그림(줄·머리말을 가리지 않게) */
+.gh[data-g="cards"] .gbg{bottom:0}
+.gf.cap{height:6px;padding:0;z-index:-1}.gf.cap .gbg{top:-42px}.gf.cap::before{display:none}html.bgr .gf.cap{height:4px}
 html .gh.grh{z-index:7}html .gf.grh{z-index:6;filter:drop-shadow(0 8px 16px rgba(20,30,25,.16))}
 .ghb.fix .ghn{cursor:default}
 .cfe{display:flex;flex-direction:column;gap:6px}.cfe .fr{margin:0}.cfe .db{margin-top:6px}
@@ -765,7 +770,7 @@ function reconcile(want,gone,how,have){
   for(const [k,type,data,sid] of want){
     let n=have.get(k);
     if(!n){
-      n=document.createElement('div');n.dataset.k=k;n.className=type;added.push(n);
+      n=document.createElement('div');n.dataset.k=k;n.className=type;added.push(n);if(type==='gf'&&data&&data.card)n.classList.add('cap');
       if(type==='row'){n.dataset.id=data.id;if(sid)n.dataset.g=sid;n.innerHTML=`<div class="rm"><div class="rc"></div><div class="rx"><button class="rxb" aria-label="삭제"><span class="t">삭제</span></button></div></div><div class="ed"><div class="edi"></div></div>`}
       else if(type==='dv')n.dataset.id=sid;else if(data)n.dataset.g=data.id;
     }
@@ -894,7 +899,8 @@ let flipT=0,flipAnims=[],inFlip=0;
 function flipRun(mutate){
   flipAnims.forEach(a=>{try{a.finish()}catch(e){}});flipAnims=[];
   cancelAnimationFrame(SC._sa);
-  const before=new Map([...LS.children].map(n=>[n,n.offsetTop]));
+  const yk=n=>flipGB&&n.classList.contains('gf')?n.offsetTop+n.offsetHeight:n.offsetTop;   /* 카테고리 접기·펼치기: 카드 아래 끝은 '아래 모서리' 기준으로 이어지게 */
+  const before=new Map([...LS.children].map(n=>[n,yk(n)]));
   const oldH=LS.offsetHeight,st=SC.scrollTop;
   let T;inFlip=1;try{T=mutate()}finally{inFlip=0}
   ownScrollAt=performance.now();SC.scrollTop=T;
@@ -904,7 +910,7 @@ function flipRun(mutate){
   LS.classList.add('anim');
   if(Math.abs(ds)>.5)add(IN,`translate3d(0,${ds}px,0)`);
   const kids=[...LS.children],dOf=new Map();
-  kids.forEach(n=>{if(!before.has(n))return;const d=before.get(n)-n.offsetTop;dOf.set(n,d);if(Math.abs(d)>.5)add(n,`translate3d(0,${d}px,0)`)});
+  kids.forEach(n=>{if(!before.has(n))return;const d=before.get(n)-yk(n);dOf.set(n,d);if(Math.abs(d)>.5)add(n,`translate3d(0,${d}px,0)`)});
   /* 펼쳐진 줄은 바로 제 높이가 되고 아래 줄은 예전 자리에서 내려오므로, 그동안 아래 줄보다 삐져나온 부분은 잘라 둠
      (예산 카드처럼 아래에 줄이 적으면 카드 둥근 모서리 밖으로 흰 띠가 비치던 것) */
   kids.forEach((n,i)=>{const nx=kids[i+1];if(!nx||!dOf.has(nx)||!n.classList.contains('row')||n.classList.contains('out')||nx.classList.contains('out'))return;const ov=(dOf.get(n)||0)-dOf.get(nx);
@@ -1012,7 +1018,10 @@ function growSpacer(row){const sp=$('#sp');sp.style.height='0px';const need=rowT
 /* 펼친 줄의 위치: 보통은 헤더 아래 48px. 다만 내역·금액 칸이 키보드가 올라와도 안전한 높이에 미리 오도록 필요하면 더 위로 → 칸을 눌러도 목록이 움직이지 않음 */
 /* 내역·금액이 위아래 두 줄이라, 아래쪽(금액) 칸까지 안전선 위에 오게 함. 그래도 모자라면 요약 줄이 헤더 페이드 밑으로 최대 RCUP만큼 들어감 */
 const RCUP=40;
-function rowTop(row){let off=48;const fn=row.classList.contains('o')&&row.querySelector('.fa');
+function rowTop(row){
+  /* 카드 정보는 목록 맨 위라 제자리에서 아래로 펼침(가려져 있을 때만 보이게 내림) */
+  if(BUD&&(row.dataset.g||row._g)==='cards')return Math.min(SC.scrollTop,Math.max(0,IN.offsetTop+LS.offsetTop+row.offsetTop-48));
+  let off=48;const fn=row.classList.contains('o')&&row.querySelector('.fa');
   if(fn){const at=n=>{let y=0;for(;n;n=n.offsetParent)y+=n.offsetTop;return y};  /* 펼침 애니메이션 중이라 변형(transform)이 걸려 있으니 레이아웃 기준으로 잼 */
     off=Math.max(row.classList.contains('new')?8:-RCUP,Math.min(48,Math.floor(panSafe()-SC.getBoundingClientRect().top-(at(fn)+fn.offsetHeight/2-at(row)))))}
   return Math.max(0,IN.offsetTop+LS.offsetTop+row.offsetTop-off)}
@@ -1584,7 +1593,7 @@ function budRcHTML(x){
   return `<span class="t dt">${bDate(x.d)}</span><span class="nm">${esc(x.n)}</span><span class="t amt">${won(x.a)}</span>`}
 function budPartHTML(type,g){
   if(type==='gh')return `<div class="gbg"></div><div class="ghb${g.card?' fix':''}" style="--c:${g.c}"><${g.card?'div':'button'} class="ghn"${g.card?'':' data-gh'}><span class="t">${T(esc(g.n))}</span></${g.card?'div':'button'}><button class="gpl" data-add aria-label="${esc(g.n)}에 추가">${PLUS}</button></div>`;
-  if(type==='gf')return `<div class="gbg"></div><div class="gs">${g.card?`<small class="t">카드</small><b class="t">${g.it.length}장</b>`:`<small class="t">합계</small><b class="t">${won(gSum(g))}원</b>`}</div>`;
+  if(type==='gf')return g.card?'<div class="gbg"></div>':`<div class="gbg"></div><div class="gs"><small class="t">합계</small><b class="t">${won(gSum(g))}원</b></div>`;
   return `<button class="padd" data-addg>${PLUS}<span class="t">카테고리 추가</span></button>${bk().g.length||BM==='y'?'':`<p class="bnote">${BM==='y'?'자동차세·보험처럼 1년에 한두 번 나가는 돈을':'대출·통장 이체·생활비처럼 매달 나가는 돈을'} 카테고리별로 적어 두세요.</p>`}`;
 }
 function budEditorHTML(d,isNew){
@@ -1826,57 +1835,54 @@ LS.addEventListener('touchstart',e=>{
   st.tm=setTimeout(()=>grStart(gh,st.y),450);
   document.addEventListener('touchmove',mv,{passive:false});document.addEventListener('touchend',up);document.addEventListener('touchcancel',up);
 },{passive:true});
-/* 접히거나 펼쳐지는 동안 항목 줄: 매 프레임 자기 머리말을 그대로 따라가고(붙잡은 카테고리는 손가락도 따라감),
-   카드 아래 끝(합계 칸 아래)보다 내려간 부분은 잘라 둠 → 카드 밖으로 줄이 비치거나 모서리가 깨져 보이지 않음 */
-function grRows(units,old,entering){
-  const items=[];
-  units.forEach(u=>{if(!u.f)return;const o=old.get(u.id);if(!o)return;
-    const rows=entering?o.rows:[...LS.querySelectorAll(`.row[data-g="${u.id}"]:not(.out)`)];
-    rows.forEach(r=>{r.getAnimations().forEach(a=>a.cancel());r._ft=0;r.style.transition='none';
-      items.push({r,u,rel:entering?(o.rt.get(r)??0):(r.offsetTop-u.h.offsetTop),hh:r.offsetHeight})})});
-  if(!items.length)return;
-  const t0=performance.now(),step=()=>{
-    const hs=new Map(units.map(u=>[u,u.f?[u.h.getBoundingClientRect().top,u.f.getBoundingClientRect().bottom]:null]));
-    const tops=items.map(it=>it.r.getBoundingClientRect().top-it.r._ft);
-    items.forEach((it,i)=>{const g=hs.get(it.u);if(!g)return;const want=g[0]+it.rel,t=want-tops[i];it.r._ft=t;
-      it.r.style.transform=`translate3d(0,${t}px,0)`;it.r.style.clipPath=`inset(-30px -30px ${Math.max(-30,want+it.hh-g[1])}px -30px)`});
-    if(performance.now()-t0<DUR+30){if(entering&&BGR&&!BGR.ending)BGR.tick=step;else requestAnimationFrame(step)}   /* 접힐 때는 손가락을 따라가는 머리말과 같은 프레임에서 맞춤 */
-    else if(entering&&BGR)BGR.tick=null;
-    else if(!entering)items.forEach(it=>{it.r.style.transform='';it.r.style.clipPath='';it.r._ft=0;requestAnimationFrame(()=>it.r.style.transition='')});
-  };
-  step();
+/* 접기·펼치기는 모두 transform만 씀(합성기에서 돌아 버벅이지 않음):
+   - 머리말·카드 아래 끝 조각: 제자리에서 새 자리로(FLIP, 아래 끝은 아래 모서리 기준)
+   - 그 사이 카드 몸통: 머리말 아래에 붙은 흰 판(.gfl)이 세로로 줄거나 늘어남(scaleY). 아래 끝 조각과 같은 곡선이라 틈·겹침이 없고,
+     흰 판은 모서리가 없는 직사각형이라 늘이고 줄여도 둥근 모서리(머리말 위·아래 조각)는 그대로
+   - 항목 줄: 접힐 땐 바로 숨기고, 펼칠 땐 다 펼쳐질 즈음 나타남 */
+var flipGB=false;
+const unitOld=units=>new Map(units.filter(u=>u.f).map(u=>[u.id,{h:u.h.offsetTop,hb:u.h.offsetTop+u.h.offsetHeight,fb:u.f.offsetTop+u.f.offsetHeight}]));
+function grFill(units,old,entering){
+  units.forEach(u=>{const o=old.get(u.id);if(!o||!u.f)return;
+    const hb=u.h.offsetTop+u.h.offsetHeight,fb=u.f.offsetTop+u.f.offsetHeight,fh=u.f.offsetHeight;
+    /* 흰 판은 머리말 아래 모서리(둥근 부분)부터 덮도록 26px 위에서 시작 → 머리말과 판 사이에 홈이 생기지 않음 */
+    const E=26,sc=(L,H)=>`scaleY(${Math.max(0,(L+E)/(H+E))})`;let H,kf;
+    if(entering){const L0=o.fb-o.hb-28,L1=fb-hb-28;if(L0<=0)return;H=L0;kf=[{transform:sc(L0,H)},{transform:sc(L1,H)}]}
+    else{const G=u.f.offsetTop-hb,L0=(o.fb-fh)-o.hb;if(G<=0)return;H=G;const p=L0<-E?Math.min(1,(-E-L0)/(G-L0)):0;
+      kf=p>0?[{transform:'scaleY(0)',offset:0},{transform:'scaleY(0)',offset:p},{transform:'scaleY(1)',offset:1}]:[{transform:sc(L0,H)},{transform:'scaleY(1)'}]}
+    const el=document.createElement('i');el.className='gfl';el.style.height=(H+E)+'px';u.h.appendChild(el);
+    el.animate(kf,{duration:DUR,easing:EZ,fill:'forwards'});setTimeout(()=>el.remove(),DUR+40)});
 }
-/* 붙잡은 카테고리의 아래 끝: 머리말 기준으로 올라오게(손가락 이동은 따로 더해짐) */
-function grHeldF(units,old,held){const u=units.find(x=>x.h===held),o=u&&old.get(u.id);if(!(u&&u.f&&o))return;
-  const dh=o.h-u.h.offsetTop,dfb=o.fb-(u.f.offsetTop+u.f.offsetHeight);
-  flipAnims.filter(a=>a.effect&&a.effect.target===u.f).forEach(a=>a.cancel());
-  flipAnims.push(u.f.animate([{transform:`translate3d(0,${dfb-dh}px,0)`},{transform:'translate3d(0,0,0)'}],{duration:DUR,easing:EZ,composite:'add'}))}
-const unitOld=units=>new Map(units.filter(u=>u.f).map(u=>{const rows=[...LS.querySelectorAll(`.row[data-g="${u.id}"]:not(.out)`)];return[u.id,{h:u.h.offsetTop,fb:u.f.offsetTop+u.f.offsetHeight,rows,rt:new Map(rows.map(r=>[r,r.offsetTop-u.h.offsetTop]))}]}));
 function grStart(gh,y){
   if(edRow)closeEditor(true);closeOpen();hidePop();hideDp();
   const ae=document.activeElement;if(ae&&ae.blur)ae.blur();
   const r0=gh.getBoundingClientRect().top,html=document.documentElement;
   BGR={gh,y,off:y-r0};noClick=Date.now();
   if(navigator.vibrate)navigator.vibrate(8);
-  SC.style.overflowY='hidden';
   const old=unitOld(unitsOf()),st0=SC.scrollTop;
-  html.classList.add('bgx');flipAdd=true;
+  html.classList.add('bgx');flipAdd=true;flipGB=true;
   flipRun(()=>{renderList();html.classList.add('bgr');return Math.max(0,SC.getBoundingClientRect().top+scY(gh)-r0)});
-  flipAdd=false;
-  const us=unitsOf();grHeldF(us,old,gh);grRows(us,old,true);
-  const me=us.find(u=>u.h===gh);BGR.us=us;BGR.me=me;
+  flipAdd=false;flipGB=false;
+  LS.querySelectorAll('.row.out').forEach(r=>{r.getAnimations().forEach(a=>a.cancel());r.style.opacity='0'});
+  const us=unitsOf();grFill(us,old,true);
+  const me=us.find(u=>u.h===gh);BGR.us=us;BGR.me=me;BGR.y0=y;
   gh.classList.add('grh');me.f.classList.add('grh');
-  /* 붙잡은 카테고리는 손가락을 따라감(다른 카테고리는 접히며 제자리로) */
-  flipAnims.filter(a=>a.effect&&a.effect.target===gh).forEach(a=>a.cancel());   /* 아래 끝 조각은 접히는 움직임을 그대로 두고 손가락 이동을 더함 */
+  /* 붙잡은 카테고리: 접히는 동안 머리말은 화면 그 자리(손가락 아래)에, 아래 끝은 머리말 쪽으로 올라오게 — 전부 미리 계산한 transform 애니메이션이라
+     메인 스레드가 바빠도 합성기에서 그대로 돌아감. 손가락 이동만 따로 더함 */
+  {const ds=SC.scrollTop-st0,lay=SC.getBoundingClientRect().top+scY(gh)-SC.scrollTop,K=r0-lay-ds,o=old.get(me.id);
+   const dh=o.h-gh.offsetTop,dfb=o.fb-(me.f.offsetTop+me.f.offsetHeight),opt={duration:DUR,easing:EZ,composite:'add',fill:'forwards'};
+   flipAnims.filter(a=>a.effect&&(a.effect.target===gh||a.effect.target===me.f)).forEach(a=>a.cancel());
+   flipAnims=flipAnims.filter(a=>a.playState!=='idle');
+   BGR.ha=[gh.animate([{transform:`translate3d(0,${K}px,0)`},{transform:`translate3d(0,${K+ds}px,0)`}],opt),
+           me.f.animate([{transform:`translate3d(0,${K+dfb-dh}px,0)`},{transform:`translate3d(0,${K+ds}px,0)`}],opt)]}
   BGR.from=us.indexOf(me);BGR.to=BGR.from;BGR.tops=us.map(u=>scY(u.h));BGR.min=us[0]&&us[0].id==='cards'?1:0;
   BGR.step=us.length>1?(BGR.tops[1]-BGR.tops[0]):gh.offsetHeight+16;
   us.forEach(u=>{if(u!==me)[u.h,u.f].forEach(n=>n.style.transition='transform .38s '+EZ)});
+  const sct=SC.getBoundingClientRect().top;
   const loop=()=>{if(!BGR||BGR.ending)return;
-    const inT=new DOMMatrix(getComputedStyle(IN).transform).m42,lay=SC.getBoundingClientRect().top+BGR.tops[BGR.from]-SC.scrollTop;
-    const ty=BGR.y-BGR.off-lay-inT,tf=`translate3d(0,${ty}px,0)`;gh.style.transform=tf;me.f.style.transform=tf;
-    const c=BGR.tops[BGR.from]+ty+gh.offsetHeight/2;
+    const fdy=BGR.y-BGR.y0,tf=`translate3d(0,${fdy}px,0)`;gh.style.transform=tf;me.f.style.transform=tf;
+    const c=r0+fdy-sct+SC.scrollTop+gh.offsetHeight/2;
     const to=Math.max(BGR.min,BGR.tops.filter((t,i)=>i!==BGR.from&&c>t+gh.offsetHeight/2).length);
-    if(BGR.tick)BGR.tick();
     if(to!==BGR.to){BGR.to=to;us.forEach((u,i)=>{if(u===me)return;const s=(BGR.from<i&&i<=to)?-BGR.step:(to<=i&&i<BGR.from)?BGR.step:0;const t=s?`translate3d(0,${s}px,0)`:'';u.h.style.transform=t;u.f.style.transform=t})}
     BGR.raf=requestAnimationFrame(loop)};
   BGR.raf=requestAnimationFrame(loop);
@@ -1884,6 +1890,10 @@ function grStart(gh,y){
 function grEnd(){
   const b=BGR;if(!b||b.ending)return;b.ending=1;cancelAnimationFrame(b.raf);
   const {gh,me,us,from,to,tops}=b,dy=tops[to]-tops[from],html=document.documentElement;
+  /* 지금 보이는 자리를 그대로 이어받아 빈자리로 내려놓음 */
+  const L=SC.getBoundingClientRect().top+tops[from]-SC.scrollTop-gh.offsetTop+gh.offsetTop,v=gh.getBoundingClientRect().top,vf=me.f.getBoundingClientRect().top,Lf=L+(me.f.offsetTop-gh.offsetTop);
+  (b.ha||[]).forEach(a=>a.cancel());
+  gh.style.transition='none';me.f.style.transition='none';gh.style.transform=`translate3d(0,${v-L}px,0)`;me.f.style.transform=`translate3d(0,${vf-Lf}px,0)`;gh.offsetWidth;
   [gh,me.f].forEach(n=>{n.style.transition='transform .34s '+EZ;n.style.transform=`translate3d(0,${dy}px,0)`});
   setTimeout(()=>{
     us.forEach(u=>[u.h,u.f].forEach(n=>{n.style.transition='none';n.style.transform=''}));gh.classList.remove('grh');me.f.classList.remove('grh');
@@ -1895,11 +1905,15 @@ function grEnd(){
       budSave();
     }
     const r1=gh.getBoundingClientRect().top,old=unitOld(unitsOf());
+    flipGB=true;
     flipRun(()=>{html.classList.remove('bgr');BGR=null;renderList();return Math.max(0,SC.getBoundingClientRect().top+scY(gh)-r1)});
-    grRows(unitsOf(),old,false);
+    flipGB=false;
+    grFill(unitsOf(),old,false);
+    LS.querySelectorAll('#ls>.row:not(.out)').forEach(r=>{r.getAnimations().forEach(a=>a.cancel());r.style.opacity='';
+      r.animate([{opacity:0},{opacity:1}],{duration:200,delay:DUR*.75,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'})});
     requestAnimationFrame(()=>us.forEach(u=>[u.h,u.f].forEach(n=>n.style.transition='')));
-    setTimeout(()=>html.classList.remove('bgx'),DUR+40);
-    SC.style.overflowY='';noClick=Date.now();
+    setTimeout(()=>html.classList.remove('bgx'),DUR+60);
+    noClick=Date.now();
   },350);
 }
 /* ───────── 목록 제스처: 왼쪽 스와이프 삭제, 길게 눌러 순서 바꾸기 ───────── */
@@ -2214,7 +2228,7 @@ $('#dsh').addEventListener('scroll',sheetEdge,{passive:true,capture:true});
 function liftOf(el){
   const r=(el.closest('.ci')||el.closest('.fr')||el).getBoundingClientRect();let dy=r.bottom-(visBottom()-(el.closest('#psh')?20:14));
   /* 사용 내역 칸은 안전선 위에 둠 → 키보드 ∧∨로 내역↔금액을 오가도 iOS가 화면을 밀지 않음 */
-  if(LS.contains(el)){const lo=(edRow&&edRow.contains(el)&&edRow.querySelector('.fa'))||el,ir=lo.getBoundingClientRect(),c=(ir.top+ir.bottom)/2-(vv?vv.offsetTop:0);dy=Math.max(dy,c-panSafe())}
+  if(LS.contains(el)&&!el.closest('.cfe')){const lo=(edRow&&edRow.contains(el)&&edRow.querySelector('.fa'))||el,ir=lo.getBoundingClientRect(),c=(ir.top+ir.bottom)/2-(vv?vv.offsetTop:0);dy=Math.max(dy,c-panSafe())}
   if(!el.closest('#dsh,#psh')&&edRow){const st=SC.getBoundingClientRect().top,rc=edRow.querySelector('.rc'),ef=edRow.querySelector('.ef');
     /* 펼친 줄의 맨 윗줄(기존 항목은 요약 줄, 새 항목은 내역·금액 줄)은 헤더 밑으로 숨기지 않음 */
     if(rc&&rc.offsetHeight)dy=Math.min(dy,rc.getBoundingClientRect().top+RCUP-st);else if(ef)dy=Math.min(dy,ef.getBoundingClientRect().top-(st+8))}
