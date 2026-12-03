@@ -375,11 +375,17 @@ html.bgr .gf .gs{display:none}html.bgr .gf .gbg{top:-44px}html.bgr .gf::before{d
 html.bgx .row:not(.drg){z-index:2}
 .gfl{position:absolute;z-index:-1;left:0;right:0;top:calc(100% - 26px);background:var(--cd);transform-origin:0 0;pointer-events:none}
 /* 카드 정보: 합계 줄 없이 아래 모서리 조각만. 조각 배경이 위로 넘치므로 조각은 목록 맨 뒤에 그림(줄·머리말을 가리지 않게) */
-.gh[data-g="cards"] .gbg{bottom:0}
-.gf.cap{height:6px;padding:0;z-index:-1}.gf.cap .gbg{top:-42px}.gf.cap::before{display:none}html.bgr .gf.cap{height:4px}
+/* 카드 정보 카드의 아래 둥근 모서리는 아래 조각 배경이 마지막 줄 뒤까지 올라와 만들고(마지막 줄은 바탕을 비워 둠),
+   카드가 하나도 없으면 머리말 바로 아래가 끝 */
+.gh[data-g="cards"]:has(+ .gf.cap) .gbg{bottom:0}
+.gf.cap{height:6px;padding:0;z-index:-1}.gf.cap .gbg{top:-100px}.gf.cap::before{display:none}.gh+.gf.cap .gbg{top:-54px}
+.row[data-g="cards"]:has(+ .gf.cap):not(.o):not(.cls):not(.new):not(.drg):not(.drp),
+.row[data-g="cards"]:has(+ .gf.cap):not(.o):not(.cls):not(.new):not(.drg):not(.drp) .rc{background:transparent}
+.row[data-g="cards"]:has(+ .gf.cap).swp{clip-path:inset(0 round 0 0 22px 22px)}  /* 밀어서 삭제할 때 빨간 영역도 카드 모서리 안쪽으로 */html.bgr .gf.cap{height:4px}
 html .gh.grh{z-index:7}html .gf.grh{z-index:6;filter:drop-shadow(0 8px 16px rgba(20,30,25,.16))}
 .ghb.fix .ghn{cursor:default}
-.cfe{display:flex;flex-direction:column;gap:6px}.cfe .fr{margin:0}.cfe .db{margin-top:6px}
+.cfe{display:flex;flex-direction:column;gap:6px}.cfe .fr{margin:0}.cfe .db{margin-top:10px}
+.db.bdb{margin-top:8px}  /* 날짜 칸 아래 여백(8)과 합쳐 가계부 편집과 같은 16px */
 .amt.cno{color:var(--mu);font-weight:700}
 /* 카드 정보 */
 .cdr{display:flex;gap:6px}.cdr>.fr{flex:1;min-width:0}.cdr>.fr.w1{flex:.62}
@@ -407,7 +413,7 @@ html .gh.grh{z-index:7}html .gf.grh{z-index:6;filter:drop-shadow(0 8px 16px rgba
 .ga .bnote{margin:14px 8px 0;font-size:13px;font-weight:600;color:var(--mu);line-height:1.5}
 /* 예산 하단: 가계부 하단(.bp/.bf)과 같은 자리·크기·높이 */
 .bb{position:relative}.bb .bbt{position:relative;padding:14px 16px 0 18px}
-#bvt{font-size:20px;font-weight:800;color:var(--tx);letter-spacing:-.3px}
+#bvt{font-size:24px;font-weight:800;color:var(--tx);letter-spacing:-.5px}
 #blf{font-size:20px;font-weight:800;color:var(--tx);letter-spacing:-.3px;transition:color .25s}#blf.neg{color:var(--dg)}
 .bbi{cursor:pointer;transition:transform .55s var(--eb)}.bbi:active{transform:scale(.985);transition-duration:.12s}
 .bbi::after{content:"";flex:none;width:0;height:48px}  /* 가계부 하단의 버튼(48px) 줄과 같은 높이 */
@@ -933,7 +939,7 @@ function closeLayout(row){
   row._ct=setTimeout(()=>{
     row.classList.remove('cls');if(row._ba){row._ba.cancel();row._ba=null}
     if(row.classList.contains('o'))return;
-    if(row.classList.contains('new')){row.remove();return}
+    if(row.classList.contains('new')){row.remove();sepSync();return}   /* 맨 위에 추가한 뒤 첫 줄 위 구분선이 남지 않게 */
     const edi=row.querySelector('.edi');if(edi)edi.innerHTML='';
   },DUR+30);
 }
@@ -1019,8 +1025,8 @@ function growSpacer(row){const sp=$('#sp');sp.style.height='0px';const need=rowT
 /* 내역·금액이 위아래 두 줄이라, 아래쪽(금액) 칸까지 안전선 위에 오게 함. 그래도 모자라면 요약 줄이 헤더 페이드 밑으로 최대 RCUP만큼 들어감 */
 const RCUP=40;
 function rowTop(row){
-  /* 카드 정보는 목록 맨 위라 제자리에서 아래로 펼침(가려져 있을 때만 보이게 내림) */
-  if(BUD&&(row.dataset.g||row._g)==='cards')return Math.min(SC.scrollTop,Math.max(0,IN.offsetTop+LS.offsetTop+row.offsetTop-48));
+  /* 카드 정보는 목록 맨 위: 맨 위로 스크롤을 맞추며 그 자리에서 아래로 펼침 */
+  if(BUD&&(row.dataset.g||row._g)==='cards')return 0;
   let off=48;const fn=row.classList.contains('o')&&row.querySelector('.fa');
   if(fn){const at=n=>{let y=0;for(;n;n=n.offsetParent)y+=n.offsetTop;return y};  /* 펼침 애니메이션 중이라 변형(transform)이 걸려 있으니 레이아웃 기준으로 잼 */
     off=Math.max(row.classList.contains('new')?8:-RCUP,Math.min(48,Math.floor(panSafe()-SC.getBoundingClientRect().top-(at(fn)+fn.offsetHeight/2-at(row)))))}
@@ -1601,7 +1607,7 @@ function budEditorHTML(d,isNew){
     <label class="fr"><input class="fn" name="gb-search-n" placeholder="지출 내역" value="${esc(d.n)}" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"></label>
     <label class="fr am"><input class="fa" name="gb-search-a" inputmode="numeric" placeholder="금액" value="${d.a?won(d.a):''}" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"><span class="t sf">원</span></label>
     <div class="r3"><button class="dtb" data-dt aria-label="날짜"><span class="t">날짜</span><b class="t dv2">${bDateLong(d.d)}</b></button></div>
-    <div class="db"><button data-x>${T('취소')}</button><button class="ok" data-o>${T(isNew?'추가':'저장')}</button></div>
+    <div class="db bdb"><button data-x>${T('취소')}</button><button class="ok" data-o>${T(isNew?'추가':'저장')}</button></div>
   </div>`;
 }
 function budBind(row,d,isNew){
@@ -1738,7 +1744,7 @@ function budSum(){
   const bi=$('#binc');bi.textContent=won(inc)+'원';bi.classList.toggle('zero',!inc);
   /* 막대: 수입을 전체 길이로, 카테고리 색으로 지출을 채우고 남는 만큼은 비워 둠(수입이 없으면 지출 합계 기준) */
   const pi=$('#bpi');pi.style.width=(inc?Math.min(100,tot/Math.max(inc,1)*100):(tot?100:0))+'%';
-  const segs=[...(y?mb.g.map(g=>({k:'m'+g.id,c:g.c,v:gSum(g)*12})):[]),...k.g.map(g=>({k:g.id,c:g.c,v:gSum(g)}))].filter(x=>x.v>0),have=new Map([...pi.children].map(n=>[n.dataset.k,n]));
+  const segs=[...(y?[{k:'mon',c:'#bcc2be',v:mb.tot*12}]:[]),   /* 매달 예산×12는 한 덩어리(카테고리·앱 색과 겹치지 않는 회색) */...k.g.map(g=>({k:g.id,c:g.c,v:gSum(g)}))].filter(x=>x.v>0),have=new Map([...pi.children].map(n=>[n.dataset.k,n]));
   segs.forEach(g=>{let n=have.get(g.k);if(!n){n=document.createElement('b');n.dataset.k=g.k}n.style.setProperty('--c',g.c);n.style.flexGrow=g.v;pi.appendChild(n);have.delete(g.k)});
   have.forEach(n=>n.remove());
 }
