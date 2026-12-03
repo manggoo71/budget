@@ -369,20 +369,14 @@ html.bud #lcov svg{display:none}
    뒤에 오는 합계의 배경이 위로 넘치면 그 위 줄을 가림 → 합계 배경은 자기 영역만 */
 .gh .gbg{top:0;bottom:-40px}.gf .gbg{top:0;bottom:0}
 .gh{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-html.bgr .gh{padding-bottom:8px}html.bgr .gh .gbg{bottom:0}
-.gh.grh{position:relative;z-index:6;filter:drop-shadow(0 8px 16px rgba(20,30,25,.16))}
+/* 순서 바꾸기: 카드마다 머리말만 남고(아래 끝 조각은 머리말 뒤로 들어가 4px만 보임 → 흰 여백이 사방 8px), 머리말이 아래 조각보다 앞에 그려짐 */
+html.bgr .gh,html.bgx .gh{z-index:1}html.bgr .gh .gbg,html.bgx .gh .gbg{bottom:0}
+html.bgr .gf{margin-top:-56px}
+html .gh.grh{z-index:7}html .gf.grh{z-index:6;filter:drop-shadow(0 8px 16px rgba(20,30,25,.16))}
+.ghb.fix .ghn{cursor:default}
+.cfe{display:flex;flex-direction:column;gap:6px}.cfe .fr{margin:0}.cfe .db{margin-top:6px}
+.amt.cno{color:var(--mu);font-weight:700}
 /* 카드 정보 */
-/* 카드 정보 카드: 위(머리말+내용, 앞에 그려짐) + 아래 조각(둥근 아래 모서리, 펼침·접힘 때 따라 움직임) */
-.gc{position:relative;z-index:1;-webkit-touch-callout:none}.gc .gbg{top:0;bottom:0}
-.gc::after{content:"";position:absolute;left:0;right:0;top:100%;height:var(--shr,0px);background:var(--cd);transform:scaleY(0);transform-origin:0 0;pointer-events:none}
-.gcf{position:relative;height:6px}.gcf .gbg{top:-42px;bottom:0}
-.gch{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:52px;padding:6px 14px 0 12px;text-align:left;-webkit-user-select:none;user-select:none}
-.gch .chip{flex:none;width:auto;padding:0 10px}.gch .cgn{flex:1;font-size:13px;font-weight:600;color:var(--mu)}
-.gch svg{flex:none;color:var(--mu);transition:transform .42s var(--e);transform:rotate(-90deg)}.gc.op .gch svg{transform:none}
-.gcc{display:none;position:relative;background:var(--cd);padding:6px 8px 4px}
-.gc.op .gcc{display:block}.gc.cls .gcc{display:block;position:absolute;left:0;right:0;top:52px}
-.cdb{position:relative;display:flex;flex-direction:column;gap:6px;padding:10px 0 12px}
-.cdb+.cdb::before{content:"";position:absolute;left:8px;right:8px;top:0;height:1px;background:var(--ln)}
 .cdr{display:flex;gap:6px}.cdr>.fr{flex:1;min-width:0}.cdr>.fr.w1{flex:.62}
 .cdr.c3>.fr{padding:0 10px;gap:6px}.cdr.c3>.fc{flex:.86}.cdr.c3>.fd{flex:.92}.cdr.c3>.fe{flex:1.22}
 .fr.cf{display:flex;align-items:center;gap:8px;height:46px;padding:0 12px 0 14px}
@@ -390,10 +384,6 @@ html.bgr .gh{padding-bottom:8px}html.bgr .gh .gbg{bottom:0}
 .fr.cf input{flex:1;min-width:0;height:100%;text-align:right;font-size:16px;font-weight:600;background:none;border:0;outline:0;color:var(--tx);-webkit-text-fill-color:var(--tx);opacity:1;font-variant-numeric:tabular-nums}
 .fr.cf input:disabled{pointer-events:none}.fr.cf input::placeholder{color:var(--mu);-webkit-text-fill-color:var(--mu)}
 .fr.cf .sf{flex:none;margin-left:-4px;font-size:15px;font-weight:600;color:var(--mu)}
-.cdx{align-self:flex-end;height:30px;padding:0 6px;font-size:13px;font-weight:700;color:var(--dg)}
-.cadd{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:44px;margin:4px 0 4px;--r:16px;border-radius:var(--r);background:var(--in);color:var(--mu);font-size:15px;font-weight:700;transition:transform .55s var(--eb)}
-.cadd:active{transform:scale(.97);transition-duration:.12s}.cadd svg{width:18px;height:18px}
-.gcc .bnote{margin:8px 8px 10px;font-size:13px;font-weight:600;color:var(--mu)}
 .gf::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:32px;background:var(--cd)}  /* 합계 배경의 위쪽 둥근 모서리를 메워 위 줄과 이어 보이게 */
 .gh{margin-top:12px;padding:8px 8px 4px}.gh:first-child{margin-top:0}
 .ghb{position:relative;display:flex;align-items:center;width:100%;height:48px;--r:16px;border-radius:var(--r);background:color-mix(in srgb,var(--c) 16%,var(--cd));transition:transform .55s var(--eb)}
@@ -768,7 +758,7 @@ function reconcile(want,gone,how,have){
     const at=gone.map(n=>[n,n.offsetTop,n.offsetLeft,n.offsetWidth]);
     at.forEach(([n,t,l,w])=>{if(n===openRow)openRow=null;if(n===edRow)closeEditor(true);
       n.classList.add('out');n.style.pointerEvents='none';n.style.cssText+=`;position:absolute;top:${t}px;left:${l}px;width:${w}px;margin:0`;
-      if(BUD)n.animate([{opacity:1},{opacity:0}],{duration:170,easing:'cubic-bezier(.3,0,.6,1)',fill:'forwards'});
+      if(BUD&&!(BGR&&n.classList.contains('row')))n.animate([{opacity:1},{opacity:0}],{duration:170,easing:'cubic-bezier(.3,0,.6,1)',fill:'forwards'});
       setTimeout(()=>n.remove(),DUR+80)});
   }else gone.forEach(n=>{if(n===openRow)openRow=null;if(n===edRow)closeEditor(true);if(how==='now')n.remove();else collapse(n)});
   let p=LS.firstChild;const added=[];
@@ -782,7 +772,7 @@ function reconcile(want,gone,how,have){
     if(type==='row'){
       n.classList.toggle('mine',!!data.m);n.classList.toggle('st',!!data.st);
       const h=BUD?budRcHTML(data):rcHTML(data),rc=n.querySelector('.rc');if(n._h!==h){rc.innerHTML=h;n._h=h}
-    }else if(!(type==='gc'&&n.contains(document.activeElement)&&document.activeElement.matches('input'))){const h=type==='dv'?dvHTML(data):budPartHTML(type,data);if(n._h!==h){n.innerHTML=h;n._h=h;if(type==='gc')sqobs(n)}if(type==='gc'&&!n.classList.contains('cls'))n.classList.toggle('op',CIO)}
+    }else{const h=type==='dv'?dvHTML(data):budPartHTML(type,data);if(n._h!==h){n.innerHTML=h;n._h=h}}
     while(p&&(p.classList.contains('out')||p.classList.contains('new')))p=p.nextSibling;
     if(n===p){p=p.nextSibling;continue}
     LS.insertBefore(n,p);
@@ -917,10 +907,8 @@ function flipRun(mutate){
   kids.forEach(n=>{if(!before.has(n))return;const d=before.get(n)-n.offsetTop;dOf.set(n,d);if(Math.abs(d)>.5)add(n,`translate3d(0,${d}px,0)`)});
   /* 펼쳐진 줄은 바로 제 높이가 되고 아래 줄은 예전 자리에서 내려오므로, 그동안 아래 줄보다 삐져나온 부분은 잘라 둠
      (예산 카드처럼 아래에 줄이 적으면 카드 둥근 모서리 밖으로 흰 띠가 비치던 것) */
-  kids.forEach((n,i)=>{const nx=kids[i+1];if(!nx||!dOf.has(nx)||n.classList.contains('out'))return;const ov=(dOf.get(n)||0)-dOf.get(nx);
-    if(ov>.5)flipAnims.push(n.animate([{clipPath:`inset(-40px -40px ${ov}px -40px)`},{clipPath:'inset(-40px -40px 0px -40px)'}],{duration:DUR,easing:EZ}));
-    /* 줄어든 카드 정보: 아래 조각이 올라올 때까지 빈자리를 흰색으로 채워 둠 */
-    else if(ov<-.5&&n.classList.contains('gc')&&!n.classList.contains('cls')){n.style.setProperty('--shr',(-ov)+'px');try{flipAnims.push(n.animate([{transform:'scaleY(1)'},{transform:'scaleY(0)'}],{duration:DUR,easing:EZ,pseudoElement:'::after'}))}catch(e){}}});
+  kids.forEach((n,i)=>{const nx=kids[i+1];if(!nx||!dOf.has(nx)||!n.classList.contains('row')||n.classList.contains('out')||nx.classList.contains('out'))return;const ov=(dOf.get(n)||0)-dOf.get(nx);
+    if(ov>.5)flipAnims.push(n.animate([{clipPath:`inset(-40px -40px ${ov}px -40px)`},{clipPath:'inset(-40px -40px 0px -40px)'}],{duration:DUR,easing:EZ}))});
   const dh=oldH-newH;
   /* 펼침·접힘 중엔 목록 잘라내기를 풀어 두므로, 높이가 그대로여도(한 줄 닫히고 마지막 줄 열림) 아래 둥근 모서리 덮개는 항상 둠 */
   COV.style.cssText=`display:block;left:${LS.offsetLeft}px;width:${LS.offsetWidth}px;top:${LS.offsetTop+newH}px;height:${Math.max(Math.abs(dh),600)+80}px`;
@@ -948,10 +936,12 @@ function openEditor(row,e){stick=false;$('#in').classList.toggle('adding',!e);cl
   const st0=prev?(prev._st0??SC.scrollTop):SC.scrollTop;
   closeOpen();hidePop();hideDp();
   const isNew=!e;
-  const d=e||(BUD?{n:'',a:0,d:BM==='y'?'01-01':1}:null)||{c:localStorage.getItem('gb-lc')||actCats()[0]?.id,n:'',a:0,m:false,d:defaultDate()};
+  const crd=BUD&&(row.dataset.g||row._g)==='cards';
+  const d=e||(crd?{o:'',n:'',no:'',cvc:'',day:'',exp:'',memo:''}:BUD?{n:'',a:0,d:BM==='y'?'01-01':1}:null)||{c:localStorage.getItem('gb-lc')||actCats()[0]?.id,n:'',a:0,m:false,d:defaultDate()};
   if(isNew&&!actCats().find(k=>k.id===d.c))d.c=actCats()[0]?.id;  /* 기존 내역의 카테고리가 지워졌으면 '미지정' 그대로 둠 */
   const edi=row.querySelector('.edi');clearTimeout(row._ct);row.classList.remove('cls');
-  if(BUD){edi.innerHTML=budEditorHTML(d,isNew);sqobs(edi);budBind(row,d,isNew)}else{edi.innerHTML=editorHTML(d,isNew);sqobs(edi);bindEditor(row,d,isNew)}
+  if(crd){edi.innerHTML=cardEditorHTML(d,isNew);sqobs(edi);cardBind(row,d,isNew)}
+  else if(BUD){edi.innerHTML=budEditorHTML(d,isNew);sqobs(edi);budBind(row,d,isNew)}else{edi.innerHTML=editorHTML(d,isNew);sqobs(edi);bindEditor(row,d,isNew)}
   if(prev){const ae=document.activeElement;if(ae&&prev.contains(ae))ae.blur()}
   edRow=row;row._new=isNew;row._st0=st0;edAt=Date.now();
   flipRun(()=>{
@@ -1569,27 +1559,33 @@ function budSeed(){
 const bk=()=>{if(!BD)BD={m:{inc:0,g:[]},y:{inc:0,g:[]}};BD[BM]=BD[BM]||{inc:0,g:[]};BD[BM].g=BD[BM].g||[];return BD[BM]};
 const gSum=g=>g.it.reduce((t,x)=>t+(x.a||0),0);
 function budSave(){S.setBudget&&S.setBudget(BD)}
-function budFind(id){for(const g of bk().g){const i=g.it.findIndex(x=>x.id===id);if(i>=0)return[g,i,g.it[i]]}return[null,-1,null]}
+function budFind(id){for(const g of allG()){const i=g.it.findIndex(x=>x.id===id);if(i>=0)return[g,i,g.it[i]]}return[null,-1,null]}
+/* 카드 정보: 월 예산 맨 위에 늘 있는 기본 카테고리(삭제·순서 변경 없음). 항목은 BD.cards */
+const CGC='#858c88';
+const cardsOf=()=>{if(!BD)return[];if(!Array.isArray(BD.cards))BD.cards=[];return BD.cards};
+const CG=()=>({id:'cards',n:'카드 정보',c:CGC,it:cardsOf(),card:1});
+const allG=()=>BM==='m'&&BD?[CG(),...bk().g]:bk().g;
+const gById=id=>id==='cards'?CG():bk().g.find(g=>g.id===id);
+const isCard=x=>!!x&&x.cvc!==undefined;
 const bDate=d=>BM==='y'?(typeof d==='string'?Number(d.slice(0,2))+'.'+Number(d.slice(3)):''):(d?d+'일':'');
 const bDateLong=d=>BM==='y'?(typeof d==='string'?Number(d.slice(0,2))+'월 '+Number(d.slice(3))+'일':''):'매달 '+d+'일';
 function budWant(want){
   if(!BD)return;
-  if(BGR){bk().g.forEach(g=>want.push(['h:'+g.id,'gh',g]));return}   /* 순서 바꾸는 중: 머리말만 */
-  if(BM==='y')want.push(['k:c','gc',{id:'cards'}],['kf:c','gcf',{id:'cards'}]);
-  bk().g.forEach(g=>{
+  if(BGR){allG().forEach(g=>want.push(['h:'+g.id,'gh',g],['f:'+g.id,'gf',g]));return}   /* 순서 바꾸는 중: 머리말(+아래 끝)만 */
+  allG().forEach(g=>{
     want.push(['h:'+g.id,'gh',g]);
     g.it.forEach(x=>want.push(['b:'+x.id,'row',x,g.id]));
     want.push(['f:'+g.id,'gf',g]);
   });
   want.push(['a:add','ga',{id:'add'}]);
 }
-function budRcHTML(x){return `<span class="t dt">${bDate(x.d)}</span><span class="nm">${esc(x.n)}</span><span class="t amt">${won(x.a)}</span>`}
+function budRcHTML(x){
+  if(isCard(x)){const no=String(x.no||'').replace(/\D/g,'');return `<span class="t dt">${x.day?x.day+'일':''}</span><span class="nm">${esc([x.o,x.n].filter(Boolean).join(' '))||'새 카드'}</span><span class="t amt cno">${no?no.slice(-4):''}</span>`}
+  return `<span class="t dt">${bDate(x.d)}</span><span class="nm">${esc(x.n)}</span><span class="t amt">${won(x.a)}</span>`}
 function budPartHTML(type,g){
-  if(type==='gc')return gcHTML();
-  if(type==='gcf')return '<div class="gbg"></div>';
-  if(type==='gh')return `<div class="gbg"></div><div class="ghb" style="--c:${g.c}"><button class="ghn" data-gh><span class="t">${T(esc(g.n))}</span></button><button class="gpl" data-add aria-label="${esc(g.n)}에 추가">${PLUS}</button></div>`;
-  if(type==='gf')return `<div class="gbg"></div><div class="gs"><small class="t">합계</small><b class="t">${won(gSum(g))}원</b></div>`;
-  return `<button class="padd" data-addg>${PLUS}<span class="t">카테고리 추가</span></button>${bk().g.length?'':`<p class="bnote">${BM==='y'?'자동차세·보험처럼 1년에 한두 번 나가는 돈을':'대출·통장 이체·생활비처럼 매달 나가는 돈을'} 카테고리별로 적어 두세요.</p>`}`;
+  if(type==='gh')return `<div class="gbg"></div><div class="ghb${g.card?' fix':''}" style="--c:${g.c}"><${g.card?'div':'button'} class="ghn"${g.card?'':' data-gh'}><span class="t">${T(esc(g.n))}</span></${g.card?'div':'button'}><button class="gpl" data-add aria-label="${esc(g.n)}에 추가">${PLUS}</button></div>`;
+  if(type==='gf')return `<div class="gbg"></div><div class="gs">${g.card?`<small class="t">카드</small><b class="t">${g.it.length}장</b>`:`<small class="t">합계</small><b class="t">${won(gSum(g))}원</b>`}</div>`;
+  return `<button class="padd" data-addg>${PLUS}<span class="t">카테고리 추가</span></button>${bk().g.length||BM==='y'?'':`<p class="bnote">${BM==='y'?'자동차세·보험처럼 1년에 한두 번 나가는 돈을':'대출·통장 이체·생활비처럼 매달 나가는 돈을'} 카테고리별로 적어 두세요.</p>`}`;
 }
 function budEditorHTML(d,isNew){
   return `<div class="ef">
@@ -1653,13 +1649,13 @@ function budWheel(btn,val,onPick){
   dpOpen=true;shieldOn();requestAnimationFrame(()=>p.classList.add('on'));
 }
 function budAdd(gid){
-  if(edRow&&edRow._new){if(edRow._g===gid){focusInto(edRow.querySelector('.fn'));return}closeEditor(true)}
+  if(edRow&&edRow._new){if(edRow._g===gid){const f=edRow.querySelector('.fn');if(f)focusInto(f);else cardFocus(edRow.querySelector('.cf input'));return}closeEditor(true)}
   kbfFocus('text');
   const row=document.createElement('div');row.className='row new';row.dataset.k='new';row._g=gid;
   row.innerHTML='<div class="ed"><div class="edi"></div></div>';
   const h=LS.querySelector(`.gh[data-g="${gid}"]`);if(!h)return;LS.insertBefore(row,h.nextSibling);
   openEditor(row,null);
-  setTimeout(()=>{if(edRow===row)row.querySelector('.fn').focus({preventScroll:true})},DUR+40);
+  setTimeout(()=>{if(edRow!==row)return;if(gid==='cards')cardFocus(row.querySelector('.cf input'));else row.querySelector('.fn').focus({preventScroll:true})},DUR+40);
 }
 function budRemove(id){
   const [g,i,x]=budFind(id);if(!g)return;
@@ -1669,20 +1665,18 @@ function budRemove(id){
 }
 function budUndo(){
   const u=undoData;undoData=null;clearTimeout(undoT);$('#ud').classList.remove('on');
-  const k=BD&&BD[u.bm],g=k&&k.g.find(x=>x.id===u.gid);if(!g)return;
+  const g=u.gid==='cards'?CG():(BD&&BD[u.bm]&&BD[u.bm].g.find(x=>x.id===u.gid));if(!g)return;
   g.it.splice(Math.min(u.i,g.it.length),0,u.x);if(BM===u.bm){renderList();budSum()}budSave();
 }
 function budReorder(row){
-  const g=bk().g.find(x=>x.id===row.dataset.g);if(!g)return;
+  const g=gById(row.dataset.g);if(!g)return;
   const ids=[...LS.querySelectorAll(`.row[data-g="${g.id}"]:not(.new):not(.out)`)].map(n=>n.dataset.id);
-  const by=new Map(g.it.map(x=>[x.id,x]));g.it=ids.map(i=>by.get(i)).filter(Boolean).concat(g.it.filter(x=>!ids.includes(x.id)));
+  const by=new Map(g.it.map(x=>[x.id,x])),it=ids.map(i=>by.get(i)).filter(Boolean).concat(g.it.filter(x=>!ids.includes(x.id)));
+  if(g.card)BD.cards=it;else g.it=it;
   budSave();
 }
 function budClick(e){
-  if(e.target.closest('[data-gc]')){if(openRow){closeOpen();return true}if(edRow)closeEditor();cardToggle();return true}
-  if(e.target.closest('[data-cadd]')){cardAdd();return true}
-  const cd=e.target.closest('[data-cdel]');if(cd){cardDel(cd.closest('.cdb').dataset.cid);return true}
-  if(e.target.closest('.gc'))return true;
+  if(e.target.closest('.ghb.fix .ghn'))return true;
   const gh=e.target.closest('[data-gh]');if(gh){if(openRow){closeOpen();return true}groupSheet(bk().g.find(g=>g.id===gh.closest('.gh').dataset.g));return true}
   const ad=e.target.closest('[data-add]');if(ad){if(openRow){closeOpen();return true}budAdd(ad.closest('.gh').dataset.g);return true}
   if(e.target.closest('[data-addg]')){if(openRow){closeOpen();return true}groupSheet(null);return true}
@@ -1714,8 +1708,8 @@ async function groupSheet(g){
   });
 }
 async function editInc(){
-  const k=bk(),y=BM==='y';
-  await sheet(`<h3>${y?'1년':'한 달'} 수입</h3><p>${y?'1년 동안':'매달'} 들어오는 돈을 넣으면 예산을 빼고 얼마가 남는지 보여 드려요.</p><label class="fr am"><input id="iv" name="gb-search-i" inputmode="numeric" enterkeyhint="done" value="${k.inc?won(k.inc):''}" placeholder="금액" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"><span class="t sf">원</span></label>
+  const k=bk(),y=BM==='y',cur0=y?yInc():(k.inc||0);
+  await sheet(`<h3>${y?'1년':'한 달'} 수입</h3><p>${y?'비워 두면 한 달 수입 × 12로 계산해요. 상여금처럼 따로 들어오는 돈이 있으면 더한 금액을 넣어 주세요.':'매달 들어오는 돈을 넣으면 예산을 빼고 얼마가 남는지 보여 드려요.'}</p><label class="fr am"><input id="iv" name="gb-search-i" inputmode="numeric" enterkeyhint="done" value="${cur0?won(cur0):''}" placeholder="금액" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other"><span class="t sf">원</span></label>
     <div class="db"><button data-x>${T('취소')}</button><button class="ok" data-o>${T('저장')}</button></div>`,
   (sh,end)=>{const i=sh.querySelector('#iv');
     i.addEventListener('input',()=>{const v=i.value.replace(/[^\d]/g,'').replace(/^0+(?=\d)/,'');i.value=v?won(Number(v)):''});
@@ -1724,16 +1718,19 @@ async function editInc(){
     i.addEventListener('keydown',ev=>{if(ev.key==='Enter')sh.querySelector('[data-o]').click()});
     safeFocus(i,()=>{try{const n=i.value.length;i.setSelectionRange(n,n)}catch(e){}})});
 }
+/* 연 예산: 매달 예산 합계×12를 기본으로 깔고 연 카테고리를 더함. 수입은 따로 적지 않았으면 한 달 수입×12 */
+const mBase=()=>{const m=(BD&&BD.m)||{inc:0,g:[]};return{tot:(m.g||[]).reduce((t,g)=>t+gSum(g),0),inc:m.inc||0,g:m.g||[]}};
+const yInc=()=>{const k=BD&&BD.y;return k&&k.inc?k.inc:mBase().inc*12};
 function budSum(){
-  if(!BD)return;const k=bk(),y=BM==='y',tot=k.g.reduce((t,g)=>t+gSum(g),0),inc=k.inc||0,left=inc-tot;
+  if(!BD)return;const k=bk(),y=BM==='y',mb=mBase(),tot=k.g.reduce((t,g)=>t+gSum(g),0)+(y?mb.tot*12:0),inc=y?yInc():(k.inc||0),left=inc-tot;
   $('#bvt').textContent=won(tot)+'원';
   const lf=$('#blf');lf.textContent=inc?(left<0?'-':'')+won(Math.abs(left))+'원':'';lf.classList.toggle('neg',!!inc&&left<0);
   $('#bil').textContent=(y?'1년 수입':'한 달 수입')+(inc?'':' · 눌러서 입력');
   const bi=$('#binc');bi.textContent=won(inc)+'원';bi.classList.toggle('zero',!inc);
   /* 막대: 수입을 전체 길이로, 카테고리 색으로 지출을 채우고 남는 만큼은 비워 둠(수입이 없으면 지출 합계 기준) */
   const pi=$('#bpi');pi.style.width=(inc?Math.min(100,tot/Math.max(inc,1)*100):(tot?100:0))+'%';
-  const segs=k.g.filter(g=>gSum(g)>0),have=new Map([...pi.children].map(n=>[n.dataset.k,n]));
-  segs.forEach(g=>{let n=have.get(g.id);if(!n){n=document.createElement('b');n.dataset.k=g.id}n.style.setProperty('--c',g.c);n.style.flexGrow=gSum(g);pi.appendChild(n);have.delete(g.id)});
+  const segs=[...(y?mb.g.map(g=>({k:'m'+g.id,c:g.c,v:gSum(g)*12})):[]),...k.g.map(g=>({k:g.id,c:g.c,v:gSum(g)}))].filter(x=>x.v>0),have=new Map([...pi.children].map(n=>[n.dataset.k,n]));
+  segs.forEach(g=>{let n=have.get(g.k);if(!n){n=document.createElement('b');n.dataset.k=g.k}n.style.setProperty('--c',g.c);n.style.flexGrow=g.v;pi.appendChild(n);have.delete(g.k)});
   have.forEach(n=>n.remove());
 }
 /* 탭·월/연 전환: 목록을 한 번에 바꿔 그리고 살짝 떠오르게(가계부의 전체/카테고리 전환과 같은 움직임) */
@@ -1763,11 +1760,9 @@ function budWatch(){
     if(BUD&&!D){if(edRow&&!edRow._new){budSum();return}renderList();budSum()}
   });
 }
-/* ───────── 예산: 카드 정보(연 탭 맨 위) ─────────
-   가계부 카테고리 카드처럼 접고 펼치는 카드. 펼치면 카드마다 이름·카드명·카드번호·CVC·결제일·유효기간·메모 칸.
+/* ───────── 예산: 카드 정보 항목 편집 ─────────
+   다른 항목처럼 줄을 누르면 펼쳐지고, 안쪽만 카드용 칸(이름·카드명·카드번호·CVC·결제일·유효기간·메모).
    칸은 평소엔 꺼 두고(disabled) 누른 칸 하나만 켬 → 키보드 위 ∧∨가 꺼져 있어 iOS가 화면 전체를 밀지 않음(카테고리 편집과 같은 방식) */
-var CIO=localStorage.getItem('gb-cio')==='1';
-const cardsOf=()=>{if(!BD)return[];if(!Array.isArray(BD.cards))BD.cards=[];return BD.cards};
 const fmtNo=v=>String(v||'').replace(/\D/g,'').slice(0,19).replace(/(\d{4})(?=\d)/g,'$1-');
 const fmtExp=v=>{const d=String(v||'').replace(/\D/g,'').slice(0,4);return d.length>2?d.slice(0,2)+'/'+d.slice(2):d};
 const CF=[['o','이름','text',6],['n','카드명','text',20],['no','카드번호','numeric',23],['cvc','CVC','numeric',4],['day','결제일','numeric',2],['exp','유효기간','numeric',5],['memo','메모','text',80]];
@@ -1775,76 +1770,54 @@ function cfHTML(c,[f,lb,im,ml],cls=''){
   const v=f==='no'?fmtNo(c[f]):f==='exp'?fmtExp(c[f]):(c[f]||'');
   return `<label class="fr cf ${cls}"><span class="t lb">${lb}</span><input data-f="${f}" value="${esc(v)}" inputmode="${im}" maxlength="${ml}" ${f==='exp'?'placeholder="MM/YY"':''} enterkeyhint="done" disabled autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-1p-ignore data-lpignore="true" data-form-type="other" name="gb-search-${f}">${f==='day'?'<span class="t sf">일</span>':''}</label>`;
 }
-function gcHTML(){
-  const cs=cardsOf();
-  return `<div class="gbg"></div><button class="gch" data-gc aria-expanded="${CIO}">${chipHTML({n:'카드 정보',c:'#5f7a8a'})}<span class="t cgn">${cs.length?cs.length+'장':''}</span>${CHEV}</button>
-  <div class="gcc">${cs.map(c=>`<div class="cdb" data-cid="${c.id}">
+function cardEditorHTML(c,isNew){
+  return `<div class="ef cfe">
     <div class="cdr">${cfHTML(c,CF[0],'w1')}${cfHTML(c,CF[1])}</div>
     ${cfHTML(c,CF[2])}
     <div class="cdr c3">${cfHTML(c,CF[3],'fc')}${cfHTML(c,CF[4],'fd')}${cfHTML(c,CF[5],'fe')}</div>
     ${cfHTML(c,CF[6])}
-    <button class="cdx" data-cdel>${T('카드 삭제')}</button></div>`).join('')}
-    ${cs.length?'':`<p class="bnote">카드 정보를 적어 두면 여기서 바로 볼 수 있어요.</p>`}
-    <button class="cadd" data-cadd>${PLUS}<span class="t">카드 추가</span></button></div>`;
+    <div class="db"><button data-x>${T('취소')}</button><button class="ok" data-o>${T(isNew?'추가':'저장')}</button></div>
+  </div>`;
 }
-function cardToggle(force){
-  const gc=LS.querySelector('.gc');if(!gc)return;const cc=gc.querySelector('.gcc');
-  const open=force!=null?force:!gc.classList.contains('op');if(open===gc.classList.contains('op')&&!gc.classList.contains('cls'))return;
-  CIO=open;localStorage.setItem('gb-cio',open?'1':'');gc.querySelector('[data-gc]').setAttribute('aria-expanded',open);
-  const ae=document.activeElement;if(ae&&gc.contains(ae))ae.blur();
-  if(gc._ca){gc._ca.cancel();gc._ca=null}gc.classList.remove('cls');
-  let H=0;
-  flipRun(()=>{
-    if(open)gc.classList.add('op');
-    else{H=cc.offsetHeight;gc.classList.remove('op');gc.classList.add('cls')}
-    return SC.scrollTop;
-  });
-  /* 접을 때: 내용은 그 자리에 두고 아래 끝(카드 아래 조각)이 올라오는 만큼만 보이게 잘라 감 */
-  if(!open){const a=cc.animate([{clipPath:'inset(0 0 0 0)'},{clipPath:`inset(0 0 ${H}px 0)`}],{duration:DUR,easing:EZ,fill:'forwards'});gc._ca=a;
-    a.onfinish=()=>{if(gc._ca===a){gc.classList.remove('cls');a.cancel();gc._ca=null}}}
-  setTimeout(shrinkSpacer,DUR+40);
+const cardRead=ef=>{const v={};ef.querySelectorAll('[data-f]').forEach(i=>{const f=i.dataset.f;v[f]=f==='no'||f==='exp'||f==='cvc'||f==='day'?i.value.replace(/\D/g,''):i.value.trim()});return v};
+function cardBind(row,d,isNew){
+  const ef=row.querySelector('.ef'),ok=ef.querySelector('[data-o]');
+  const o0=JSON.stringify(cardRead(ef));
+  const valid=()=>{const v=cardRead(ef);ok.disabled=!(Object.values(v).some(Boolean)&&(isNew||JSON.stringify(v)!==o0))};
+  valid();ef.addEventListener('input',valid);
+  ef.querySelector('[data-x]').onclick=()=>closeEditor();
+  ok.onclick=()=>{
+    if(ok.disabled)return;const v=cardRead(ef);
+    if(document.activeElement)document.activeElement.blur();
+    if(isNew){const it={id:uid(),...v};closeEditor(false,false,()=>{noExp.add(it.id);cardsOf().unshift(it);renderList()})}
+    else closeEditor(false,false,()=>{const [,,x]=budFind(d.id);if(x){Object.assign(x,v);renderList()}});
+    budSave();
+  };
 }
-function cardSet(id,f,v){const c=cardsOf().find(x=>x.id===id);if(!c)return;c[f]=v;const gc=LS.querySelector('.gc');if(gc)gc._h=gcHTML();   /* 화면은 이미 입력값 그대로 → 저장 후 다시 그리지 않게(누른 다음 칸이 사라지지 않게) */clearTimeout(cardSet.t);cardSet.t=setTimeout(budSave,500)}
-function cardAdd(){
-  const c={id:uid(),o:'',n:'',no:'',cvc:'',day:'',exp:'',memo:''};
-  if(!CIO)cardToggle(true);
-  flipRun(()=>{cardsOf().push(c);renderList();return SC.scrollTop});budSave();
-  setTimeout(()=>{const i=LS.querySelector(`.cdb[data-cid="${c.id}"] [data-f="o"]`);if(i)cardFocus(i)},DUR+40);
-}
-async function cardDel(id){
-  const c=cardsOf().find(x=>x.id===id);if(!c)return;
-  if(!await confirmBox('카드를 삭제할까요?',esc([c.o,c.n].filter(Boolean).join(' · '))||'','삭제',true))return;
-  flipRun(()=>{BD.cards=cardsOf().filter(x=>x!==c);renderList();return Math.min(SC.scrollTop,maxScroll())});budSave();
-}
-function cardFocus(i){
-  i.disabled=false;
-  const sp=$('#sp');sp.style.height=Math.max(parseFloat(sp.style.height)||0,kbH+60)+'px';   /* 맨 아래 카드도 키보드 위로 올릴 수 있게 */
-  focusInto(i,()=>{try{const n=i.value.length;i.setSelectionRange(n,n)}catch(e){}});
-}
+function cardFocus(i){if(!i)return;i.disabled=false;focusInto(i,()=>{try{const n=i.value.length;i.setSelectionRange(n,n)}catch(e){}})}
 LS.addEventListener('touchend',e=>{
-  const f=e.target.closest&&e.target.closest('.gc .cf');if(!f||!e.cancelable)return;
+  const f=e.target.closest&&e.target.closest('.cfe .cf');if(!f||!e.cancelable)return;
   const i=f.querySelector('input');if(document.activeElement===i)return;
   e.preventDefault();cardFocus(i);
 },{passive:false,capture:true});
-LS.addEventListener('input',e=>{const i=e.target;if(!i.matches||!i.matches('.gc input'))return;
+LS.addEventListener('input',e=>{const i=e.target;if(!i.matches||!i.matches('.cfe input'))return;
   const f=i.dataset.f;let v=i.value;
   if(f==='no'){v=v.replace(/\D/g,'').slice(0,19);i.value=fmtNo(v)}
   else if(f==='exp'){v=v.replace(/\D/g,'').slice(0,4);i.value=fmtExp(v)}
   else if(f==='cvc'||f==='day'){v=v.replace(/\D/g,'');if(f==='day'&&+v>31)v='31';i.value=v}
-  cardSet(i.closest('.cdb').dataset.cid,f,v);
-});
-LS.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('.gc input')){e.preventDefault();e.target.blur()}});
-LS.addEventListener('focusout',e=>{const i=e.target;if(!i.matches||!i.matches('.gc input'))return;
-  i.disabled=true;clearTimeout(cardSet.t);budSave();
-  setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches('.gc input')))shrinkSpacer()},120)});
+},true);
+LS.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('.cfe input')){e.preventDefault();e.target.blur()}});
+LS.addEventListener('focusout',e=>{const i=e.target;if(i.matches&&i.matches('.cfe input'))i.disabled=true});
 
 /* ───────── 예산: 카테고리 순서 바꾸기 ─────────
-   카테고리 머리말을 길게 누르면 모든 카드가 머리말만 남게 접히고, 손을 떼지 않은 채 위아래로 끌어 순서를 바꿈. 놓으면 다시 펼쳐짐 */
+   카테고리 이름 블럭을 길게 누르면 모든 카드가 이름 블럭만 남게 접히고(항목은 머리말과 함께 올라가며 카드 아래 끝에 가려짐),
+   손을 떼지 않은 채 위아래로 끌어 순서를 바꿈. 놓으면 다시 펼쳐짐. 카드 정보는 맨 위 고정 */
 var BGR=null,flipAdd=false;
-const scY=n=>{let y=0;for(;n&&n!==SC;n=n.offsetParent)y+=n.offsetTop;return y};   /* 스크롤 영역 기준 레이아웃 위치(변형 무시) */
+const scY=n=>IN.offsetTop+LS.offsetTop+n.offsetTop;   /* 스크롤 영역 기준 레이아웃 위치(변형 무시, rowTop과 같은 기준) */
+const unitsOf=()=>[...LS.querySelectorAll('.gh:not(.out)')].map(h=>({id:h.dataset.g,h,f:LS.querySelector(`.gf[data-g="${h.dataset.g}"]:not(.out)`)}));
 LS.addEventListener('touchstart',e=>{
   if(!BUD||BGR||D||e.touches.length!==1)return;
-  const n=e.target.closest('.ghn');if(!n)return;const gh=n.closest('.gh');if(!gh)return;
+  const n=e.target.closest('.ghn');if(!n)return;const gh=n.closest('.gh');if(!gh||gh.dataset.g==='cards')return;
   const t=e.touches[0],st={x:t.clientX,y:t.clientY};
   const off=()=>{document.removeEventListener('touchmove',mv);document.removeEventListener('touchend',up);document.removeEventListener('touchcancel',up)};
   const mv=ev=>{const u=ev.touches[0];if(BGR){if(ev.cancelable)ev.preventDefault();BGR.y=u.clientY;return}
@@ -1853,44 +1826,79 @@ LS.addEventListener('touchstart',e=>{
   st.tm=setTimeout(()=>grStart(gh,st.y),450);
   document.addEventListener('touchmove',mv,{passive:false});document.addEventListener('touchend',up);document.addEventListener('touchcancel',up);
 },{passive:true});
+/* 접히거나 펼쳐지는 동안 항목 줄: 매 프레임 자기 머리말을 그대로 따라가고(붙잡은 카테고리는 손가락도 따라감),
+   카드 아래 끝(합계 칸 아래)보다 내려간 부분은 잘라 둠 → 카드 밖으로 줄이 비치거나 모서리가 깨져 보이지 않음 */
+function grRows(units,old,entering){
+  const items=[];
+  units.forEach(u=>{if(!u.f)return;const o=old.get(u.id);if(!o)return;
+    const rows=entering?o.rows:[...LS.querySelectorAll(`.row[data-g="${u.id}"]:not(.out)`)];
+    rows.forEach(r=>{r.getAnimations().forEach(a=>a.cancel());r._ft=0;r.style.transition='none';
+      items.push({r,u,rel:entering?(o.rt.get(r)??0):(r.offsetTop-u.h.offsetTop),hh:r.offsetHeight})})});
+  if(!items.length)return;
+  const t0=performance.now(),step=()=>{
+    const hs=new Map(units.map(u=>[u,u.f?[u.h.getBoundingClientRect().top,u.f.getBoundingClientRect().bottom]:null]));
+    const tops=items.map(it=>it.r.getBoundingClientRect().top-it.r._ft);
+    items.forEach((it,i)=>{const g=hs.get(it.u);if(!g)return;const want=g[0]+it.rel,t=want-tops[i];it.r._ft=t;
+      it.r.style.transform=`translate3d(0,${t}px,0)`;it.r.style.clipPath=`inset(-30px -30px ${Math.max(-30,want+it.hh-g[1])}px -30px)`});
+    if(performance.now()-t0<DUR+30){if(entering&&BGR&&!BGR.ending)BGR.tick=step;else requestAnimationFrame(step)}   /* 접힐 때는 손가락을 따라가는 머리말과 같은 프레임에서 맞춤 */
+    else if(entering&&BGR)BGR.tick=null;
+    else if(!entering)items.forEach(it=>{it.r.style.transform='';it.r.style.clipPath='';it.r._ft=0;requestAnimationFrame(()=>it.r.style.transition='')});
+  };
+  step();
+}
+/* 붙잡은 카테고리의 아래 끝: 머리말 기준으로 올라오게(손가락 이동은 따로 더해짐) */
+function grHeldF(units,old,held){const u=units.find(x=>x.h===held),o=u&&old.get(u.id);if(!(u&&u.f&&o))return;
+  const dh=o.h-u.h.offsetTop,dfb=o.fb-(u.f.offsetTop+u.f.offsetHeight);
+  flipAnims.filter(a=>a.effect&&a.effect.target===u.f).forEach(a=>a.cancel());
+  flipAnims.push(u.f.animate([{transform:`translate3d(0,${dfb-dh}px,0)`},{transform:'translate3d(0,0,0)'}],{duration:DUR,easing:EZ,composite:'add'}))}
+const unitOld=units=>new Map(units.filter(u=>u.f).map(u=>{const rows=[...LS.querySelectorAll(`.row[data-g="${u.id}"]:not(.out)`)];return[u.id,{h:u.h.offsetTop,fb:u.f.offsetTop+u.f.offsetHeight,rows,rt:new Map(rows.map(r=>[r,r.offsetTop-u.h.offsetTop]))}]}));
 function grStart(gh,y){
   if(edRow)closeEditor(true);closeOpen();hidePop();hideDp();
   const ae=document.activeElement;if(ae&&ae.blur)ae.blur();
-  const r0=gh.getBoundingClientRect().top;
+  const r0=gh.getBoundingClientRect().top,html=document.documentElement;
   BGR={gh,y,off:y-r0};noClick=Date.now();
   if(navigator.vibrate)navigator.vibrate(8);
   SC.style.overflowY='hidden';
-  gh.classList.add('grh');
-  flipAdd=true;
-  flipRun(()=>{document.documentElement.classList.add('bgr');renderList();return Math.max(0,SC.getBoundingClientRect().top+scY(gh)-r0)});
+  const old=unitOld(unitsOf()),st0=SC.scrollTop;
+  html.classList.add('bgx');flipAdd=true;
+  flipRun(()=>{renderList();html.classList.add('bgr');return Math.max(0,SC.getBoundingClientRect().top+scY(gh)-r0)});
   flipAdd=false;
-  /* 붙잡은 머리말은 손가락을 따라감(다른 머리말은 접히며 제자리로) */
-  flipAnims.filter(a=>a.effect&&a.effect.target===gh).forEach(a=>a.cancel());
-  const hs=[...LS.querySelectorAll('.gh')];
-  BGR.hs=hs;BGR.from=hs.indexOf(gh);BGR.to=BGR.from;BGR.tops=hs.map(scY);BGR.step=hs.length>1?(BGR.tops[1]-BGR.tops[0]):gh.offsetHeight+12;
-  hs.forEach(n=>{if(n!==gh)n.style.transition='transform .38s '+EZ});
+  const us=unitsOf();grHeldF(us,old,gh);grRows(us,old,true);
+  const me=us.find(u=>u.h===gh);BGR.us=us;BGR.me=me;
+  gh.classList.add('grh');me.f.classList.add('grh');
+  /* 붙잡은 카테고리는 손가락을 따라감(다른 카테고리는 접히며 제자리로) */
+  flipAnims.filter(a=>a.effect&&a.effect.target===gh).forEach(a=>a.cancel());   /* 아래 끝 조각은 접히는 움직임을 그대로 두고 손가락 이동을 더함 */
+  BGR.from=us.indexOf(me);BGR.to=BGR.from;BGR.tops=us.map(u=>scY(u.h));BGR.min=us[0]&&us[0].id==='cards'?1:0;
+  BGR.step=us.length>1?(BGR.tops[1]-BGR.tops[0]):gh.offsetHeight+16;
+  us.forEach(u=>{if(u!==me)[u.h,u.f].forEach(n=>n.style.transition='transform .38s '+EZ)});
   const loop=()=>{if(!BGR||BGR.ending)return;
     const inT=new DOMMatrix(getComputedStyle(IN).transform).m42,lay=SC.getBoundingClientRect().top+BGR.tops[BGR.from]-SC.scrollTop;
-    const ty=BGR.y-BGR.off-lay-inT;gh.style.transform=`translate3d(0,${ty}px,0) scale(1.02)`;
-    const c=BGR.tops[BGR.from]+ty+gh.offsetHeight/2,to=BGR.tops.filter((t,i)=>i!==BGR.from&&c>t+gh.offsetHeight/2).length;
-    /* 한 칸씩 자리를 비켜 줌 */
-    if(to!==BGR.to){BGR.to=to;hs.forEach((n,i)=>{if(n===gh)return;const s=(BGR.from<i&&i<=to)?-BGR.step:(to<=i&&i<BGR.from)?BGR.step:0;n.style.transform=s?`translate3d(0,${s}px,0)`:''})}
+    const ty=BGR.y-BGR.off-lay-inT,tf=`translate3d(0,${ty}px,0)`;gh.style.transform=tf;me.f.style.transform=tf;
+    const c=BGR.tops[BGR.from]+ty+gh.offsetHeight/2;
+    const to=Math.max(BGR.min,BGR.tops.filter((t,i)=>i!==BGR.from&&c>t+gh.offsetHeight/2).length);
+    if(BGR.tick)BGR.tick();
+    if(to!==BGR.to){BGR.to=to;us.forEach((u,i)=>{if(u===me)return;const s=(BGR.from<i&&i<=to)?-BGR.step:(to<=i&&i<BGR.from)?BGR.step:0;const t=s?`translate3d(0,${s}px,0)`:'';u.h.style.transform=t;u.f.style.transform=t})}
     BGR.raf=requestAnimationFrame(loop)};
   BGR.raf=requestAnimationFrame(loop);
 }
 function grEnd(){
   const b=BGR;if(!b||b.ending)return;b.ending=1;cancelAnimationFrame(b.raf);
-  const {gh,hs,from,to,tops}=b,dy=tops[to]-tops[from];
-  gh.style.transition='transform .34s '+EZ;gh.style.transform=`translate3d(0,${dy}px,0)`;
+  const {gh,me,us,from,to,tops}=b,dy=tops[to]-tops[from],html=document.documentElement;
+  [gh,me.f].forEach(n=>{n.style.transition='transform .34s '+EZ;n.style.transform=`translate3d(0,${dy}px,0)`});
   setTimeout(()=>{
-    hs.forEach(n=>{n.style.transition='none';n.style.transform=''});gh.classList.remove('grh');
-    if(to!==from){const ord=hs.map(n=>n.dataset.g);ord.splice(to,0,ord.splice(from,1)[0]);
-      const by=new Map(bk().g.map(g=>[g.id,g]));bk().g=ord.map(id=>by.get(id)).filter(Boolean).concat(bk().g.filter(g=>!ord.includes(g.id)));
-      const arr=hs.slice();arr.splice(to,0,arr.splice(from,1)[0]);const ref=hs[hs.length-1].nextSibling;arr.forEach(n=>LS.insertBefore(n,ref));
-      budSave()}
-    const r1=gh.getBoundingClientRect().top;
-    flipRun(()=>{document.documentElement.classList.remove('bgr');BGR=null;renderList();return Math.max(0,SC.getBoundingClientRect().top+scY(gh)-r1)});
-    requestAnimationFrame(()=>hs.forEach(n=>n.style.transition=''));
+    us.forEach(u=>[u.h,u.f].forEach(n=>{n.style.transition='none';n.style.transform=''}));gh.classList.remove('grh');me.f.classList.remove('grh');
+    if(to!==from){
+      const arr=us.slice();arr.splice(to,0,arr.splice(from,1)[0]);
+      const ord=arr.map(u=>u.id).filter(id=>id!=='cards'),by=new Map(bk().g.map(g=>[g.id,g]));
+      bk().g=ord.map(id=>by.get(id)).filter(Boolean).concat(bk().g.filter(g=>!ord.includes(g.id)));
+      const ref=us[us.length-1].f.nextSibling;arr.forEach(u=>{LS.insertBefore(u.h,ref);LS.insertBefore(u.f,ref)});
+      budSave();
+    }
+    const r1=gh.getBoundingClientRect().top,old=unitOld(unitsOf());
+    flipRun(()=>{html.classList.remove('bgr');BGR=null;renderList();return Math.max(0,SC.getBoundingClientRect().top+scY(gh)-r1)});
+    grRows(unitsOf(),old,false);
+    requestAnimationFrame(()=>us.forEach(u=>[u.h,u.f].forEach(n=>n.style.transition='')));
+    setTimeout(()=>html.classList.remove('bgx'),DUR+40);
     SC.style.overflowY='';noClick=Date.now();
   },350);
 }
