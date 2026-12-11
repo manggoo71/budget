@@ -221,8 +221,7 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .dpi.on{color:var(--ac);font-weight:800}
 .dph .dpm{font-size:15px;font-weight:800;color:var(--tx);padding:5px 10px;--r:10px;border-radius:var(--r);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .45s var(--eb),opacity .3s}
 .dph .dpm:active{transform:scale(.9);opacity:.6;transition:transform .15s cubic-bezier(.25,.65,.35,1),opacity .15s}   /* 연월 글자: 누르면 아래 휠만 월 목록으로 */
-.dps{transition:opacity .14s}.dps.sw{opacity:0}
-.dpi.no{opacity:.3!important;color:var(--mu)}   /* 시트 이동: 이미 있는 달 */
+.dpsn{position:absolute;left:0;top:0;right:0}
 /* 상단 보기 전환 */
 .seg{position:relative;margin-left:auto;display:flex;height:36px;padding:3px;--r:12px;border-radius:var(--r);background:var(--rail)}
 .seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);--r:9px;border-radius:var(--r);background:var(--cd);box-shadow:0 1px 4px var(--sh);transition:transform .45s var(--eb)}
@@ -534,7 +533,7 @@ function localStore(){
     setCats:async c=>{D.cats=c;save()},
     putMonth:async(ym,p)=>{D.months[ym]={...(D.months[ym]||{s:{}}),...p};D.entries[ym]=D.entries[ym]||{};save()},
     delMonth:async ym=>{delete D.months[ym];delete D.entries[ym];save()},
-    moveMonth:async(f,to,fix)=>{D.months[to]=D.months[f];const E={};Object.values(D.entries[f]||{}).forEach(e=>{E[e.id]=fix({...e})});D.entries[to]=E;delete D.months[f];delete D.entries[f];save()},
+    moveMonth:async(f,to,fix)=>{const F0=D.months[f]||{s:{}};D.months[to]=D.months[to]?{...D.months[to],s:{...(D.months[to].s||{}),...(F0.s||{})}}:F0;const E=D.entries[to]||{};Object.values(D.entries[f]||{}).forEach(e=>{E[e.id]=fix({...e})});D.entries[to]=E;delete D.months[f];delete D.entries[f];save()},
     addEntry:async(ym,e)=>{(D.entries[ym]=D.entries[ym]||{})[e.id]={...e};save()},
     updEntry:async(ym,id,p)=>{Object.assign(D.entries[ym][id],p);save()},
     delEntry:async(ym,id)=>{delete D.entries[ym][id];save()},
@@ -581,8 +580,8 @@ async function cloudStore(){
     putMonth:(ym,p)=>setDoc(mref(ym),p,{merge:true}).catch(err),
     delMonth:async ym=>{const s=await getDocs(ecol(ym));const b=writeBatch(db);s.docs.forEach(d=>b.delete(d.ref));b.delete(mref(ym));return b.commit().catch(err)},
     /* 새 달에 먼저 쓰고 마지막에 예전 달을 지움(500개 단위로 나눠 저장, 예전 시트 문서는 맨 끝에) */
-    moveMonth:async(f,to,fix)=>{const [m,s]=await Promise.all([F.getDoc(mref(f)),getDocs(ecol(f))]);
-      const ops=[b=>b.set(mref(to),m.exists()?m.data():{b:0,s:{}})];
+    moveMonth:async(f,to,fix,has)=>{const [m,s]=await Promise.all([F.getDoc(mref(f)),getDocs(ecol(f))]);
+      const md=m.exists()?m.data():{b:0,s:{}},ops=[b=>has?b.set(mref(to),{s:md.s||{}},{merge:true}):b.set(mref(to),md)];   /* 이미 있는 달이면 예산은 그대로, 정산 기록만 합침 */
       s.docs.forEach(d=>ops.push(b=>b.set(eref(to,d.id),(({id,...r})=>r)(fix({id:d.id,...d.data()})))));
       s.docs.forEach(d=>ops.push(b=>b.delete(d.ref)));ops.push(b=>b.delete(mref(f)));
       for(let i=0;i<ops.length;i+=450){const b=writeBatch(db);ops.slice(i,i+450).forEach(o=>o(b));b.commit().catch(err)}},
@@ -923,6 +922,17 @@ function bindEditor(row,d,isNew){
     const v={c:st.c,n:fn.value.trim(),a:numVal(fa.value),m:isMe()?st.m:!!d.m,d:st.d};
     localStorage.setItem('gb-lc',st.c);
     if(document.activeElement)document.activeElement.blur();
+    const ym=(v.d||'').slice(0,7);
+    if(/^\d{4}-\d{2}$/.test(ym)&&ym!==cur){   /* 날짜의 달이 지금 시트와 다르면 그 달 시트로(없으면 만들어서) 옮김 */
+      const src=months.find(x=>x.id===cur),dst=months.find(x=>x.id===ym),e2={...(isNew?{id:uid(),st:null,by:me.email||''}:d),...v,o:Date.now()};
+      const rec=e2.st&&src&&src.s&&src.s[e2.st];
+      if(!dst)S.putMonth(ym,{b:src?src.b:DEF_BUDGET,s:rec?{[e2.st]:rec}:{}});else if(rec&&!(dst.s||{})[e2.st])S.putMonth(ym,{s:{...(dst.s||{}),[e2.st]:rec}});
+      S.addEntry(ym,e2);
+      if(isNew)closeEditor();
+      else{closeEditor(false,false,()=>{entries=entries.filter(x=>x.id!==d.id);renderList();renderSum()});S.delEntry(cur,d.id)}
+      toast(`${Number(ym.slice(5))}월 시트로 옮겼어요`);
+      return;
+    }
     if(isNew){
       const ne={id:uid(),...v,o:Date.now(),st:null,by:me.email||''};
       closeEditor(false,false,()=>{noExp.add(ne.id);entries=[...entries,ne].sort((a,b)=>a.o-b.o);renderList();renderSum()});
@@ -1527,28 +1537,35 @@ function placeDp(btn,narrow){
   p.style.left=Math.max(mg,Math.min(innerWidth-mg-pw,lx))+'px';p.style.top=top+'px';p.style.transformOrigin=`50% ${top>r.top?0:100}%`;
   dpOpen=true;shieldOn();requestAnimationFrame(()=>p.classList.add('on'));
 }
-/* 가계부 날짜: 기본은 일 휠. 위 연월 글자를 누르면 휠만 월 목록으로 바뀌고, 월을 누르면(또는 글자를 다시 누르면) 그 달의 일 휠로 */
+/* 가계부 날짜: 기본은 일 휠. 위 연월 글자를 누르면 휠만 월 목록으로(다시 누르면 일 휠로).
+   휠 전환은 새 휠을 겹쳐 올리고 옛 휠은 흐려지며 사라지는 크로스페이드(빈 화면 없이) */
 function dayWheel(btn,dstr,onPick){
   const p=$('#dp');let [y,m,d]=dstr.split('-').map(Number),mode='d';
   p.innerHTML=`<div class="dpbg"><div class="dph"><span class="dpm" role="button">${T(ymLab(y,m))}</span></div><div class="dpw"><div class="dpb"></div><div class="dps"></div></div></div>`;
-  const sc=p.querySelector('.dps'),hb=p.querySelector('.dpm'),ML=monList(y);
+  let sc=p.querySelector('.dps');const hb=p.querySelector('.dpm'),ML=monList(y);
   const emit=()=>onPick(y+'-'+pad(m)+'-'+pad(d));
-  const setM=(yy,mm)=>{y=yy;m=mm;d=Math.min(d,new Date(y,m,0).getDate());hb.innerHTML=T(ymLab(y,m));emit()};
   const days=()=>Array.from({length:new Date(y,m,0).getDate()},(_,i)=>(i+1)+'일');
-  const W=wheelCol(sc,days(),d-1,n=>{if(mode==='d'){d=n+1;emit()}else setM(...ML[n])},n=>{if(mode!=='m')return false;setM(...ML[n]);swap('d');return true});
-  let st=0;
-  const swap=to=>{sc.classList.add('sw');clearTimeout(st);st=setTimeout(()=>{mode=to;W.fill(to==='d'?days():ML.map(x=>ymLab(...x)),to==='d'?d-1:Math.max(0,ML.findIndex(x=>x[0]===y&&x[1]===m)));sc.classList.remove('sw')},140)};
-  hb.onclick=()=>swap(mode==='d'?'m':'d');
+  const onSet=n=>{if(mode==='d')d=n+1;else{[y,m]=ML[n];d=Math.min(d,new Date(y,m,0).getDate());hb.innerHTML=T(ymLab(y,m))}emit()};
+  wheelCol(sc,days(),d-1,onSet);
+  hb.onclick=()=>{
+    mode=mode==='d'?'m':'d';
+    const old=sc;old.onscroll=old.onclick=null;old.style.pointerEvents='none';
+    sc=old.cloneNode(false);sc.classList.add('dpsn');old.after(sc);
+    if(mode==='d')wheelCol(sc,days(),d-1,onSet);else wheelCol(sc,ML.map(x=>ymLab(...x)),Math.max(0,ML.findIndex(x=>x[0]===y&&x[1]===m)),onSet);
+    const up=mode==='m'?1:-1;
+    old.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateY(${-10*up}px) scale(.97)`}],{duration:200,easing:'cubic-bezier(.3,0,.8,.4)',fill:'forwards'}).onfinish=()=>old.remove();
+    sc.animate([{opacity:0,transform:`translateY(${12*up}px) scale(.97)`},{opacity:1,transform:'none'}],{duration:340,delay:40,easing:EZ,fill:'backwards'});
+  };
   placeDp(btn);
 }
-/* 시트 이동: 월만 고르는 휠. 이미 있는 달은 흐리게(고를 수 없음), 달을 누르면 그 달로 옮김 */
-function monthWheel(btn,ym,taken,onPick){
+/* 시트 이동: 월만 고르는 휠. 달을 누르면 그 달로 맞춰지고, 맞춰진 달을 한 번 더 누르면 그 달로 옮김(없으면 새로 만들고, 있으면 그 시트에 합침) */
+function monthWheel(btn,ym,onPick){
   const p=$('#dp'),[y,m]=ym.split('-').map(Number),ML=monList(y);
   p.innerHTML=`<div class="dpbg"><div class="dph">${T('이동할 달')}</div><div class="dpw"><div class="dpb"></div><div class="dps"></div></div></div>`;
-  const sc=p.querySelector('.dps');
-  const W=wheelCol(sc,ML.map(x=>ymLab(...x)),Math.max(0,ML.findIndex(x=>x[0]===y&&x[1]===m)),()=>{},n=>{const k=ML[n][0]+'-'+pad(ML[n][1]);
-    if(k===ym){hideDp();return true}if(taken.has(k)){toast('이미 있는 달이에요');return true}hideDp();onPick(k);return true});
-  W.items.forEach((it,i)=>{const k=ML[i][0]+'-'+pad(ML[i][1]);if(k!==ym&&taken.has(k))it.classList.add('no')});
+  const sc=p.querySelector('.dps');let W;
+  W=wheelCol(sc,ML.map(x=>ymLab(...x)),Math.max(0,ML.findIndex(x=>x[0]===y&&x[1]===m)),()=>{},n=>{
+    if(n!==Math.round(sc.scrollTop/IH)){sc.scrollTo({top:n*IH,behavior:'smooth'});return true}
+    const k=ML[n][0]+'-'+pad(ML[n][1]);hideDp();if(k!==ym)onPick(k);return true});
   placeDp(btn,true);
 }
 function hideDp(){if(!dpOpen)return;dpOpen=false;$('#dp').classList.remove('on');shieldOff()}
@@ -1587,15 +1604,14 @@ async function monthMenu(ym){
   const v=await sheet(`<h3>${ym.slice(0,4)}년 ${Number(ym.slice(5))}월 시트를 변경할까요?</h3><div class="db"><button data-v="mv">${T('이동')}</button><button class="dgs" data-v="del">${T('삭제')}</button></div><div class="db db2"><button data-x>${T('취소')}</button></div>`,
     (sh,end)=>{sh.querySelector('[data-x]').onclick=()=>end(null);sh.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>end(b.dataset.v))});
   if(v==='del')delMonth(ym);
-  else if(v==='mv')setTimeout(()=>monthWheel($('#mcur'),ym,new Set(months.map(x=>x.id)),to=>moveMonth(ym,to)),120);
+  else if(v==='mv')setTimeout(()=>monthWheel($('#mcur'),ym,to=>moveMonth(ym,to)),120);
 }
 /* 시트를 다른 달로 옮김: 이 시트 달로 적힌 내역 날짜는 새 달의 같은 날(없으면 말일)로, 다른 달 날짜는 그대로 */
 let moveTo=null;
 function moveMonth(from,to){
-  if(months.find(x=>x.id===to))return;
-  const L=+lastDay(to).slice(8,10);
-  moveTo=to;S.moveMonth(from,to,e=>{if(e.d&&e.d.slice(0,7)===from)e.d=to+'-'+pad(Math.min(+e.d.slice(8,10),L));return e});
-  toast(`${Number(to.slice(5))}월 시트로 옮겼어요`);
+  const L=+lastDay(to).slice(8,10),has=!!months.find(x=>x.id===to);
+  moveTo=to;S.moveMonth(from,to,e=>{if(e.d&&e.d.slice(0,7)===from)e.d=to+'-'+pad(Math.min(+e.d.slice(8,10),L));return e},has);
+  toast(has?`${Number(to.slice(5))}월 시트로 합쳤어요`:`${Number(to.slice(5))}월 시트로 옮겼어요`);
 }
 async function delMonth(ym){
   if(months.length<=1){toast('마지막 시트는 삭제할 수 없어요');return}
