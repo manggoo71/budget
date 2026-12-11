@@ -49,7 +49,8 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 #mt button:disabled{opacity:.35}
 #mt button:disabled:active{transform:none}
 #mt .nv{color:var(--ac)}
-#mcur{font-size:17px;font-weight:800}
+#mcur{font-size:17px;font-weight:800;position:relative;overflow:hidden}
+#mcur .mlg{position:absolute;left:0;right:0;top:50%;translate:0 -50%;text-align:center;pointer-events:none}
 #mcur span{transition:opacity .18s}
 
 /* 목록 */
@@ -538,6 +539,8 @@ function localStore(){
     delMonth:async ym=>{delete D.months[ym];delete D.entries[ym];save()},
     moveMonth:async(f,to,fix)=>{const F0=D.months[f]||{s:{}};D.months[to]=D.months[to]?{...D.months[to],s:{...(D.months[to].s||{}),...(F0.s||{})}}:F0;const E=D.entries[to]||{};Object.values(D.entries[f]||{}).forEach(e=>{E[e.id]=fix({...e})});D.entries[to]=E;delete D.months[f];delete D.entries[f];save()},
     addEntry:async(ym,e)=>{(D.entries[ym]=D.entries[ym]||{})[e.id]={...e};save()},
+    /* 여러 달에 걸친 옮기기를 한 번에: put=[[달,시트 전체]] mdel=[달] set=[[달,내역]] del=[[달,id]] */
+    xfer:async o=>{(o.put||[]).forEach(([ym,m])=>{D.months[ym]={...m};D.entries[ym]=D.entries[ym]||{}});(o.set||[]).forEach(([ym,e])=>{(D.entries[ym]=D.entries[ym]||{})[e.id]={...e}});(o.del||[]).forEach(([ym,id])=>{if(D.entries[ym])delete D.entries[ym][id]});(o.mdel||[]).forEach(ym=>{delete D.months[ym];delete D.entries[ym]});save()},
     updEntry:async(ym,id,p)=>{Object.assign(D.entries[ym][id],p);save()},
     delEntry:async(ym,id)=>{delete D.entries[ym][id];save()},
     settle:async(ym,ids,sid,rec)=>{D.months[ym].s={...(D.months[ym].s||{}),[sid]:rec};ids.forEach(i=>D.entries[ym][i].st=sid);save()},
@@ -589,6 +592,9 @@ async function cloudStore(){
       s.docs.forEach(d=>ops.push(b=>b.delete(d.ref)));ops.push(b=>b.delete(mref(f)));
       for(let i=0;i<ops.length;i+=450){const b=writeBatch(db);ops.slice(i,i+450).forEach(o=>o(b));b.commit().catch(err)}},
     addEntry:(ym,e)=>{const {id,...r}=e;return setDoc(eref(ym,id),r).catch(err)},
+    xfer:o=>{const ops=[];(o.put||[]).forEach(([ym,m])=>ops.push(b=>b.set(mref(ym),m)));(o.set||[]).forEach(([ym,e])=>{const {id,...r}=e;ops.push(b=>b.set(eref(ym,id),r))});
+      (o.del||[]).forEach(([ym,id])=>ops.push(b=>b.delete(eref(ym,id))));(o.mdel||[]).forEach(ym=>ops.push(b=>b.delete(mref(ym))));
+      for(let i=0;i<ops.length;i+=450){const b=writeBatch(db);ops.slice(i,i+450).forEach(f=>f(b));b.commit().catch(err)}},
     updEntry:(ym,id,p)=>updateDoc(eref(ym,id),p).catch(err),
     delEntry:(ym,id)=>deleteDoc(eref(ym,id)).catch(err),
     settle:(ym,ids,sid,rec)=>{const b=writeBatch(db);b.set(mref(ym),{s:{[sid]:rec}},{merge:true});ids.forEach(i=>b.update(eref(ym,i),{st:sid}));return b.commit().catch(err)},
@@ -668,7 +674,25 @@ function doPick(ym){
   const pre=!keep&&MC.get(ym);
   if(!keep){LS.innerHTML='';$('#cv').innerHTML='';$('#cnt').textContent=''}   /* 카테고리 보기도 비워 둠(이전 달 카드가 새 달로 같이 밀려 들어오지 않게) */   /* 이전 달의 'n건'이 새 달 화면에 남지 않게(새 내역이 오면 다시 채움) */
   clearTimeout(pendT);
-  const apply=es=>{clearTimeout(pendT);entries=es;loaded=true;document.documentElement.classList.remove('sk');renderList();renderSum();first=false;snapSave()};
+  const apply0=es=>{clearTimeout(pendT);entries=es;loaded=true;document.documentElement.classList.remove('sk');renderList();renderSum();first=false;snapSave()};
+  let latest=null;
+  /* 옮겨 온 내역은 처음엔 빼고 그린 뒤 다음 프레임에 넣어서, 목록이 늘어나며 펼쳐지듯 등장 */
+  const apply=es=>{latest=es;const h=holdIds;
+    if(h&&first){holdIds=null;const pre=es.filter(e=>!h.has(e.id));apply0(pre);
+      if(pre.length!==es.length)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(cur!==ym)return;
+        /* 목록 카드가 아래로 늘어나며 펼쳐지듯: 카드 아래 끝(둥근 모서리)을 예전 높이에서 새 높이까지 내리며 드러냄 */
+        /* 목록은 한 번에 그려 높이를 정하고(애니메이션 없는 그리기), 움직임은 직접: 기존 줄은 제자리에서 새 자리로 미끄러지고,
+           옮겨 온 줄은 서서히 나타나며, 카드 아래 끝(둥근 모서리)이 예전 높이에서 새 높이까지 내려가며 펼쳐짐 */
+        const IN=$('#in'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches,y0=LS.offsetTop+LS.offsetHeight,bf=new Map([...LS.children].map(n=>[n,n.offsetTop]));
+        first=true;apply0(latest);
+        if(rm)return;
+        const y1=LS.offsetTop+LS.offsetHeight,yv=Math.min(y1,SC.scrollTop+SC.clientHeight-IN.offsetTop);   /* 화면에 보이는 만큼만 펼침 */
+        [...LS.children].forEach(n=>{const b=bf.get(n);if(b==null)n.animate([{opacity:0},{opacity:1}],{duration:340,delay:60,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'});
+          else if(Math.abs(b-n.offsetTop)>.5)n.animate([{transform:`translateY(${b-n.offsetTop}px)`},{transform:'none'}],{duration:DUR,easing:EZ})});
+        if(yv>y0+1){const c=y=>`inset(-40px -40px calc(100% - ${y}px) -40px round 0 0 24px 24px)`;
+          IN.animate([{clipPath:c(y0)},{clipPath:c(yv)}],{duration:Math.round(Math.min(680,360+Math.sqrt(yv-y0)*10)),easing:'cubic-bezier(.4,.08,.2,1)'})}
+      }));return}
+    apply0(es)};
   /* 기기 캐시로는 비어 있는 달이면 '빈 목록'을 바로 그리지 않고 서버 확인을 기다림(보통 곧 옴. 오프라인이면 1.5초 뒤 빈 달로 표시) */
   unE=S.watchEntries(ym,(es,fc)=>{if(fc&&!es.length){if(entries.length||!loaded){clearTimeout(pendT);pendT=setTimeout(()=>apply(es),1500)}return}MC.set(ym,es);apply(es)});
   if(pre&&!loaded)apply(pre);   /* 미리 받아 둔 옆 달이면 바로 그림 */
@@ -686,7 +710,18 @@ function warmAround(){
 
 /* ───────── 그리기 ───────── */
 function renderTabs(){
-  $('#mlb').textContent=cur?cur.slice(0,4)+'. '+Number(cur.slice(5))+'월':'';
+  const lb=$('#mlb'),tx=cur?cur.slice(0,4)+'. '+Number(cur.slice(5))+'월':'';
+  /* 달이 바뀌면 달 글자가 캐러셀처럼 옆으로 넘어감(다음 달=왼쪽으로, 이전 달=오른쪽으로) */
+  if(lb.textContent!==tx){
+    if(lb._ym&&cur&&lb._ym!==cur&&!document.documentElement.classList.contains('sk')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const dir=cur>lb._ym?1:-1,g=lb.cloneNode(true);g.removeAttribute('id');g.className='t mlg';lb.after(g);
+      const w0=lb.offsetWidth;lb.textContent=tx;const D=Math.round((w0+lb.offsetWidth)/2+28),o={duration:460,easing:EZ};   /* 두 글자가 겹치지 않고 나란히 붙어 넘어가게 */
+      for(const a of lb.getAnimations())a.cancel();$('#mcur').querySelectorAll('.mlg').forEach(x=>{if(x!==g)x.remove()});
+      g.animate([{transform:'none',opacity:1},{transform:`translateX(${-dir*D}px)`,opacity:.2}],{...o,fill:'forwards'}).onfinish=()=>g.remove();
+      lb.animate([{transform:`translateX(${dir*D}px)`,opacity:.2},{transform:'none',opacity:1}],o);
+    }else lb.textContent=tx;
+  }
+  lb._ym=cur;
   $('#mprev').disabled=false;const nx=$('#mnext');if(!nx._s){nx._s=1;nx.innerHTML=ICO.next}
 }
 function calc(){
@@ -926,13 +961,13 @@ function bindEditor(row,d,isNew){
     if(document.activeElement)document.activeElement.blur();
     const ym=(v.d||'').slice(0,7);
     if(/^\d{4}-\d{2}$/.test(ym)&&ym!==cur){   /* 날짜의 달이 지금 시트와 다르면 그 달 시트로(없으면 만들어서) 옮김 */
-      const src=months.find(x=>x.id===cur),dst=months.find(x=>x.id===ym),e2={...(isNew?{id:uid(),st:null,by:me.email||''}:d),...v,o:Date.now()};
+      const from=cur,src=monDoc(from),dst=monDoc(ym),e2={...(isNew?{id:uid(),st:null,by:me.email||''}:d),...v,o:Date.now()},orig=isNew?null:{...d};
       const rec=e2.st&&src&&src.s&&src.s[e2.st];
-      if(!dst)S.putMonth(ym,{b:inhB(ym),s:rec?{[e2.st]:rec}:{}});else if(rec&&!(dst.s||{})[e2.st])S.putMonth(ym,{s:{...(dst.s||{}),[e2.st]:rec}});
-      S.addEntry(ym,e2);
+      const dNew={b:dst?dst.b:inhB(ym),s:{...((dst&&dst.s)||{}),...(rec?{[e2.st]:rec}:{})}};
+      S.xfer({put:[[ym,dNew]],set:[[ym,e2]],del:isNew?[]:[[from,d.id]]});
       if(isNew)closeEditor();
-      else{closeEditor(false,false,()=>{entries=entries.filter(x=>x.id!==d.id);renderList();renderSum()});S.delEntry(cur,d.id)}
-      udNote(`${Number(ym.slice(5))}월로 옮겼어요`);
+      else closeEditor(false,false,()=>{entries=entries.filter(x=>x.id!==d.id);renderList();renderSum()});
+      udShow(`${Number(ym.slice(5))}월로 옮겼어요`,()=>S.xfer({put:dst?[[ym,dst]]:[],mdel:dst?[]:[ym],set:orig?[[from,orig]]:[],del:[[ym,e2.id]]}));
       return;
     }
     if(isNew){
@@ -1602,13 +1637,25 @@ async function monthMenu(ym){
   if(v==='del')clearMonth(ym);
   else if(v==='mv')setTimeout(()=>monthWheel($('#mcur'),ym,to=>moveMonth(ym,to)),120);
 }
-/* 이 달 내역을 다른 달로: 그 달이 없으면 만들고, 있으면 합침. 이 달로 적힌 내역 날짜는 새 달의 같은 날(없으면 말일)로 */
+/* 이 달 내역을 다른 달로: 그 달이 없으면 만들고, 있으면 합침. 이 달로 적힌 내역 날짜는 새 달의 같은 날(없으면 말일)로.
+   화면: 지금 목록이 위로 접혀 사라지고 → 달 글자가 옆으로 넘어가며 그 달로 → 기존 목록 사이로 옮긴 내역이 펼쳐지며 등장(한 건 옮길 때와 같은 결) */
+const monDoc=ym=>{const m=months.find(x=>x.id===ym);if(!m)return null;const {id,v,...r}=m;return r};
+let holdIds=null;
+function hopTo(to,ids){
+  entries=entries.filter(e=>!ids.has(e.id));renderList();renderSum();
+  holdIds=ids;setTimeout(()=>{stick=false;pick(to,true);ownScrollAt=performance.now();SC.scrollTop=0},Math.round(DUR*.85));
+}
 function moveMonth(from,to){
-  const L=+lastDay(to).slice(8,10),has=!!months.find(x=>x.id===to),n=entries.length;
-  if(!has)S.putMonth(to,{b:inhB(to),s:{}});
-  S.moveMonth(from,to,e=>{if(e.d&&e.d.slice(0,7)===from)e.d=to+'-'+pad(Math.min(+e.d.slice(8,10),L));return e},true);
-  pick(to);
-  udNote(`${Number(to.slice(5))}월로 ${n}건 옮겼어요`);
+  const L=+lastDay(to).slice(8,10),orig=entries.map(e=>({...e})),ids=new Set(orig.map(e=>e.id)),n=orig.length;
+  const mapped=orig.map(e=>{const x={...e};if(x.d&&x.d.slice(0,7)===from)x.d=to+'-'+pad(Math.min(+x.d.slice(8,10),L));return x});
+  const fD=monDoc(from),tD=monDoc(to);
+  const tNew={b:tD?tD.b:inhB(to),s:{...((tD&&tD.s)||{}),...((fD&&fD.s)||{})}};
+  S.xfer({put:[...(fD?[[from,{...fD,s:{}}]]:[]),[to,tNew]],set:mapped.map(e=>[to,e]),del:orig.map(e=>[from,e.id])});
+  hopTo(to,ids);
+  udShow(`${Number(to.slice(5))}월로 ${n}건 옮겼어요`,()=>{
+    S.xfer({put:[...(fD?[[from,fD]]:[]),...(tD?[[to,tD]]:[])],mdel:tD?[]:[to],set:orig.map(e=>[from,e]),del:mapped.map(e=>[to,e.id])});
+    if(cur===to)hopTo(from,ids);
+  });
 }
 /* 이 달 내역 모두 삭제(예산 금액은 그대로 두고 내역·정산 기록만) */
 async function clearMonth(ym){
@@ -1641,7 +1688,9 @@ function removeEntry(id){
   undoData={ym,e};$('#ud').classList.remove('nb');$('#ud>.t').textContent='삭제했어요';$('#ud').classList.add('on');sqobs($('#ud'));
   clearTimeout(undoT);undoT=setTimeout(()=>{$('#ud').classList.remove('on');undoData=null},4000);
 }
-$('#udb').onclick=()=>{if(!undoData)return;if(undoData.bud){budUndo();return}const {ym,e}=undoData;undoData=null;clearTimeout(undoT);$('#ud').classList.remove('on');ensureMonth(ym);S.addEntry(ym,e)};
+$('#udb').onclick=()=>{if(!undoData)return;if(undoData.fn){const f=undoData.fn;undoData=null;clearTimeout(undoT);$('#ud').classList.remove('on');f();return}if(undoData.bud){budUndo();return}const {ym,e}=undoData;undoData=null;clearTimeout(undoT);$('#ud').classList.remove('on');ensureMonth(ym);S.addEntry(ym,e)};
+/* 되돌리기가 있는 안내(옮기기): 삭제 토스트와 같은 자리·같은 모양 */
+function udShow(tx,fn){const u=$('#ud');undoData={fn};u.querySelector(':scope>.t').textContent=tx;u.classList.remove('nb');u.classList.add('on');sqobs(u);clearTimeout(undoT);undoT=setTimeout(()=>{u.classList.remove('on');undoData=null},4500)}
 /* 되돌리기 없는 안내: 삭제 토스트와 같은 자리·같은 모양 */
 function udNote(tx){const u=$('#ud');undoData=null;u.querySelector(':scope>.t').textContent=tx;u.classList.add('nb','on');sqobs(u);clearTimeout(undoT);undoT=setTimeout(()=>u.classList.remove('on'),2400)}
 
