@@ -221,7 +221,7 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .dpi.on{color:var(--ac);font-weight:800}
 .dph .dpm{font-size:15px;font-weight:800;color:var(--tx);padding:5px 10px;--r:10px;border-radius:var(--r);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .45s var(--eb),opacity .3s}
 .dph .dpm:active{transform:scale(.9);opacity:.6;transition:transform .15s cubic-bezier(.25,.65,.35,1),opacity .15s}   /* 연월 글자: 누르면 아래 휠만 월 목록으로 */
-.dpsn{position:absolute;left:0;top:0;right:0}
+.dpsnap{position:absolute;left:0;top:0;right:0;overflow:hidden;pointer-events:none}
 /* 상단 보기 전환 */
 .seg{position:relative;margin-left:auto;display:flex;height:36px;padding:3px;--r:12px;border-radius:var(--r);background:var(--rail)}
 .seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);--r:9px;border-radius:var(--r);background:var(--cd);box-shadow:0 1px 4px var(--sh);transition:transform .45s var(--eb)}
@@ -1538,37 +1538,39 @@ function placeDp(btn,narrow){
   dpOpen=true;shieldOn();requestAnimationFrame(()=>p.classList.add('on'));
 }
 /* 가계부 날짜: 기본은 일 휠. 위 연월 글자를 누르면 휠만 월 목록으로(다시 누르면 일 휠로).
-   휠 전환은 새 휠을 겹쳐 올리고 옛 휠은 흐려지며 사라지는 크로스페이드(빈 화면 없이) */
+   스크롤 휠은 그대로 두고 내용만 바꿈(새로 만든 스크롤 칸은 iOS에서 한동안 손가락으로 안 밀리는 일이 있어서).
+   바뀌기 직전 모습을 사진처럼 겹쳐 두고 흐리게 빼면서 새 목록을 올리는 크로스페이드 */
 function dayWheel(btn,dstr,onPick){
   const p=$('#dp');let [y,m,d]=dstr.split('-').map(Number),mode='d';
   p.innerHTML=`<div class="dpbg"><div class="dph"><span class="dpm" role="button">${T(ymLab(y,m))}</span></div><div class="dpw"><div class="dpb"></div><div class="dps"></div></div></div>`;
-  let sc=p.querySelector('.dps');const hb=p.querySelector('.dpm'),ML=monList(y);
+  const sc=p.querySelector('.dps'),hb=p.querySelector('.dpm'),ML=monList(y);
   const emit=()=>onPick(y+'-'+pad(m)+'-'+pad(d));
   const days=()=>Array.from({length:new Date(y,m,0).getDate()},(_,i)=>(i+1)+'일');
-  const onSet=n=>{if(mode==='d')d=n+1;else{[y,m]=ML[n];d=Math.min(d,new Date(y,m,0).getDate());hb.innerHTML=T(ymLab(y,m))}emit()};
-  wheelCol(sc,days(),d-1,onSet);
+  const W=wheelCol(sc,days(),d-1,n=>{if(mode==='d')d=n+1;else{[y,m]=ML[n];d=Math.min(d,new Date(y,m,0).getDate());hb.innerHTML=T(ymLab(y,m))}emit()});
+  let snapEl=null;
   hb.onclick=()=>{
-    mode=mode==='d'?'m':'d';
-    const old=sc;old.onscroll=old.onclick=null;old.style.pointerEvents='none';
-    sc=old.cloneNode(false);sc.classList.add('dpsn');old.after(sc);
-    if(mode==='d')wheelCol(sc,days(),d-1,onSet);else wheelCol(sc,ML.map(x=>ymLab(...x)),Math.max(0,ML.findIndex(x=>x[0]===y&&x[1]===m)),onSet);
+    clearTimeout(W.tm);mode=mode==='d'?'m':'d';
+    if(snapEl)snapEl.remove();
+    const s=snapEl=document.createElement('div');s.className='dps dpsnap';s.innerHTML=`<div style="transform:translateY(${-sc.scrollTop}px)">${sc.innerHTML}</div>`;sc.after(s);
+    if(mode==='d')W.fill(days(),d-1);else W.fill(ML.map(x=>ymLab(...x)),Math.max(0,ML.findIndex(x=>x[0]===y&&x[1]===m)));
     const up=mode==='m'?1:-1;
-    old.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateY(${-10*up}px) scale(.97)`}],{duration:200,easing:'cubic-bezier(.3,0,.8,.4)',fill:'forwards'}).onfinish=()=>old.remove();
+    s.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateY(${-10*up}px) scale(.97)`}],{duration:200,easing:'cubic-bezier(.3,0,.8,.4)',fill:'forwards'}).onfinish=()=>{s.remove();if(snapEl===s)snapEl=null};
     sc.animate([{opacity:0,transform:`translateY(${12*up}px) scale(.97)`},{opacity:1,transform:'none'}],{duration:340,delay:40,easing:EZ,fill:'backwards'});
   };
   placeDp(btn);
 }
-/* 시트 이동: 월만 고르는 휠. 달을 누르면 그 달로 맞춰지고, 맞춰진 달을 한 번 더 누르면 그 달로 옮김(없으면 새로 만들고, 있으면 그 시트에 합침) */
+/* 시트 이동: 월만 고르는 휠(날짜 휠과 같은 방식). 돌리거나 눌러서 달을 맞추고, 맞춘 달을 다시 누르거나 바깥을 눌러 닫으면 그 달로 옮김
+   (없으면 새로 만들고, 있으면 그 시트에 합침) */
+let dpOnClose=null;
 function monthWheel(btn,ym,onPick){
-  const p=$('#dp'),[y,m]=ym.split('-').map(Number),ML=monList(y);
+  const p=$('#dp'),[y,m]=ym.split('-').map(Number),ML=monList(y),i0=Math.max(0,ML.findIndex(x=>x[0]===y&&x[1]===m));
   p.innerHTML=`<div class="dpbg"><div class="dph">${T('이동할 달')}</div><div class="dpw"><div class="dpb"></div><div class="dps"></div></div></div>`;
-  const sc=p.querySelector('.dps');let W;
-  W=wheelCol(sc,ML.map(x=>ymLab(...x)),Math.max(0,ML.findIndex(x=>x[0]===y&&x[1]===m)),()=>{},n=>{
-    if(n!==Math.round(sc.scrollTop/IH)){sc.scrollTo({top:n*IH,behavior:'smooth'});return true}
-    const k=ML[n][0]+'-'+pad(ML[n][1]);hideDp();if(k!==ym)onPick(k);return true});
+  const sc=p.querySelector('.dps');let sel=i0;
+  const W=wheelCol(sc,ML.map(x=>ymLab(...x)),i0,n=>{sel=n});
+  dpOnClose=()=>{const n=Math.max(0,Math.min(ML.length-1,Math.round(sc.scrollTop/IH)));clearTimeout(W.tm);const k=ML[n][0]+'-'+pad(ML[n][1]);if(k!==ym)onPick(k)};
   placeDp(btn,true);
 }
-function hideDp(){if(!dpOpen)return;dpOpen=false;$('#dp').classList.remove('on');shieldOff()}
+function hideDp(){if(!dpOpen)return;dpOpen=false;$('#dp').classList.remove('on');shieldOff();if(dpOnClose){const f=dpOnClose;dpOnClose=null;f()}}
 /* 드롭다운이 열려 있을 때 바깥을 탭하면 닫기만 하고, 그 탭이 뒤의 버튼·목록에 전달되지 않게 막는 투명 막 */
 const SHD=$('#shd');let shT=0;
 function shieldOn(){clearTimeout(shT);SHD._closing=0;SHD.classList.add('on')}
