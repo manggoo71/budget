@@ -183,6 +183,7 @@ header{flex:none;padding:6px 12px 0;position:relative;z-index:2}
 .db button.ok{background:var(--ac);color:#fff}
 .db button.ok:disabled{background:color-mix(in srgb,var(--ac) 32%,var(--cd));color:color-mix(in srgb,#fff 85%,var(--ac))}
 .db button.dgr{background:var(--dg);color:#fff}
+.db button.dgr:disabled{background:color-mix(in srgb,var(--dg) 30%,var(--cd));color:color-mix(in srgb,#fff 85%,var(--dg))}
 .ef .db button{min-width:0;white-space:nowrap;overflow:hidden}
 .ef .db .ok{transition:flex-grow .42s var(--e),margin-left .42s var(--e),opacity .22s,background-color .2s,color .2s,transform .55s var(--eb)}
 .ef .db.one .ok{flex-grow:0;margin-left:-8px;opacity:0;pointer-events:none;padding:0}
@@ -292,6 +293,7 @@ html.sk #cnt{opacity:0}
 .ib.pr{background:var(--ac);color:#fff}
 #ud{position:absolute;left:50%;bottom:calc(100% + 10px);display:flex;align-items:center;gap:14px;height:46px;padding:0 8px 0 18px;--r:15px;border-radius:var(--r);background:var(--cd);color:var(--tx);filter:drop-shadow(0 6px 18px var(--sh));font-size:15px;font-weight:700;opacity:0;transform:translate(-50%,8px);pointer-events:none;transition:opacity .25s,transform .35s var(--e)}
 #ud.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#ud.nb{padding:0 18px;white-space:nowrap}#ud.nb #udb{display:none}
 #ud button{height:34px;padding:0 12px;--r:10px;border-radius:var(--r);background:var(--ac2);color:var(--ac);display:flex;align-items:center}   /* 토스트: 라이트=흰 카드, 다크=어두운 카드. 되돌리기는 보조 버튼과 같은 옅은 초록 */
 
 /* 팝업(확인창·카테고리 편집 등) */
@@ -496,6 +498,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const ymNow=()=>today().slice(0,7);
 const ymLabel=ym=>ym.slice(2,4)+'.'+ym.slice(5,7);
 const ymNext=ym=>{let [y,m]=ym.split('-').map(Number);m++;if(m>12){m=1;y++}return y+'-'+pad(m)};
+const ymPrev=ym=>{let [y,m]=ym.split('-').map(Number);m--;if(m<1){m=12;y--}return y+'-'+pad(m)};
 /* 카테고리 색 16종: 앱 그린을 맨 앞에, 다른 카드(다홍)·삭제(빨강) 계열은 제외 */
 const PAL=['#17955f','#5f9e2f','#8a8a1e','#c99a06','#e0890b','#9a6b3f','#0f9e9a','#1993c9','#3f6fef','#5a54d6','#8b5cf6','#b04fcf','#d14fa8','#e2689a','#5f7a8a','#7f8682'];
 const OLD_RED='#e5574d';
@@ -602,7 +605,10 @@ let S,cats=DEF_CATS,months=[],cur=localStorage.getItem('gb-cur')||'',entries=[],
    같은 이름의 카테고리가 (새로 만들거나 이름을 바꿔) 다시 생기면 지난 기록도 그 카테고리로 이어서 보여줌 */
 const actCats=()=>cats.filter(k=>!k.off);
 const catOf=id=>{const c=cats.find(k=>k.id===id);if(!c)return {id,n:'미지정',c:'#7a828e'};if(!c.off)return c;return cats.find(k=>!k.off&&k.n===c.n)||c};
-const mon=()=>months.find(m=>m.id===cur);
+/* 달력처럼 아무 달이나 갈 수 있음: 아직 시트가 없는 달은 가장 가까운 지난 달(없으면 다음 달) 예산으로 보여 주고, 첫 내역을 넣을 때 만듦 */
+const inhB=ym=>{const a=months.filter(m=>m.id<ym),b=months.filter(m=>m.id>ym);return (a.length?a[a.length-1].b:b.length?b[0].b:DEF_BUDGET)??DEF_BUDGET};
+const mon=()=>cur&&(months.find(m=>m.id===cur)||{id:cur,b:inhB(cur),s:{},v:1});
+function ensureMonth(ym){if(!months.find(m=>m.id===ym))S.putMonth(ym,{b:inhB(ym),s:{}})}
 const AS_WIFE=/[?&]as=wife/.test(location.search);
 const isMe=()=>CLOUD?(!window.ME_EMAIL||(me.email||'').toLowerCase()===String(window.ME_EMAIL).toLowerCase()):!AS_WIFE;
 const L=()=>isMe()?{mine:'내 카드',due:'입금할 돈',paid:'입금 완료',dv:'입금',ask:'입금 완료로 표시할까요?',ok:'입금 완료'}
@@ -625,8 +631,7 @@ function start(){
     if(!ms.length&&fc)return;
     months=ms;
     if(!ms.length){if(!made){made=true;S.putMonth(ymNow(),{b:DEF_BUDGET,s:{}})}return}
-    let t=cur;if(!ms.find(m=>m.id===t)){const mv=moveTo&&ms.find(m=>m.id===moveTo),n=ms.find(m=>m.id===ymNow());t=mv?moveTo:n?n.id:ms[ms.length-1].id}
-    if(moveTo&&t===moveTo&&!ms.find(m=>m.id===cur))moveTo=null;
+    const t=cur||(ms.find(m=>m.id===ymNow())?ymNow():ms[ms.length-1].id);   /* 처음 열 때: 이번 달 시트가 있으면 이번 달, 없으면 마지막 시트 */
     if(!unE||t!==cur)pick(t,true);
     renderTabs();renderSum();renderList();snapSave();warmAround();
   });
@@ -672,7 +677,7 @@ function doPick(ym){
 /* 옆 달(이전·다음) 내역을 미리 받아 두어 달을 넘기면 바로 그릴 수 있게 */
 const MC=new Map(),WARM=new Map();
 function warmAround(){
-  const i=months.findIndex(m=>m.id===cur),want=new Set([months[i-1],months[i+1]].filter(Boolean).map(m=>m.id));
+  const want=new Set(cur?[ymPrev(cur),ymNext(cur)]:[]);
   WARM.forEach((u,ym)=>{if(!want.has(ym)&&ym!==cur){u();WARM.delete(ym);MC.delete(ym)}});
   if(!S||!S.watchEntries)return;
   want.forEach(ym=>{if(WARM.has(ym))return;WARM.set(ym,S.watchEntries(ym,(es,fc)=>{if(fc&&!es.length&&!MC.has(ym))return;MC.set(ym,es)}))});
@@ -681,11 +686,8 @@ function warmAround(){
 
 /* ───────── 그리기 ───────── */
 function renderTabs(){
-  const i=months.findIndex(m=>m.id===cur);
   $('#mlb').textContent=cur?cur.slice(0,4)+'. '+Number(cur.slice(5))+'월':'';
-  $('#mprev').disabled=i<=0;
-  const last=i===months.length-1,nx=$('#mnext');
-  if(nx._last!==last){nx._last=last;nx.innerHTML=last?ICO.plus:ICO.next;nx.setAttribute('aria-label',last?'새 달 추가':'다음 달')}
+  $('#mprev').disabled=false;const nx=$('#mnext');if(!nx._s){nx._s=1;nx.innerHTML=ICO.next}
 }
 function calc(){
   const m=mon()||{b:0,s:{}};
@@ -926,17 +928,17 @@ function bindEditor(row,d,isNew){
     if(/^\d{4}-\d{2}$/.test(ym)&&ym!==cur){   /* 날짜의 달이 지금 시트와 다르면 그 달 시트로(없으면 만들어서) 옮김 */
       const src=months.find(x=>x.id===cur),dst=months.find(x=>x.id===ym),e2={...(isNew?{id:uid(),st:null,by:me.email||''}:d),...v,o:Date.now()};
       const rec=e2.st&&src&&src.s&&src.s[e2.st];
-      if(!dst)S.putMonth(ym,{b:src?src.b:DEF_BUDGET,s:rec?{[e2.st]:rec}:{}});else if(rec&&!(dst.s||{})[e2.st])S.putMonth(ym,{s:{...(dst.s||{}),[e2.st]:rec}});
+      if(!dst)S.putMonth(ym,{b:inhB(ym),s:rec?{[e2.st]:rec}:{}});else if(rec&&!(dst.s||{})[e2.st])S.putMonth(ym,{s:{...(dst.s||{}),[e2.st]:rec}});
       S.addEntry(ym,e2);
       if(isNew)closeEditor();
       else{closeEditor(false,false,()=>{entries=entries.filter(x=>x.id!==d.id);renderList();renderSum()});S.delEntry(cur,d.id)}
-      toast(`${Number(ym.slice(5))}월 시트로 옮겼어요`);
+      udNote(`${Number(ym.slice(5))}월로 옮겼어요`);
       return;
     }
     if(isNew){
       const ne={id:uid(),...v,o:Date.now(),st:null,by:me.email||''};
       closeEditor(false,false,()=>{noExp.add(ne.id);entries=[...entries,ne].sort((a,b)=>a.o-b.o);renderList();renderSum()});
-      S.addEntry(cur,ne);
+      ensureMonth(cur);S.addEntry(cur,ne);
     }else{
       closeEditor(false,false,()=>{const en=entries.find(x=>x.id===d.id);if(en){Object.assign(en,v);renderList();renderSum()}});
       S.updEntry(cur,d.id,v);
@@ -1592,35 +1594,27 @@ async function editBudget(){
     i.addEventListener('keydown',ev=>{if(ev.key==='Enter')sh.querySelector('[data-o]').click()});
     safeFocus(i,()=>{try{const n=i.value.length;i.setSelectionRange(n,n)}catch(e){}})});
 }
-async function addMonth(){
-  const last=months[months.length-1];
-  let ym=ymNow();
-  if(months.find(m=>m.id===ym))ym=ymNext(last.id);
-  const ok=await confirmBox(`${Number(ym.slice(5))}월 시트를 만들까요?`,`예산은 ${last?won(last.b)+'원 (지난달과 같게)':won(DEF_BUDGET)+'원'}으로 시작해요.`,'만들기');
-  if(!ok)return;
-  await S.putMonth(ym,{b:last?last.b:DEF_BUDGET,s:{}});
-  pick(ym);
-}
-/* 상단 달 버튼: 변경할까요? → 이동 / 삭제 / 취소 */
+/* 상단 달 버튼: 'YYYY년 M월 N건' → 취소 / 이동 / 삭제 (내역이 없으면 이동·삭제는 꺼 둠) */
 async function monthMenu(ym){
-  const v=await sheet(`<h3>${ym.slice(0,4)}년 ${Number(ym.slice(5))}월 시트를 변경할까요?</h3><div class="db"><button data-v="mv">${T('이동')}</button><button class="dgs" data-v="del">${T('삭제')}</button></div><div class="db db2"><button data-x>${T('취소')}</button></div>`,
-    (sh,end)=>{sh.querySelector('[data-x]').onclick=()=>end(null);sh.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>end(b.dataset.v))});
-  if(v==='del')delMonth(ym);
+  const n=ym===cur?entries.length:0,y=ym.slice(0,4),m=Number(ym.slice(5));
+  const v=await sheet(`<h3>${y}년 ${m}월 ${n}건</h3><div class="db"><button data-x>${T('취소')}</button><button class="ok" data-v="mv"${n?'':' disabled'}>${T('이동')}</button><button class="dgr" data-v="del"${n?'':' disabled'}>${T('삭제')}</button></div>`,
+    (sh,end)=>{sh.querySelector('[data-x]').onclick=()=>end(null);sh.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(!b.disabled)end(b.dataset.v)})});
+  if(v==='del')clearMonth(ym);
   else if(v==='mv')setTimeout(()=>monthWheel($('#mcur'),ym,to=>moveMonth(ym,to)),120);
 }
-/* 시트를 다른 달로 옮김: 이 시트 달로 적힌 내역 날짜는 새 달의 같은 날(없으면 말일)로, 다른 달 날짜는 그대로 */
-let moveTo=null;
+/* 이 달 내역을 다른 달로: 그 달이 없으면 만들고, 있으면 합침. 이 달로 적힌 내역 날짜는 새 달의 같은 날(없으면 말일)로 */
 function moveMonth(from,to){
-  const L=+lastDay(to).slice(8,10),has=!!months.find(x=>x.id===to);
-  moveTo=to;S.moveMonth(from,to,e=>{if(e.d&&e.d.slice(0,7)===from)e.d=to+'-'+pad(Math.min(+e.d.slice(8,10),L));return e},has);
-  toast(has?`${Number(to.slice(5))}월 시트로 합쳤어요`:`${Number(to.slice(5))}월 시트로 옮겼어요`);
+  const L=+lastDay(to).slice(8,10),has=!!months.find(x=>x.id===to),n=entries.length;
+  if(!has)S.putMonth(to,{b:inhB(to),s:{}});
+  S.moveMonth(from,to,e=>{if(e.d&&e.d.slice(0,7)===from)e.d=to+'-'+pad(Math.min(+e.d.slice(8,10),L));return e},true);
+  pick(to);
+  udNote(`${Number(to.slice(5))}월로 ${n}건 옮겼어요`);
 }
-async function delMonth(ym){
-  if(months.length<=1){toast('마지막 시트는 삭제할 수 없어요');return}
-  if(!await confirmBox(`${ym.slice(0,4)}년 ${Number(ym.slice(5))}월 시트를 삭제할까요?`,'이 달의 모든 내역과 정산 기록이 지워지고 되돌릴 수 없어요.','시트 삭제',true))return;
-  const i=months.findIndex(m=>m.id===ym);
-  if(ym===cur){const n=months[i-1]||months[i+1];pick(n.id)}
-  S.delMonth(ym);
+/* 이 달 내역 모두 삭제(예산 금액은 그대로 두고 내역·정산 기록만) */
+async function clearMonth(ym){
+  if(!await confirmBox(`${ym.slice(0,4)}년 ${Number(ym.slice(5))}월 모든 내역을 삭제할까요?`,'정산 기록도 함께 지워지고 되돌릴 수 없어요.','내역 삭제',true))return;
+  const b=mon().b;
+  await S.delMonth(ym);S.putMonth(ym,{b,s:{}});
 }
 async function settle(){
   const c=calc();if(!c.rem)return;
@@ -1644,10 +1638,12 @@ function removeEntry(id){
   if(BUD){budRemove(id);return}
   const e=entries.find(x=>x.id===id);if(!e)return;
   const ym=cur;S.delEntry(ym,id);
-  undoData={ym,e};$('#ud').classList.add('on');sqobs($('#ud'));
+  undoData={ym,e};$('#ud').classList.remove('nb');$('#ud>.t').textContent='삭제했어요';$('#ud').classList.add('on');sqobs($('#ud'));
   clearTimeout(undoT);undoT=setTimeout(()=>{$('#ud').classList.remove('on');undoData=null},4000);
 }
-$('#udb').onclick=()=>{if(!undoData)return;if(undoData.bud){budUndo();return}const {ym,e}=undoData;undoData=null;clearTimeout(undoT);$('#ud').classList.remove('on');S.addEntry(ym,e)};
+$('#udb').onclick=()=>{if(!undoData)return;if(undoData.bud){budUndo();return}const {ym,e}=undoData;undoData=null;clearTimeout(undoT);$('#ud').classList.remove('on');ensureMonth(ym);S.addEntry(ym,e)};
+/* 되돌리기 없는 안내: 삭제 토스트와 같은 자리·같은 모양 */
+function udNote(tx){const u=$('#ud');undoData=null;u.querySelector(':scope>.t').textContent=tx;u.classList.add('nb','on');sqobs(u);clearTimeout(undoT);undoT=setTimeout(()=>u.classList.remove('on'),2400)}
 
 /* ───────── 예산 탭: 매달(월)·매년(연) 나가는 돈을 카테고리별로 적어 두는 곳 ─────────
    가계부 목록과 같은 엔진(#ls·펼침·스와이프 삭제·길게 눌러 순서·키보드 처리)을 그대로 쓰고, 데이터만 예산 문서(meta/budget)에서 가져옴.
@@ -1778,7 +1774,7 @@ function budAdd(gid){
 function budRemove(id){
   const [g,i,x]=budFind(id);if(!g)return;
   g.it.splice(i,1);renderList();budSum();budSave();
-  undoData={bud:1,bm:BM,gid:g.id,i,x};$('#ud').classList.add('on');sqobs($('#ud'));
+  undoData={bud:1,bm:BM,gid:g.id,i,x};$('#ud').classList.remove('nb');$('#ud>.t').textContent='삭제했어요';$('#ud').classList.add('on');sqobs($('#ud'));
   clearTimeout(undoT);undoT=setTimeout(()=>{$('#ud').classList.remove('on');undoData=null},4000);
 }
 function budUndo(){
@@ -2299,8 +2295,8 @@ document.addEventListener('mousedown',e=>{const t=e.target.closest&&e.target.clo
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('input');if(t&&t===downFocused&&Date.now()-lastTouch>800)clearField(t);downFocused=null},true);
 
 /* ───────── 그 밖의 버튼 ───────── */
-$('#mprev').onclick=()=>{const i=months.findIndex(m=>m.id===cur);if(i>0)pick(months[i-1].id)};
-$('#mnext').onclick=()=>{const i=months.findIndex(m=>m.id===cur);if(i<months.length-1)pick(months[i+1].id);else addMonth()};
+$('#mprev').onclick=()=>{if(cur)pick(ymPrev(cur))};
+$('#mnext').onclick=()=>{if(cur)pick(ymNext(cur))};
 $('#mcur').onclick=()=>{closeEditor();monthMenu(cur)};
 $('#adb').onclick=()=>{if(mode==='cat'){kbfFocus('text');setMode('all',false)}closeOpen();addNew()};
 $('#stb').onclick=settle;
