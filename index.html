@@ -1209,18 +1209,30 @@ function hidePop(){popFor=null;$('#cp').classList.remove('on');$('#cpw').classLi
 
 /* ───────── 팝업 ───────── */
 let dgClose=null;
+let dgEndAt=-1e9;
 function sheet(html,setup){
   return new Promise(res=>{
     const g=$('#dg'),sh=$('#dsh');
     if(dgClose)dgClose(null);
-    sh.innerHTML=html;sqobs(sh);sh.scrollTop=0;if(sheetRO){sheetRO.disconnect();const sc=sh.querySelector('.scr');if(sc){sheetRO.observe(sc);if(sc.firstElementChild)sheetRO.observe(sc.firstElementChild)}}g.classList.toggle('kbd',!!sh.querySelector('input'));sh.classList.toggle('fx',!!sh.querySelector('.scr'));sh.style.maxHeight='';requestAnimationFrame(sheetEdge);
+    /* 다이얼로그에서 바로 다음 다이얼로그로 이어질 때(예: 삭제 → 확인): 어두운 배경은 그대로 두고,
+       앞 카드는 살짝 작아지며 사라지고 새 카드가 튀어 오르듯 등장 */
+    const chain=performance.now()-dgEndAt<80&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
     let done=false;
-    const end=v=>{if(done)return;done=true;dgClose=null;g.classList.remove('on');['header','#sc','#bar'].forEach(q=>{const n=$(q);if(n)n.inert=false});const a=document.activeElement;if(a&&sh.contains(a))a.blur();res(v)};
+    const end=v=>{if(done)return;done=true;dgClose=null;dgEndAt=performance.now();g.classList.remove('on');['header','#sc','#bar'].forEach(q=>{const n=$(q);if(n)n.inert=false});const a=document.activeElement;if(a&&sh.contains(a))a.blur();res(v)};
+    const fill=()=>{
+    sh.innerHTML=html;sqobs(sh);sh.scrollTop=0;if(sheetRO){sheetRO.disconnect();const sc=sh.querySelector('.scr');if(sc){sheetRO.observe(sc);if(sc.firstElementChild)sheetRO.observe(sc.firstElementChild)}}g.classList.toggle('kbd',!!sh.querySelector('input'));sh.classList.toggle('fx',!!sh.querySelector('.scr'));sh.style.maxHeight='';requestAnimationFrame(sheetEdge);
+      setup&&setup(sh,end);
+    };
     dgClose=end;
     g.onclick=ev=>{if(ev.target===g)end(null)};
     ['header','#sc','#bar'].forEach(q=>{const n=$(q);if(n)n.inert=true});
-    setup&&setup(sh,end);
+    if(!chain)fill();
     g.classList.add('on');
+    if(chain){
+      sh.getAnimations().forEach(a=>a.cancel());
+      const out=sh.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.95)'}],{duration:140,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+      out.onfinish=()=>{if(done)return;fill();out.cancel();sh.animate([{opacity:0,transform:'translateY(8px) scale(.92)'},{opacity:1,transform:'none'}],{duration:560,easing:getComputedStyle(document.documentElement).getPropertyValue('--eb').trim()||EZ})};
+    }
   });
 }
 function confirmBox(title,msg,ok='확인',danger){
