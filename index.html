@@ -283,10 +283,16 @@ html.sk #cnt{opacity:0}
 #rm{display:block;font-size:16px;font-weight:800;letter-spacing:-.3px;color:var(--ac);text-box:trim-both cap alphabetic;white-space:nowrap;transition:color .2s}
 #rm.z{color:var(--mu)}
 /* 숫자 롤링: 바뀐 자리만 위/아래로 굴러 들어오고 나감 */
-.rs{display:inline-block;position:relative;white-space:pre}
-.rs>i{display:inline-block;font-style:normal}
-.rs>i.ro{position:absolute;left:0;top:0}
-.rs.gone,.rs.born{clip-path:inset(-1em 0 -1em 0)}  /* 자리가 생기거나 없어질 때 폭이 변하는 동안 옆 글자와 겹치지 않게(기준선은 그대로) */
+#vt,#bal,#rm,#bvt,#blf,#binc{position:relative}
+@property --S{syntax:'<length>';inherits:true;initial-value:0px}   /* 숫자 띠 한 칸 높이: 글자 칸에서 한 번 길이로 정해 안쪽에 그대로 물려줌(lh가 요소마다 달리 풀리지 않게) */
+.dgc{position:relative;display:inline-block;--S:calc(1lh + .6em)}
+.dgc>.dgp{visibility:hidden}
+.dgc>.dgw{position:absolute;left:0;right:0;top:-.3em;height:var(--S);overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(transparent 0,#000 .44em,#000 calc(100% - .44em),transparent 100%);mask-image:linear-gradient(transparent 0,#000 .44em,#000 calc(100% - .44em),transparent 100%)}
+.dgc>.dgw>.dgk{display:block;will-change:transform}
+.dgc>.dgw>.dgk>i{display:block;font-style:normal;text-align:center;height:var(--S);line-height:var(--S)}
+.dgc.x{position:absolute;pointer-events:none}
+.dgt{display:inline-block}
 .ib{width:48px;height:48px;flex:none;--r:15px;border-radius:var(--r);background:var(--ac2);color:var(--ac);display:flex;align-items:center;justify-content:center;transition:opacity .2s,transform .55s var(--eb)}
 .ib:active{transform:scale(.93);transition-duration:.12s}
 .ib:disabled{color:var(--mu);background:var(--in);opacity:.6}
@@ -739,30 +745,47 @@ function calc(){
 }
 /* 금액 글자를 오른쪽 자리 기준으로 맞춰, 바뀐 숫자만 굴림(커지면 아래→위, 작아지면 위→아래) */
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
+/* 숫자 바뀜: 슬롯머신처럼 자리마다 숫자 띠를 굴림(지금 숫자 → 새 숫자까지만, 한 바퀴 이하). 자리는 오른쪽 끝(일의 자리)부터 맞춤.
+   - 각 글자 칸(.dgc): 보이지 않는 실제 글자(.dgp)가 폭·기준선을 잡고(배치는 보통 글자와 똑같음),
+     그 위 창(.dgw) 안에서 0~9 띠(.dgk)가 움직임. 창은 위아래로 조금 넓고 늘 페이드가 깔려 있어, 숫자가 지나갈 때 서서히 흐려짐(잘려 보이는 순간 없음)
+   - 자릿수가 바뀌면 최종 배치를 먼저 그리고: 남는 글자는 예전 자리에서 새 자리로 미끄러지고(FLIP),
+     새 자리는 제자리에서 아래에서 살짝 올라오며 나타나고, 없어지는 자리는 예전 자리에 띄워 둔 채 위로 살짝 빠지며 사라짐(칸 폭은 애니메이션하지 않음) */
+const RD=450,REZ='cubic-bezier(.2,.9,.25,1.04)',isDg=ch=>ch>='0'&&ch<='9',rY=v=>`translate3d(0,calc(var(--S) * ${-v}),0)`;
+function rParse(t){const m=/^(-?)([\d,]*)([\s\S]*)$/.exec(t||''),a=[],b=m[2];for(let i=0;i<b.length;i++)a.push({k:String(b.length-1-i),ch:b[i]});if(m[1])a.unshift({k:'s',ch:'-'});return {cells:a,tail:m[3]}}
+function rCell(ch){const c=document.createElement('span');c.className='dgc';
+  const ph=document.createElement('span');ph.className='dgp';ph.textContent=ch;
+  const w=document.createElement('span');w.className='dgw';w.setAttribute('aria-hidden','true');const k=document.createElement('span');k.className='dgk';w.append(k);c.append(ph,w);
+  if(isDg(ch)){for(let d=0;d<10;d++){const i=document.createElement('i');i.textContent=d;k.append(i)}k.style.transform=rY(+ch)}
+  else{const i=document.createElement('i');i.textContent=ch;k.append(i)}
+  return c}
 function roll(el,text,dir,anim){
-  if(el._t===text)return;const old=el._t;el._t=text;
-  clearTimeout(el._rt);
-  if(!anim||old==null||RM.matches){el.textContent=text;return}
-  const N=[...text],O=[...old],n=Math.max(N.length,O.length),parts=[],anims=[];
-  el.textContent='';
-  for(let i=0;i<n;i++){
-    const off=n-1-i,nc=N[N.length-1-off],oc=O[O.length-1-off];
-    if(nc===oc){parts.push(document.createTextNode(nc));continue}
-    const sl=document.createElement('span');sl.className='rs';
-    if(nc!=null){const a=document.createElement('i');a.textContent=nc;sl.append(a);sl._in=a}
-    if(oc!=null){const b=document.createElement('i');b.textContent=oc;if(nc!=null)b.className='ro';sl.append(b);sl._out=b}
-    sl._off=off;sl._mode=nc==null?'gone':oc==null?'born':'swap';if(sl._mode!=='swap')sl.classList.add(sl._mode);parts.push(sl);
-  }
-  el.append(...parts);
-  const D=520,dl=k=>Math.min(k,6)*22;
-  parts.forEach(p=>{
-    if(!p._mode)return;const d=dl(p._off),y=dir>0?'.62em':'-.62em',ny=dir>0?'-.62em':'.62em';
-    if(p._in)anims.push(p._in.animate([{transform:`translate3d(0,${y},0)`,opacity:0},{transform:'translate3d(0,0,0)',opacity:1}],{duration:D,delay:d,easing:EZ,fill:'backwards'}));
-    if(p._out)anims.push(p._out.animate([{transform:'translate3d(0,0,0)',opacity:1},{transform:`translate3d(0,${ny},0)`,opacity:0}],{duration:D*.7,delay:d,easing:EZ,fill:'forwards'}));
-    if(p._mode!=='swap'){const w=p.offsetWidth;p.style.width=w+'px';
-      p.animate(p._mode==='gone'?[{width:w+'px'},{width:'0px'}]:[{width:'0px'},{width:w+'px'}],{duration:D,delay:d,easing:EZ,fill:'both'})}
-  });
-  el._rt=setTimeout(()=>{if(el._t===text)el.textContent=text},D+dl(n)+60);
+  if(el._t===text&&el._rk)return;
+  const old=el._t;el._t=text;
+  anim=!!anim&&old!=null&&el._rk&&!RM.matches&&el.offsetParent!==null;
+  const nw=rParse(text),pv=rParse(old),pm=new Map(pv.cells.map(x=>[x.k,x.ch])),nk=new Set(nw.cells.map(x=>x.k)),oc=new Map();
+  if(anim)el.querySelectorAll(':scope>.dgc:not(.x)').forEach(c=>oc.set(c._k,{x:c.getBoundingClientRect().left,y:c.offsetTop,c}));
+  const ot=anim&&el.querySelector(':scope>.dgt'),otx=ot?ot.getBoundingClientRect().left:null;
+  const gh=anim?[...el.querySelectorAll(':scope>.dgc.x')]:[];
+  el.textContent='';el._rk=1;el.setAttribute('aria-label',text);gh.forEach(g=>el.append(g));
+  const cols=nw.cells.map(x=>{const c=rCell(x.ch);c._k=x.k;el.append(c);return [x,c]});
+  let tl=null;if(nw.tail){tl=document.createElement('span');tl.className='dgt';tl.textContent=nw.tail;el.append(tl)}
+  if(!anim)return;
+  const n=nw.cells.length,dl=k=>(k==='s'?n:Math.min(+k,8))*25;
+  oc.forEach((o,k)=>{if(nk.has(k))return;const g=o.c,kk=g.querySelector('.dgk');kk.getAnimations().forEach(a=>a.finish());g.getAnimations().forEach(a=>a.finish());
+    g.classList.add('x');g.style.left=(o.x-el.getBoundingClientRect().left)+'px';g.style.top=o.y+'px';el.append(g);
+    const p=pm.get(k),v=isDg(p)?+p:0;
+    kk.animate([{transform:rY(v),opacity:1},{transform:rY(v+.45),opacity:0}],{duration:RD*.7,easing:'cubic-bezier(.3,0,.8,.6)',fill:'forwards'}).onfinish=()=>g.remove()});
+  cols.forEach(([x,c])=>{const o=oc.get(x.k),p=pm.get(x.k),kk=c.querySelector('.dgk');
+    if(o){const dx=o.x-c.getBoundingClientRect().left;if(Math.abs(dx)>.5)c.animate([{transform:`translate3d(${dx}px,0,0)`},{transform:'none'}],{duration:RD,easing:REZ});
+      if(p===x.ch||!isDg(x.ch)||!isDg(p))return;
+      const from=+p,to=+x.ch,wrap=to<from;   /* 내려가는 숫자는 9→0을 지나 앞으로만 굴림 */
+      if(wrap)for(let d=9;d>=0;d--){const i=document.createElement('i');i.textContent=d;kk.prepend(i)}
+      const end=to+(wrap?10:0);kk.style.transform=rY(end);
+      kk.animate([{transform:rY(from)},{transform:rY(end)}],{duration:RD,delay:dl(x.k),easing:REZ,fill:'backwards'}).onfinish=()=>{if(c.isConnected&&wrap){for(let q=0;q<10;q++)kk.firstChild.remove();kk.style.transform=rY(to)}};
+      return}
+    const v=isDg(x.ch)?+x.ch:0;
+    kk.animate([{transform:rY(v-.45),opacity:0},{transform:rY(v),opacity:1}],{duration:RD,delay:RD*.12,easing:REZ,fill:'backwards'})});
+  if(tl&&otx!=null){const dx=otx-tl.getBoundingClientRect().left;if(Math.abs(dx)>.5)tl.animate([{transform:`translate3d(${dx}px,0,0)`},{transform:'none'}],{duration:RD,easing:REZ})}
 }
 function renderSum(){
   if(!loaded)return;   /* 달을 바꾸는 동안(새 내역이 오기 전)엔 이전 숫자를 그대로 두고, 도착하면 그 값으로 굴림 */
@@ -1904,10 +1927,11 @@ const mBase=()=>{const m=(BD&&BD.m)||{inc:0,g:[]};return{tot:(m.g||[]).reduce((t
 const yInc=()=>{const k=BD&&BD.y;return k&&k.inc?k.inc:mBase().inc*12};
 function budSum(){
   if(!BD)return;const k=bk(),y=BM==='y',mb=mBase(),tot=k.g.reduce((t,g)=>t+gSum(g),0)+(y?mb.tot*12:0),inc=y?yInc():(k.inc||0),left=inc-tot;
-  $('#bvt').textContent=won(tot)+'원';
-  const lf=$('#blf');lf.textContent=inc?(left<0?'-':'')+won(Math.abs(left)):'';lf.classList.toggle('neg',!!inc&&left<0);
+  const an=!!budSum._ok;budSum._ok=1;   /* 월/연 전환·값 변경 때 가계부와 같은 숫자 굴림 */
+  roll($('#bvt'),won(tot)+'원',0,an);
+  const lf=$('#blf');roll(lf,inc?(left<0?'-':'')+won(Math.abs(left)):'',0,an);lf.classList.toggle('neg',!!inc&&left<0);
   $('#bil').textContent=(y?'연 수입':'월 수입')+(inc?'':' · 눌러서 입력');
-  const bi=$('#binc');bi.textContent=won(inc)+'원';bi.classList.toggle('zero',!inc);
+  const bi=$('#binc');roll(bi,won(inc)+'원',0,an);bi.classList.toggle('zero',!inc);
   /* 막대: 수입을 전체 길이로, 카테고리 색으로 지출을 채우고 남는 만큼은 비워 둠(수입이 없으면 지출 합계 기준) */
   const pi=$('#bpi');pi.style.width=(inc?Math.min(100,tot/Math.max(inc,1)*100):(tot?100:0))+'%';
   const segs=[...(y?[{k:'mon',c:'#bcc2be',v:mb.tot*12}]:[]),   /* 매달 예산×12는 한 덩어리(카테고리·앱 색과 겹치지 않는 회색) */...k.g.map(g=>({k:g.id,c:g.c,v:gSum(g)}))].filter(x=>x.v>0),have=new Map([...pi.children].map(n=>[n.dataset.k,n]));
