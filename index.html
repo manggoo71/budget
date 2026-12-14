@@ -650,6 +650,7 @@ function start(){
 }
 /* 달마다 스크롤 위치 기억: 떠날 때 저장하고, 돌아오면 그 위치로(맨 아래에 있었으면 맨 아래로). 처음 가는 달은 맨 위 */
 const scrollMem=new Map();let pendScroll=null;
+let navTo=null;   /* 화살표로 가고 있는 달(애니메이션 중 연달아 누르면 여기서부터 한 달씩 더 감) */
 function saveScroll(){if(cur&&!BUD)scrollMem.set(cur,{y:SC.scrollTop,end:SC.scrollTop>=maxScroll()-4})}
 function restoreScroll(){const p=pendScroll;if(!p||p.ym!==cur)return;pendScroll=null;ownScrollAt=performance.now();
   const m=maxScroll();SC.scrollTop=p.end?m:Math.min(p.y,m);if(p.end)stick=true}
@@ -659,6 +660,7 @@ function pick(ym,quiet){
   const IN=$('#in');
   if(!quiet&&cur&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     /* 달 이동: 목록 전체가 옆으로 밀려 나가고 새 달이 반대쪽에서 들어옴 */
+    navTo=ym;
     if(IN._busy){IN._next=ym;return}
     const dir=ym<cur?-1:1;IN._busy=1;
     const out=IN.animate([{transform:'none',opacity:1},{transform:`translateX(${-dir*100}%)`,opacity:.4}],{duration:190,easing:'cubic-bezier(.4,0,.9,.6)',fill:'forwards'});
@@ -668,13 +670,13 @@ function pick(ym,quiet){
       const go=()=>{
         const inn=IN.animate([{transform:`translateX(${dir*100}%)`,opacity:.4},{transform:'none',opacity:1}],{duration:460,easing:EZ});
         out.cancel();
-        inn.onfinish=()=>{IN._busy=0;if(IN._next){const n=IN._next;IN._next=null;pick(n)}};
+        inn.onfinish=()=>{IN._busy=0;if(IN._next){const n=IN._next;IN._next=null;pick(n)}else navTo=null};
       };
       if(loaded)go();else{const t0=performance.now(),w=()=>{if(loaded||performance.now()-t0>700)go();else requestAnimationFrame(w)};requestAnimationFrame(w)}
     };
     return;
   }
-  doPick(ym);
+  navTo=null;doPick(ym);
 }
 function doPick(ym){
   const keep=bootSnap&&bootSnap.cur===ym;bootSnap=null;
@@ -2391,8 +2393,8 @@ document.addEventListener('mousedown',e=>{const t=e.target.closest&&e.target.clo
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('input');if(t&&t===downFocused&&Date.now()-lastTouch>800)clearField(t);downFocused=null},true);
 
 /* ───────── 그 밖의 버튼 ───────── */
-$('#mprev').onclick=()=>{if(cur)pick(ymPrev(cur))};
-$('#mnext').onclick=()=>{if(cur)pick(ymNext(cur))};
+$('#mprev').onclick=()=>{const b=navTo||cur;if(b)pick(ymPrev(b))};
+$('#mnext').onclick=()=>{const b=navTo||cur;if(b)pick(ymNext(b))};
 $('#mcur').onclick=()=>{closeEditor();monthMenu(cur)};
 $('#adb').onclick=()=>{if(mode==='cat'){kbfFocus('text');setMode('all',false)}closeOpen();addNew()};
 $('#stb').onclick=settle;
