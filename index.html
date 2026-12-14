@@ -648,9 +648,14 @@ function start(){
     renderTabs();renderSum();renderList();snapSave();warmAround();
   });
 }
+/* 달마다 스크롤 위치 기억: 떠날 때 저장하고, 돌아오면 그 위치로(맨 아래에 있었으면 맨 아래로). 처음 가는 달은 맨 위 */
+const scrollMem=new Map();let pendScroll=null;
+function saveScroll(){if(cur&&!BUD)scrollMem.set(cur,{y:SC.scrollTop,end:SC.scrollTop>=maxScroll()-4})}
+function restoreScroll(){const p=pendScroll;if(!p||p.ym!==cur)return;pendScroll=null;ownScrollAt=performance.now();
+  const m=maxScroll();SC.scrollTop=p.end?m:Math.min(p.y,m);if(p.end)stick=true}
 function pick(ym,quiet){
-  if(!quiet)stick=false;
   if(cur===ym&&unE)return;
+  if(!quiet){saveScroll();stick=false;pendScroll={ym,...(scrollMem.get(ym)||{y:0,end:false})}}else pendScroll=null;
   const IN=$('#in');
   if(!quiet&&cur&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     /* 달 이동: 목록 전체가 옆으로 밀려 나가고 새 달이 반대쪽에서 들어옴 */
@@ -658,7 +663,7 @@ function pick(ym,quiet){
     const dir=ym<cur?-1:1;IN._busy=1;
     const out=IN.animate([{transform:'none',opacity:1},{transform:`translateX(${-dir*100}%)`,opacity:.4}],{duration:190,easing:'cubic-bezier(.4,0,.9,.6)',fill:'forwards'});
     out.onfinish=()=>{
-      doPick(ym);ownScrollAt=performance.now();SC.scrollTop=0;
+      doPick(ym);ownScrollAt=performance.now();if(pendScroll)SC.scrollTop=0;   /* 새 달 내역이 그려지면 기억해 둔 위치로(restoreScroll) */
       /* 새 달 내역이 도착한 뒤에 들어오게(빈 목록이 들어온 다음 내역이 갑자기 나타나지 않게). 보통은 옆 달을 미리 받아 두어 바로 시작 */
       const go=()=>{
         const inn=IN.animate([{transform:`translateX(${dir*100}%)`,opacity:.4},{transform:'none',opacity:1}],{duration:460,easing:EZ});
@@ -680,7 +685,7 @@ function doPick(ym){
   const pre=!keep&&MC.get(ym);
   if(!keep){LS.innerHTML='';$('#cv').innerHTML='';$('#cnt').textContent=''}   /* 카테고리 보기도 비워 둠(이전 달 카드가 새 달로 같이 밀려 들어오지 않게) */   /* 이전 달의 'n건'이 새 달 화면에 남지 않게(새 내역이 오면 다시 채움) */
   clearTimeout(pendT);
-  const apply0=es=>{clearTimeout(pendT);entries=es;loaded=true;document.documentElement.classList.remove('sk');renderList();renderSum();first=false;snapSave()};
+  const apply0=es=>{clearTimeout(pendT);entries=es;loaded=true;document.documentElement.classList.remove('sk');renderList();renderSum();first=false;restoreScroll();snapSave()};
   let latest=null;
   /* 옮겨 온 내역은 처음엔 빼고 그린 뒤 다음 프레임에 넣어서, 목록이 늘어나며 펼쳐지듯 등장 */
   const apply=es=>{latest=es;const h=holdIds;
